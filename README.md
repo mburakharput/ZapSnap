@@ -1,23 +1,39 @@
-# TV Kanal Düzenleyici v0.4.6
+# Kanal-i-zasyon v0.5.1
 
-Python ve Tkinter ile M3U/M3U8, JSON ve CSV kanal listelerini düzenleyen masaüstü prototipi.
+Yumuşak renkler ve sade kontrollerle Windows kanal listesi düzenleyicisi.
 
-## Çalıştırma
+![Kanal-i-zasyon logosu](assets/kanal-i-zasyon.png)
 
-Windows üzerinde Python 3.10 veya üzeri gerekir; ek paket gerekmez.
+## Hazır uygulama
+
+Depodaki **Kanal-i-zasyon-v0.5.1.zip** paketini indirip klasöre çıkarın, `Kanal-i-zasyon.exe` dosyasına çift tıklayın. Python kurulumu gerekmez. Bu sürümde beyaz yüzeyler, adaçayı vurgular, açık mavi tablo satırları ve dar pencerede sekmeli araçlar bulunur.
+
+## Kaynaktan çalıştırma
+
+Python 3.13 önerilir (SQLite bellek okuyucuları için Python 3.11+ gerekir).
 
 ```powershell
+python -m pip install -r requirements.txt
 python kanal_editor_v046.py
 ```
 
-Uygulamada **Aç** ile kendi listenizi veya `Turksat_42E_Tum_Kayitlar_v03.json` örnek verisini seçin. Kanal bilgilerini, kategorileri, favorileri ve sıralamayı düzenleyebilirsiniz.
+Giriş dosyasının adı geçmiş sürümlerle uyum için korunmuştur; uygulama başlığında v0.5.1 görünür. Önceki v0.4 kaynakları arşiv amacıyla depoda durur.
 
-JSON ve CSV teknik meta verileri korur. M3U dışa aktarma için yayın URL'si gerekir. Uydu alıcılarının cihaz veritabanına geri yazma desteklenmez. Mevcut bir hedef dosyaya kaydetmeden önce zaman damgalı `.bak` yedeği oluşturulur.
+## İşlevler ve sınırlar
 
-## Sürümler ve doğrulama
+- Dosyayı pencereye bırakarak veya Dosya Aç ile yükleyin; desteklenen içerikler uzantıdan bağımsız tanınır.
+- Kaydırılabilir kanal tablosu, sütun gizleme/gösterme, arama ve filtreler.
+- Küçük pencerede liste/kategori/ayrıntı sekmeleri ve ayrı araç sekmeleri; geniş pencerede üç panel.
+- M3U/M3U8, uygulama JSON/CSV, lamedb v4 ve seçili Samsung, LG, TCL, Hisense, Sony, Sharp, VDR biçimleri. Tam sınırlar **DESTEKLENEN-BICIMLER.md** içinde.
+- Kaynak cihaz yedeğine yazılmaz. Cihaza geri yüklenebilir yedek üretme desteklenmez. JSON/CSV çalışma kopyalarıdır.
+- Otomatik gruplama ve sıralama düğmeleri isteğe bağlıdır; elle düzenlenmiş aktif listenize uygulamayın.
 
-`kanal_editor_v046.py` özgün v0.4.6 dosyasıdır; kaynak kodu değiştirilmeden korunmuştur. Önceki Python sürümleri, eski README, test dosyası ve örnek veri de yedekleme amacıyla saklanır.
+## Doğrulama
 
-v0.4 testleri, v0.4.6 modülü ve yerel örnek veri kullanılarak çalıştırıldı: veri kontrolleri, JSON/CSV kaydetme ve yeniden okuma, bilinmeyen şifreleme/radyo sınıflandırması başarılıdır. Eski test dosyası doğrudan çalıştırıldığında v0.4 modülünü ve eski bir veri yolunu kullanır.
+15 herkese açık cihaz dışa aktarımıyla okuyucu testleri; JSON/CSV kaydetme ve yeniden açma; arşiv yolu/XML güvenlik kontrolleri; 640–1908 piksel aralığında panel yerleşim geçişleri. Kaynak dosyaların okuma öncesi/sonrası SHA-256 özetleri aynı. EXE açılışı ayrıca kontrol edilir.
 
-Bu kontroller arayüzün tamamını veya tüm kanal sınıflandırmalarının doğruluğunu doğrulamaz. Önceki kullanıcı geri bildirimlerinde sınıflandırma sorunları bildirilmiştir.
+Cihaz üzerinde geri yükleme testi yapılmamıştır. Kaynak/test/paketleme dosyalarının tam düzeni **Kanal-i-zasyon-Kaynak-v0.5.1.zip** içinde saklanır. Bu kaynak paketi kişisel cihaz yedeği veya aktif kanal listesi içermez.
+
+## Sonraya bırakılan işler
+
+Diğer model/firmware biçimleri, salt okunur çalışma modu, gelişmiş favori eşlemesi ve USB picon/logo paketi. Cihaz formatında geri yazma ayrıca doğrulanmadan eklenmeyecek.

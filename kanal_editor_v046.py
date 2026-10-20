@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import tempfile
+import tarfile
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from datetime import datetime
@@ -16,8 +17,9 @@ import time
 import hashlib
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
+from tkinterdnd2 import DND_FILES, COPY, REFUSE_DROP, TkinterDnD
 
-APP_TITLE = 'TV Kanal Düzenleyici v0.4.6'
+APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v0.5.1'
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 @dataclass
@@ -61,23 +63,53 @@ def load_m3u(path):
     return result
 
 
+def detect_file_format(path):
+    p = Path(path)
+    if not p.is_file():
+        raise ValueError('Bir kanal listesi dosyası seçin; klasör açılamaz.')
+    with p.open('rb') as source:
+        head = source.read(8192)
+    if tarfile.is_tarfile(p) or head.startswith((b'PK', b'SQLite format 3\0')):
+        return 'device'
+    try:
+        text = head.decode('utf-8-sig', errors='replace').lstrip()
+    except UnicodeError:
+        text = ''
+    if text.startswith('#EXTM3U'):
+        return 'm3u'
+    if text.startswith('eDVB services /4/'):
+        return 'lamedb'
+    if text.startswith(('[', '{')):
+        return 'json'
+    first = text.splitlines()[0] if text.splitlines() else ''
+    if 'name' in next(csv.reader([first]), []):
+        return 'csv'
+    return 'device'
+
+
 def load_file(path):
     p = Path(path)
-    suffix = p.suffix.lower()
-    if suffix in ('.m3u', '.m3u8'):
+    kind = detect_file_format(p)
+    if kind == 'device':
+        from device_import import load_device_file
+        rows, _ = load_device_file(p)
+        return [Channel(**row) for row in rows]
+    if kind == 'lamedb':
+        from dreamstar_import import parse_lamedb
+        return [Channel(**row) for row in parse_lamedb(p.read_bytes())[0]]
+    if kind == 'm3u':
         return load_m3u(p)
-    if suffix == '.json':
+    if kind == 'json':
         rows = json.loads(p.read_text(encoding='utf-8-sig'))
-        if not isinstance(rows, list):
-            raise ValueError('JSON kök öğesi kanal dizisi olmalı.')
+        if not isinstance(rows, list) or any(not isinstance(row, dict) or not isinstance(row.get('name'), str) for row in rows):
+            raise ValueError('JSON, name alanı içeren kanal kayıtları dizisi olmalı.')
         return [Channel(**{k: v for k, v in row.items() if k in Channel.__dataclass_fields__}) for row in rows]
-    if suffix == '.csv':
+    if kind == 'csv':
         with p.open(encoding='utf-8-sig', newline='') as f:
             return [Channel(name=r.get('name',''), url=r.get('url',''), tvg_id=r.get('tvg_id',''),
                 group=r.get('group',''), logo=r.get('logo',''),
                 favorite=str(r.get('favorite','')).lower() in ('true','1','yes'),
                 attrs=json.loads(r.get('attrs') or '{}')) for r in csv.DictReader(f)]
-    raise ValueError('Desteklenen biçimler: M3U, M3U8, CSV, JSON.')
 
 
 def encode_m3u(channels):
@@ -740,19 +772,51 @@ def download_logo_png(url):
     return target
 
 
-class App(tk.Tk):
+class FlowFrame(ttk.Frame):
+    """Wrap toolbar controls onto additional rows as the window narrows."""
+    def __init__(self, master, **kwargs):
+        super().__init__(master, **kwargs)
+        self._pending = None
+        self.bind('<Configure>', self._schedule_flow)
+
+    def _schedule_flow(self, event=None):
+        if self._pending is None:
+            self._pending = self.after_idle(self._flow)
+
+    def _flow(self):
+        self._pending = None
+        width = max(100, (self.winfo_width() if self.winfo_ismapped() else self.winfo_toplevel().winfo_width()-20) - 16)
+        children = self.winfo_children()
+        for child in children:
+            child.pack_forget()
+            child.grid_forget()
+        x, y, row_height = 0, 4, 0
+        for child in children:
+            needed = child.winfo_reqwidth() + 12
+            height = child.winfo_reqheight()
+            if x and x + needed > width:
+                x, y, row_height = 0, y + row_height + 6, 0
+            child.place(x=x+6,y=y,width=child.winfo_reqwidth(),height=height)
+            x += needed
+            row_height = max(row_height,height)
+        self.configure(height=y+row_height+6)
+
+
+class App(TkinterDnD.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_TITLE)
+        self.brand_icon = tk.PhotoImage(file=str(Path(__file__).parent / 'assets' / 'kanal-i-zasyon-48.png'))
+        self.iconphoto(True, self.brand_icon)
         self.geometry('1330x790')
-        self.minsize(970,590)
+        self.minsize(640,480)
         self.channels = []
         try:
             self.categories = read_categories()
         except Exception:
             self.categories = list(DEFAULT_CATEGORIES)
         self.path = None
-        self.status = tk.StringVar(value='Bir kanal listesi açın veya örnek listeyi yükleyin.')
+        self.status = tk.StringVar(value='Kanal listesi dosyasını pencereye sürükleyin veya Aç düğmesini kullanın.')
         self.search = tk.StringVar()
         self.search.trace_add('write', lambda *_: self.refresh())
         self.filter_group = None
@@ -775,6 +839,7 @@ class App(tk.Tk):
         self.catalog = []
         self._load_catalog()
         self._make_ui()
+        self._register_file_drop(self)
         self.protocol('WM_DELETE_WINDOW', self.close_app)
         self.after(400, self._poll_logo_jobs)
         self.after(1500, self._auto_logo_check)
@@ -783,17 +848,52 @@ class App(tk.Tk):
         style = ttk.Style(self)
         if 'clam' in style.theme_names():
             style.theme_use('clam')
-        style.configure('Treeview', rowheight=34, font=('Segoe UI',10))
-        style.configure('Treeview.Heading', font=('Segoe UI',10,'bold'))
-        self.configure(bg='#f2f5f9')
-        top = ttk.Frame(self,padding=10)
+        palette={'bg':'#f3f6f7','surface':'#ffffff','ink':'#283b46',
+                 'muted':'#71828c','line':'#e2e9ed','accent':'#477d79',
+                 'soft':'#e6f0ee','hover':'#dbeae7','blue':'#eaf1f8'}
+        self.option_add('*Font', ('Segoe UI',10))
+        self.option_add('*Menu.background',palette['surface'])
+        self.option_add('*Menu.foreground',palette['ink'])
+        style.configure('.',font=('Segoe UI',10),background=palette['surface'],foreground=palette['ink'])
+        style.configure('TFrame',background=palette['surface'])
+        style.configure('TLabel',background=palette['surface'],foreground=palette['ink'])
+        style.configure('TButton',padding=(10,6),background='#edf3f4',foreground=palette['ink'],
+                        borderwidth=0,focusthickness=1,focuscolor=palette['accent'])
+        style.map('TButton',background=[('pressed',palette['hover']),('active',palette['soft'])],
+                  foreground=[('disabled','#a4b1b8')])
+        style.configure('Primary.TButton',background=palette['accent'],foreground='white',font=('Segoe UI',10,'bold'))
+        style.map('Primary.TButton',background=[('pressed','#335f5c'),('active','#588f89')],foreground=[('disabled','#c2d2d0')])
+        style.configure('TMenubutton',padding=(10,6),background=palette['soft'],borderwidth=0)
+        style.configure('TEntry',padding=5,fieldbackground='#f8fafb',bordercolor=palette['line'],lightcolor=palette['line'],darkcolor=palette['line'])
+        style.map('TEntry',bordercolor=[('focus',palette['accent'])])
+        style.configure('TCombobox',padding=4,fieldbackground='#f8fafb',background='#edf3f4',bordercolor=palette['line'],arrowsize=12)
+        style.map('TCombobox',fieldbackground=[('readonly','#f8fafb')],selectbackground=[('readonly','#f8fafb')],selectforeground=[('readonly',palette['ink'])])
+        style.configure('TCheckbutton',padding=3,background=palette['surface'])
+        style.map('TCheckbutton',background=[('active',palette['soft'])])
+        style.configure('Treeview',rowheight=33,font=('Segoe UI',10),background=palette['surface'],
+                        fieldbackground=palette['surface'],foreground=palette['ink'],borderwidth=0)
+        style.configure('Treeview.Heading',padding=(8,9),font=('Segoe UI',10,'bold'),
+                        background='#edf3f5',foreground='#58707e',borderwidth=0,relief='flat')
+        style.map('Treeview',background=[('selected','#dbece8')],foreground=[('selected','#244f4a')])
+        style.map('Treeview.Heading',background=[('active','#e1ebee')])
+        style.configure('TScrollbar',background='#cadadf',troughcolor='#f4f7f8',borderwidth=0,arrowsize=13)
+        style.map('TScrollbar',background=[('active','#a8c2c8')])
+        style.configure('TNotebook',background=palette['bg'],borderwidth=0)
+        style.configure('TNotebook.Tab',padding=(16,8),background='#eaf0f2',foreground=palette['muted'])
+        style.map('TNotebook.Tab',background=[('selected','white')],foreground=[('selected',palette['accent'])])
+        style.configure('TPanedwindow',background=palette['bg'])
+        self.configure(bg=palette['bg'])
+        self.toolbar_tabs=ttk.Notebook(self)
+        self._toolbar_compact=None
+        top = FlowFrame(self,padding=6)
         top.pack(fill='x')
-        ttk.Label(top, text='📺 TV Kanal Düzenleyici', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
-        for label, fn in [('📂 Aç',self.open_file),('Örnek Liste',self.load_demo),
-                          ('Karşılaştır',self.import_new),('💾 Farklı Kaydet',self.export),
-                          ('Kategoriler',self.manage_categories),('Sınıflandırma Raporu',self.classification_report),('Logoları Güncelle',self.update_catalog)]:
-            ttk.Button(top,text=label,command=fn).pack(side='left',padx=3)
-        searchbar = ttk.Frame(self,padding=(12,4,12,8))
+        ttk.Label(top, image=self.brand_icon).pack(side='left', padx=(0,8))
+        ttk.Label(top, text='Kanal-i-zasyon', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
+        for label, fn in [('Dosya Aç',self.open_file),('Örnek Liste',self.load_demo),
+                          ('Karşılaştır',self.import_new),('Farklı Kaydet',self.export),
+                          ('Kategoriler',self.manage_categories),('Sınıflandırma Raporu',self.classification_report),('Logoları Güncelle',self.update_catalog),('Desteklenen Biçimler',self.show_supported_formats)]:
+            ttk.Button(top,text=label,command=fn,style='Primary.TButton' if fn==self.open_file else 'TButton').pack(side='left',padx=3)
+        searchbar = FlowFrame(self,padding=(6,0,6,3))
         searchbar.pack(fill='x')
         ttk.Label(searchbar,text='Kanal ara:').pack(side='left')
         ttk.Entry(searchbar,textvariable=self.search,width=36).pack(side='left',padx=(7,15))
@@ -801,7 +901,7 @@ class App(tk.Tk):
                        ('Favori ★',self.toggle_favorite),('Onayla ✓',self.verify_selected),('Otomatik Grupla',self.auto_group),
                        ('Şablona Göre Sırala',self.sort_categories),('Kaliteye Göre Sırala',self.sort_quality)]:
             ttk.Button(searchbar,text=txt,command=fn).pack(side='left',padx=3)
-        filterbar=ttk.Frame(self,padding=(12,0,12,8));filterbar.pack(fill='x')
+        filterbar=FlowFrame(self,padding=(6,0,6,3));filterbar.pack(fill='x')
         ttk.Label(filterbar,text='Şifre durumu:').pack(side='left')
         status_box=ttk.Combobox(filterbar,textvariable=self.encryption_filter,values=['Tümü','Şifresiz','Şifreli','Bilinmiyor'],state='readonly',width=13)
         status_box.pack(side='left',padx=(6,12));status_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
@@ -823,42 +923,84 @@ class App(tk.Tk):
         ttk.Button(filterbar,text='Filtreleri Sıfırla',command=self.reset_filters).pack(side='left',padx=(0,9))
         ttk.Checkbutton(filterbar,text='Uydu sütunu',variable=self.show_satellite,command=self._toggle_columns).pack(side='left',padx=8)
         ttk.Checkbutton(filterbar,text='Frekans sütunu',variable=self.show_frequency,command=self._toggle_columns).pack(side='left',padx=8)
-        layout = ttk.Panedwindow(self,orient='horizontal')
-        layout.pack(fill='both',expand=True,padx=10,pady=4)
-        left = ttk.Frame(layout,padding=8)
-        middle = ttk.Frame(layout,padding=6)
-        right = ttk.Frame(layout,padding=12)
-        layout.add(left,weight=1)
-        layout.add(middle,weight=5)
-        layout.add(right,weight=2)
-        ttk.Label(left,text='KATEGORİLER',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,10))
-        self.cat_list=tk.Listbox(left,exportselection=False,font=('Segoe UI',10),activestyle='none')
-        self.cat_list.pack(fill='both',expand=True)
+        self.toolbar_frames=(top,searchbar,filterbar)
+        self.bind('<Configure>',self._resize_toolbars,add='+')
+        body = ttk.Frame(self)
+        body.pack(fill='both',expand=True,padx=8,pady=4)
+        self.responsive_body = body
+        self.wide_layout = ttk.Panedwindow(body,orient='horizontal')
+        self._needs_sash_layout = False
+        self.wide_layout.bind('<Configure>',self._wide_layout_ready)
+        self.compact_layout = ttk.Notebook(body)
+        left = ttk.Frame(body,padding=8)
+        middle = ttk.Frame(body,padding=6)
+        details_panel = ttk.Frame(body)
+        self.detail_canvas = tk.Canvas(details_panel,highlightthickness=0,width=280,bg='#ffffff')
+        detail_scroll = ttk.Scrollbar(details_panel,orient='vertical',command=self.detail_canvas.yview)
+        details_panel.rowconfigure(0,weight=1)
+        details_panel.columnconfigure(0,weight=1)
+        self.detail_canvas.grid(row=0,column=0,sticky='nsew')
+        detail_scroll.grid(row=0,column=1,sticky='ns')
+        self.detail_canvas.configure(yscrollcommand=detail_scroll.set)
+        right = ttk.Frame(self.detail_canvas,padding=10)
+        self.detail_window = self.detail_canvas.create_window((0,0),window=right,anchor='nw')
+        right.bind('<Configure>',lambda _:self.detail_canvas.configure(scrollregion=self.detail_canvas.bbox('all')))
+        self.detail_canvas.bind('<Configure>',lambda e:self.detail_canvas.itemconfigure(self.detail_window,width=e.width))
+        self.responsive_panels = (left,middle,details_panel)
+        self._compact_mode = None
+        body.bind('<Configure>',self._resize_layout)
+        ttk.Label(left,text='KATEGORİLER',font=('Segoe UI',10,'bold')).pack(anchor='w',pady=(4,10))
+        category_area=ttk.Frame(left)
+        category_area.pack(fill='both',expand=True)
+        category_area.rowconfigure(0,weight=1)
+        category_area.columnconfigure(0,weight=1)
+        self.cat_list=tk.Listbox(category_area,exportselection=False,font=('Segoe UI',10),activestyle='none')
+        self.cat_list.grid(row=0,column=0,sticky='nsew')
+        category_scroll=ttk.Scrollbar(category_area,orient='vertical',command=self.cat_list.yview)
+        category_scroll.grid(row=0,column=1,sticky='ns')
+        self.cat_list.configure(yscrollcommand=category_scroll.set,bg='#ffffff',fg='#4a626e',
+                                selectbackground='#e1efeb',selectforeground='#2d625b',
+                                borderwidth=0,highlightthickness=0,selectborderwidth=0)
         self.cat_list.bind('<<ListboxSelect>>',self._select_category)
-        ttk.Button(left,text='Kategori şablonunu düzenle',command=self.manage_categories).pack(fill='x',pady=10)
-        ttk.Label(middle,text='KANAL LİSTESİ',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,10))
+        ttk.Button(left,text='Kategorileri Düzenle',command=self.manage_categories).pack(fill='x',pady=10)
+        ttk.Label(middle,text='KANAL LİSTESİ',font=('Segoe UI',10,'bold')).pack(anchor='w',pady=(4,10))
         list_area=ttk.Frame(middle)
         list_area.pack(fill='both',expand=True)
         cols=('no','favorite','name','quality','group','confidence','reason','country','scope','satellite','frequency','encryption','cas')
         self.tree=ttk.Treeview(list_area,columns=cols,show='headings',selectmode='extended')
+        self.tree.tag_configure('even',background='#ffffff')
+        self.tree.tag_configure('odd',background='#f6f9fa')
         for key,title,width in [('no','No',45),('favorite','★',35),('name','Kanal',235),
                                  ('quality','Kalite',100),('group','Kategori',155),('confidence','Güven',125),('reason','Eşleşme nedeni',190),('country','Ülke/Bölge',125),('scope','Yayın Kapsamı',135),
                                   ('satellite','Uydu',115),('frequency','Frekans MHz',115),
                                   ('encryption','Durum',100),('cas','Şifreleme Sistemi',160)]:
             self.tree.heading(key,text=title)
             self.tree.column(key,width=width,minwidth=40,stretch=key in ('name','group'))
-        self.tree.pack(side='left',fill='both',expand=True)
-        scroll=ttk.Scrollbar(list_area,orient='vertical',command=self.tree.yview)
-        scroll.pack(side='right',fill='y')
-        self.tree.configure(yscrollcommand=scroll.set)
-        hscroll=ttk.Scrollbar(middle,orient='horizontal',command=self.tree.xview)
-        hscroll.pack(fill='x');self.tree.configure(xscrollcommand=hscroll.set)
+        # Reserve a dedicated column so a wide table cannot hide the scrollbar.
+        list_area.rowconfigure(0,weight=1)
+        list_area.columnconfigure(0,weight=1)
+        self.tree.grid(row=0,column=0,sticky='nsew')
+        self.channel_vscroll=ttk.Scrollbar(list_area,orient='vertical',command=self.tree.yview)
+        self.channel_vscroll.grid(row=0,column=1,sticky='ns')
+        self.tree.configure(yscrollcommand=self.channel_vscroll.set)
+        hscroll=ttk.Scrollbar(list_area,orient='horizontal',command=self.tree.xview)
+        hscroll.grid(row=1,column=0,sticky='ew')
+        self.tree.configure(xscrollcommand=hscroll.set)
+        self.column_visibility={key: (self.show_satellite if key=='satellite' else self.show_frequency if key=='frequency' else tk.BooleanVar(value=True)) for key in cols}
+        self.columns_menu=tk.Menu(self,tearoff=False)
+        for key in cols:
+            self.columns_menu.add_checkbutton(label=self.tree.heading(key,'text'),variable=self.column_visibility[key],command=self._toggle_columns)
+        self.columns_menu.add_separator()
+        self.columns_menu.add_command(label='Tüm sütunları göster',command=self._show_all_columns)
+        columns_button=ttk.Menubutton(filterbar,text='Sütunlar ▾',menu=self.columns_menu)
+        columns_button.pack(side='left',padx=5)
+        self.tree.bind('<Button-3>',self._column_context_menu)
         self.tree.bind('<<TreeviewSelect>>',lambda _:self.show_detail())
         self.tree.bind('<ButtonPress-1>',self.drag_start,add='+')
         self.tree.bind('<ButtonRelease-1>',self.drag_end,add='+')
         self.tree.bind('<Double-1>',lambda _:self.edit())
-        ttk.Label(middle,text='Ctrl/Shift ile çoklu seçim • Kanalları sürükleyerek sırala',foreground='#526379').pack(anchor='w',pady=(8,0))
-        ttk.Label(right,text='KANAL AYRINTILARI',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,12))
+        ttk.Label(middle,text='Ctrl/Shift: çoklu seçim • Sürükle: sırala',foreground='#7a8d98').pack(anchor='w',pady=(8,0))
+        ttk.Label(right,text='KANAL AYRINTILARI',font=('Segoe UI',10,'bold')).pack(anchor='w',pady=(4,12))
         self.logo_label=ttk.Label(right,text='Logo yok',anchor='center')
         self.logo_label.pack(fill='x',pady=(0,10),ipady=16)
         self.detail_name=tk.StringVar()
@@ -879,22 +1021,79 @@ class App(tk.Tk):
         self.country_entry.pack(fill='x')
         ttk.Label(right,text='Yayın kapsamı').pack(anchor='w',pady=(6,2))
         ttk.Combobox(right,textvariable=self.detail_scope,values=SCOPE_OPTIONS[1:],state='readonly').pack(fill='x')
-        ttk.Label(right,textvariable=self.detail_quality,foreground='#435673').pack(anchor='w',pady=(12,8))
+        ttk.Label(right,textvariable=self.detail_quality,foreground='#687f8d').pack(anchor='w',pady=(12,8))
         self.detail_encryption=tk.StringVar(value='Şifreleme: —')
-        ttk.Label(right,textvariable=self.detail_encryption,wraplength=245,foreground='#435673').pack(anchor='w',pady=(0,8))
+        ttk.Label(right,textvariable=self.detail_encryption,wraplength=245,foreground='#687f8d').pack(anchor='w',pady=(0,8))
         ttk.Label(right,text='UYDU VE FREKANS BİLGİLERİ',font=('Segoe UI',9,'bold')).pack(anchor='w',pady=(3,3))
         self.technical_text=tk.Text(right,height=9,width=26,wrap='word',font=('Segoe UI',9),state='disabled')
+        self.technical_text.configure(bg='#f4f8f9',fg='#47616e',relief='flat',borderwidth=0,padx=8,pady=8)
         self.technical_text.pack(fill='x',pady=(0,8))
         self.detail_reason=tk.StringVar(value='Sınıflandırma: —')
-        ttk.Label(right,textvariable=self.detail_reason,wraplength=245,foreground='#435673').pack(anchor='w',pady=(1,7))
-        ttk.Button(right,text='Seçili Kanalı Kaydet',command=self.apply_detail).pack(fill='x',pady=(2,8))
+        ttk.Label(right,textvariable=self.detail_reason,wraplength=245,foreground='#687f8d').pack(anchor='w',pady=(1,7))
+        ttk.Button(right,text='Seçili Kanalı Kaydet',command=self.apply_detail,style='Primary.TButton').pack(fill='x',pady=(2,8))
         ttk.Button(right,text='Seçili Kategoriyi Doğrula ✓',command=self.verify_selected).pack(fill='x',pady=(0,5))
         ttk.Button(right,text='Seçilenleri Kategoriye Taşı',command=self.batch_group).pack(fill='x')
         ttk.Button(right,text='Seçilenlere Logo Eşleştir',command=self.match_selected_logos).pack(fill='x',pady=8)
         ttk.Label(right,text='Logo: PNG dosyaları önizlenir. SVG/JPG adresleri kaydedilir, önizlenmez.',
-                  wraplength=220,foreground='#526379').pack(anchor='w',pady=8)
-        ttk.Label(self,textvariable=self.status,anchor='w',padding=10).pack(fill='x')
+                  wraplength=220,foreground='#7a8d98').pack(anchor='w',pady=8)
+        status_label=ttk.Label(self,textvariable=self.status,anchor='w',padding=6,wraplength=600)
+        status_label.pack(fill='x')
+        self.bind('<Configure>',lambda e:status_label.configure(wraplength=max(200,e.width-20)) if e.widget is self else None,add='+')
         self._refresh_categories()
+
+    def _resize_toolbars(self, event):
+        if event.widget is not self or not hasattr(self,'responsive_body'):
+            return
+        compact=event.width<900
+        if compact==self._toolbar_compact:
+            return
+        if compact:
+            for frame,label in zip(self.toolbar_frames,('Dosya ve İşlemler','Arama ve Sıralama','Filtreler')):
+                frame.pack_forget()
+                self.toolbar_tabs.add(frame,text=label)
+                frame._schedule_flow()
+            self.toolbar_tabs.pack(fill='x',before=self.responsive_body)
+        else:
+            for frame in list(self.toolbar_tabs.tabs()): self.toolbar_tabs.forget(frame)
+            self.toolbar_tabs.pack_forget()
+            for frame in self.toolbar_frames:
+                frame.pack(fill='x',before=self.responsive_body)
+                frame._schedule_flow()
+        self._toolbar_compact=compact
+
+    def _resize_layout(self, event):
+        compact = event.width < 1100
+        if compact == self._compact_mode:
+            return
+        left, middle, details = self.responsive_panels
+        if compact:
+            for panel in list(self.wide_layout.panes()):
+                self.wide_layout.forget(panel)
+            self.wide_layout.pack_forget()
+            for panel, title in ((middle,'Kanal Listesi'),(left,'Kategoriler'),(details,'Kanal Ayrıntıları')):
+                self.compact_layout.add(panel,text=title)
+            self.compact_layout.pack(fill='both',expand=True)
+            self.compact_layout.select(middle)
+        else:
+            for panel in list(self.compact_layout.tabs()):
+                self.compact_layout.forget(panel)
+            self.compact_layout.pack_forget()
+            for panel, weight in ((left,1),(middle,5),(details,2)):
+                self.wide_layout.add(panel,weight=weight)
+            self._needs_sash_layout = True
+            self.wide_layout.pack(fill='both',expand=True)
+        self._compact_mode = compact
+
+    def _wide_layout_ready(self, event):
+        if self._needs_sash_layout and event.width > 1000:
+            self._needs_sash_layout = False
+            self._set_initial_sashes()
+
+    def _set_initial_sashes(self):
+        width=self.responsive_body.winfo_width()
+        if not self._compact_mode:
+            self.wide_layout.sashpos(0,180)
+            self.wide_layout.sashpos(1,max(500,width-310))
 
     def _load_catalog(self):
         try:
@@ -972,12 +1171,29 @@ class App(tk.Tk):
         i=sel[0]
         self.filter_group=None if i==0 else '__favorites__' if i==1 else self.categories[i-2]
         self.refresh(update_categories=False)
+        if self._compact_mode:
+            self.compact_layout.select(self.responsive_panels[1])
 
     def _toggle_columns(self):
-        hidden=[]
-        if not self.show_satellite.get(): hidden.append('satellite')
-        if not self.show_frequency.get(): hidden.append('frequency')
-        self.tree.configure(displaycolumns=[x for x in self.tree['columns'] if x not in hidden])
+        visible=[key for key in self.tree['columns'] if self.column_visibility[key].get()]
+        # Keep at least one identifying column available.
+        if not visible:
+            self.column_visibility['name'].set(True)
+            visible=['name']
+        self.tree.configure(displaycolumns=visible)
+
+    def _show_all_columns(self):
+        for variable in self.column_visibility.values():
+            variable.set(True)
+        self._toggle_columns()
+
+    def _column_context_menu(self, event):
+        if self.tree.identify_region(event.x,event.y) != 'heading':
+            return
+        try:
+            self.columns_menu.tk_popup(event.x_root,event.y_root)
+        finally:
+            self.columns_menu.grab_release()
 
     def _update_cas_options(self):
         options={'Tümü'}
@@ -993,6 +1209,8 @@ class App(tk.Tk):
 
     def refresh(self,update_categories=True):
         previous=self.tree.selection()
+        previous_view=self.tree.yview()[0]
+        visible_order=0
         self.tree.delete(*self.tree.get_children())
         term=self.search.get().casefold()
         for i,c in enumerate(self.channels):
@@ -1012,8 +1230,10 @@ class App(tk.Tk):
             scope,_=scope_info(c,self.scope_overrides)
             if self.scope_filter.get()!='Tümü' and scope!=self.scope_filter.get():continue
             short='?' if source=='Ölçülmedi' else '≈' if source=='İsimden tahmin' else ''
-            self.tree.insert('','end',iid=str(i),values=(i+1,'★' if c.favorite else '',c.name,short+q,c.group,confidence,reason,country,scope,
+            self.tree.insert('','end',iid=str(i),tags=('odd' if visible_order%2 else 'even',),values=(i+1,'★' if c.favorite else '',c.name,short+q,c.group,confidence,reason,country,scope,
                  satellite_display(c),field_value(c,'frequency_mhz') or '—',state,cas))
+            visible_order+=1
+        self.tree.yview_moveto(previous_view)
         if update_categories:
             self._refresh_categories()
             if self.filter_group=='__favorites__':idx=1
@@ -1167,12 +1387,58 @@ class App(tk.Tk):
         if not self.dirty:return True
         return messagebox.askyesno('Kaydedilmemiş değişiklik','Çalışma listesinde kaydedilmemiş değişiklikler var. Devam edilirse kaybolacak. Devam?')
 
+    def show_supported_formats(self):
+        messagebox.showinfo('Desteklenen biçimler — v0.5.1',
+            'M3U/M3U8, uygulama JSON/CSV, VDR channels.conf\n'
+            'Dreamstar: lamedb v4 içeren TAR ve bağımsız lamedb v4\n'
+            'Samsung: seçili Tizen DVB ZIP/SQLite şeması (SCM değil)\n'
+            'LG: seçili GlobalClone XML ve JSON içeren TLL (ikili TLL değil)\n'
+            'TCL/Thomson: DtvData.db ve bunu içeren TAR\n'
+            'Hisense: svl tablolu channel.db (servicelist.db/BIN değil)\n'
+            'Sony: sdb.xml FormateVer 1.1.0 dizi yapısı\n'
+            'Sharp ve bazı Hisense/Grundig: Channel Name başlıklı CSV\n\n'
+            'Destek marka geneli için değil, dosya şeması içindir.\n'
+            'Yalnızca içe aktarma; cihaza geri yazma yoktur.\n'
+            'Bazı isim kodlamaları ve teknik/favori alanları kısmi olabilir.')
+
+    def _register_file_drop(self, widget):
+        # Register child controls too, including the table, without changing row dragging.
+        widget.drop_target_register(DND_FILES)
+        widget.dnd_bind('<<Drop>>', self._drop_file)
+        for child in widget.winfo_children():
+            self._register_file_drop(child)
+
+    def _drop_file(self, event):
+        try:
+            paths = self.tk.splitlist(event.data)
+        except tk.TclError:
+            return REFUSE_DROP
+        if len(paths) != 1:
+            messagebox.showinfo('Tek dosya bırakın', 'Lütfen bir seferde tek kanal listesi dosyası bırakın.')
+            return REFUSE_DROP
+        # Open after the native drop transaction ends so dialogs remain usable.
+        self.after_idle(lambda: self._open_path(paths[0]))
+        return COPY
+
     def open_file(self):
-        path=filedialog.askopenfilename(filetypes=[('Desteklenen dosyalar','*.m3u *.m3u8 *.csv *.json'),('Tüm dosyalar','*.*')])
-        if not path or not self._replace_warning():return
-        try:new=load_file(path)
-        except Exception as exc:messagebox.showerror('Dosya açılamadı',str(exc));return
+        path=filedialog.askopenfilename(filetypes=[('Kanal listeleri','*.m3u *.m3u8 *.csv *.json *.tar *.db *.dat *.zip *.scm *.tll *.xml *.conf *.bin *.sdx *.dbm'),('Tüm dosyalar','*.*')])
+        if path:
+            self._open_path(path)
+
+    def _open_path(self, path):
+        if not self._replace_warning():return
+        try:
+            kind=detect_file_format(path)
+            new=load_file(path)
+        except Exception as exc:
+            messagebox.showerror('Dosya açılamadı',str(exc));return
         self.channels,self.path=new,path;self.dirty=False;self.filter_group=None;self.reset_filters(refresh=False);self._update_cas_options();self.refresh()
+        self.status.set(f'{len(new)} kanal açıldı • {Path(path).name} • Başka bir listeyi pencereye sürükleyebilirsiniz.')
+        if kind == 'device' and new:
+            family=new[0].attrs.get('source_format','Cihaz listesi')
+            messagebox.showinfo('Cihaz listesi açıldı', f'{len(new)} kayıt açıldı. Biçim: {family}\nKaynak dosya değiştirilmedi. Cihaza geri yazma desteklenmiyor; çalışma kopyasını JSON/CSV olarak kaydedebilirsiniz.')
+        if kind == 'lamedb':
+            messagebox.showinfo('Dreamstar içe aktarma', 'Yalnızca lamedb kayıtları açıldı. live_prog henüz çözümlenmedi; favori durumu bilinmiyor. JSON veya CSV olarak kaydedebilirsiniz.')
 
     def load_demo(self):
         if not self._replace_warning():return
@@ -1241,7 +1507,7 @@ class App(tk.Tk):
 
     def import_new(self):
         if not self.channels:messagebox.showinfo('Eski liste gerekli','Önce mevcut kanal listenizi açın.');return
-        path=filedialog.askopenfilename(title='Yeni taranmış listeyi seçin',filetypes=[('Listeler','*.m3u *.m3u8 *.csv *.json')])
+        path=filedialog.askopenfilename(title='Yeni taranmış listeyi seçin',filetypes=[('Listeler','*.m3u *.m3u8 *.csv *.json *.tar')])
         if not path:return
         try:
             fresh=load_file(path)
@@ -1348,7 +1614,7 @@ class App(tk.Tk):
         win.title('Kategori Şablonu — v0.4.4')
         win.geometry('540x470');win.transient(self);win.grab_set()
         panel=ttk.Frame(win,padding=14);panel.pack(fill='both',expand=True)
-        ttk.Label(panel,text='Varsayılan kategori sırası',font=('Segoe UI',11,'bold')).pack(anchor='w')
+        ttk.Label(panel,text='Varsayılan kategori sırası',font=('Segoe UI',10,'bold')).pack(anchor='w')
         ttk.Label(panel,text='Kategori silmek kanalı silmez. Şablon sonraki açılışlarda saklanır.',wraplength=500).pack(anchor='w',pady=(5,10))
         lb=tk.Listbox(panel,height=15,exportselection=False);lb.pack(fill='both',expand=True)
         cats=list(self.categories)
