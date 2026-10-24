@@ -1,1 +1,1 @@
-CONFIG = {"version":"0.5.6","repository":"mburakharput/uygulama-guncellemeleri","asset_prefix":"Kanal-i-zasyon","publisher_thumbprints":[],"tag_prefix":"Kanal-i-zasyon-v"}
+CONFIG = {'version': '0.5.7', 'repository': 'mburakharput/uygulama-guncellemeleri', 'asset_prefix': 'Kanal-i-zasyon', 'tag_prefix': 'Kanal-i-zasyon-v', 'signing_public_key': '89827de7d64c2802ffc7095d3df77d92c0408090e494f02e98c2a58268fac304'}
