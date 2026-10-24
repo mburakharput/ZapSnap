@@ -1774,5 +1774,12 @@ if __name__=='__main__':
     from update_ui import install_tk
     from update_config import CONFIG
     import release_updater
-    install_tk(app,CONFIG,release_updater)
-    app.mainloop()
+    app.update_button=install_tk(app,CONFIG,release_updater)
+    import sys
+    if '--smoke-test' in sys.argv:
+        report=Path(sys.argv[sys.argv.index('--smoke-test')+1])
+        app.withdraw();app.update_idletasks()
+        report.write_text(json.dumps(dict(version=CONFIG['version'],channels=len(app.channels),updater=bool(app.update_button.winfo_exists()))),encoding='utf-8')
+        app.destroy()
+    else:
+        app.mainloop()
