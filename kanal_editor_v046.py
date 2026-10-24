@@ -19,7 +19,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from tkinterdnd2 import DND_FILES, COPY, REFUSE_DROP, TkinterDnD
 
-APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v0.5.1'
+APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v0.5.5'
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 @dataclass
@@ -772,6 +772,97 @@ def download_logo_png(url):
     return target
 
 
+class MultiSelection:
+    """Empty selection means all; selected values are ORed within this filter."""
+    def __init__(self): self.selected=set()
+    def set(self, values):
+        self.selected=set() if values=='Tümü' else ({values} if isinstance(values,str) else set(values))
+    def get(self): return 'Tümü' if not self.selected else ', '.join(sorted(self.selected))
+    def accepts(self, value): return not self.selected or value in self.selected
+    def accepts_any(self, values): return not self.selected or bool(self.selected.intersection(values))
+
+
+class MultiFilter(ttk.Menubutton):
+    def __init__(self, master, selection, values, command, width=15):
+        self.selection=selection
+        self.values=[v for v in values if v!='Tümü']
+        self.command=command
+        self.caption=tk.StringVar(value=selection.get())
+        self.popup=None
+        super().__init__(master,textvariable=self.caption,width=width)
+        self.bind('<Button-1>',self._open)
+        self.bind('<space>',self._open)
+        self.bind('<Return>',self._open)
+        self.bind('<Down>',self._open)
+    def configure(self, cnf=None, **kwargs):
+        if 'values' in kwargs:
+            if self.popup is not None and self.popup.winfo_exists(): self._close()
+            self.values=[v for v in kwargs.pop('values') if v!='Tümü']
+            self.selection.selected.intersection_update(self.values)
+            self.sync()
+        return super().configure(cnf,**kwargs)
+    config=configure
+    def sync(self):
+        choices=[v for v in self.values if v in self.selection.selected]
+        text='Tümü' if not choices else ', '.join(choices[:2])+ (f' +{len(choices)-2}' if len(choices)>2 else '')
+        self.caption.set(text+' ▾')
+    def _close(self):
+        root=self.winfo_toplevel()
+        for event,binding in getattr(self,'_dismiss_bindings',[]):
+            root.unbind(event,binding)
+        self._dismiss_bindings=[]
+        if self.popup is not None and self.popup.winfo_exists(): self.popup.destroy()
+        self.popup=None
+        if getattr(root,'_active_filter',None) is self: root._active_filter=None
+
+    def _outside(self,event):
+        widget=event.widget
+        while widget is not None:
+            if widget is self or widget is self.popup: return
+            widget=getattr(widget,'master',None)
+        self._close()
+
+    def _open(self,event=None):
+        root=self.winfo_toplevel()
+        if self.popup is not None and self.popup.winfo_exists():
+            self._close();return 'break'
+        previous=getattr(root,'_active_filter',None)
+        if previous is not None: previous._close()
+        root._active_filter=self
+        popup=ttk.Frame(root,relief='solid',borderwidth=1);self.popup=popup
+        width=max(self.winfo_width(),180)
+        x=max(0,min(self.winfo_rootx()-root.winfo_rootx(),root.winfo_width()-width))
+        y=self.winfo_rooty()-root.winfo_rooty()+self.winfo_height()
+        height=min((len(self.values)+1)*30+4,260,max(50,root.winfo_height()-y-6))
+        canvas=tk.Canvas(popup,width=width-17,height=height,highlightthickness=0,bg='white')
+        bar=ttk.Scrollbar(popup,orient='vertical',command=canvas.yview)
+        canvas.pack(side='left',fill='both',expand=True)
+        if (len(self.values)+1)*30+4>height: bar.pack(side='right',fill='y')
+        canvas.configure(yscrollcommand=bar.set)
+        inside=ttk.Frame(canvas)
+        canvas.create_window((0,0),window=inside,anchor='nw',width=width-17)
+        inside.bind('<Configure>',lambda _:canvas.configure(scrollregion=canvas.bbox('all')))
+        choices={v:tk.BooleanVar(value=v in self.selection.selected) for v in self.values}
+        all_var=tk.BooleanVar(value=not self.selection.selected)
+        def changed(value=None):
+            if value is None:
+                self.selection.set('Tümü')
+                for var in choices.values(): var.set(False)
+            else:
+                self.selection.set([v for v,var in choices.items() if var.get()])
+            all_var.set(not self.selection.selected)
+            self.sync();self.command()
+        ttk.Checkbutton(inside,text='Tümü',variable=all_var,command=changed).pack(fill='x',padx=5,pady=2)
+        for value,var in choices.items():
+            ttk.Checkbutton(inside,text=value,variable=var,command=lambda v=value:changed(v)).pack(fill='x',padx=5,pady=2)
+        popup.place(x=x,y=y,width=width,height=height);popup.lift()
+        self._dismiss_bindings=[
+            ('<ButtonPress-1>',root.bind('<ButtonPress-1>',self._outside,add='+')),
+            ('<Escape>',root.bind('<Escape>',lambda _:self._close(),add='+')),
+            ('<Configure>',root.bind('<Configure>',lambda e:self._close() if e.widget is root else None,add='+'))]
+        return 'break'
+
+
 class FlowFrame(ttk.Frame):
     """Wrap toolbar controls onto additional rows as the window narrows."""
     def __init__(self, master, **kwargs):
@@ -786,7 +877,7 @@ class FlowFrame(ttk.Frame):
     def _flow(self):
         self._pending = None
         width = max(100, (self.winfo_width() if self.winfo_ismapped() else self.winfo_toplevel().winfo_width()-20) - 16)
-        children = self.winfo_children()
+        children = [child for child in self.winfo_children() if not isinstance(child,(tk.Menu,tk.Toplevel))]
         for child in children:
             child.pack_forget()
             child.grid_forget()
@@ -820,16 +911,16 @@ class App(TkinterDnD.Tk):
         self.search = tk.StringVar()
         self.search.trace_add('write', lambda *_: self.refresh())
         self.filter_group = None
-        self.encryption_filter = tk.StringVar(value="Tümü")
-        self.quality_filter = tk.StringVar(value="Tümü")
+        self.encryption_filter = MultiSelection()
+        self.quality_filter = MultiSelection()
         self.category_overrides = read_overrides()
         self.verified_channels = read_verified()
-        self.review_filter = tk.StringVar(value="Tümü")
+        self.review_filter = MultiSelection()
         self.country_overrides = read_country_overrides()
         self.scope_overrides = read_scope_overrides()
-        self.scope_filter = tk.StringVar(value='Tümü')
-        self.country_filter = tk.StringVar(value='Tümü')
-        self.cas_filter = tk.StringVar(value="Tümü")
+        self.scope_filter = MultiSelection()
+        self.country_filter = MultiSelection()
+        self.cas_filter = MultiSelection()
         self.show_satellite = tk.BooleanVar(value=True)
         self.show_frequency = tk.BooleanVar(value=True)
         self.dirty = False
@@ -889,40 +980,42 @@ class App(TkinterDnD.Tk):
         top.pack(fill='x')
         ttk.Label(top, image=self.brand_icon).pack(side='left', padx=(0,8))
         ttk.Label(top, text='Kanal-i-zasyon', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
-        for label, fn in [('Dosya Aç',self.open_file),('Örnek Liste',self.load_demo),
-                          ('Karşılaştır',self.import_new),('Farklı Kaydet',self.export),
-                          ('Kategoriler',self.manage_categories),('Sınıflandırma Raporu',self.classification_report),('Logoları Güncelle',self.update_catalog),('Desteklenen Biçimler',self.show_supported_formats)]:
-            ttk.Button(top,text=label,command=fn,style='Primary.TButton' if fn==self.open_file else 'TButton').pack(side='left',padx=3)
-        searchbar = FlowFrame(self,padding=(6,0,6,3))
-        searchbar.pack(fill='x')
+        ttk.Button(top,text='Dosya Aç',command=self.open_file,style='Primary.TButton').pack(side='left',padx=3)
+        ttk.Button(top,text='Farklı Kaydet',command=self.export).pack(side='left',padx=3)
+        def menu_button(label, items):
+            menu=tk.Menu(top,tearoff=False)
+            for title,callback in items:
+                if title is None: menu.add_separator()
+                else: menu.add_command(label=title,command=callback)
+            ttk.Menubutton(top,text=label+' ▾',menu=menu).pack(side='left',padx=3)
+        menu_button('Dosya İşlemleri',[('Örnek Liste',self.load_demo),('Yeni Listeyle Karşılaştır',self.import_new),('Desteklenen Biçimler',self.show_supported_formats)])
+        menu_button('Seçili Kanallar',[('Görünen Tümünü Seç  Ctrl+A',self.select_all_channels),('Seçimi Kaldır',self.clear_channel_selection),
+                    (None,None),('Favori Durumunu Değiştir',self.toggle_favorite),('Kategoriyi Doğrula',self.verify_selected)])
+        menu_button('Kategoriler',[('Kategori Şablonunu Düzenle',self.manage_categories),('Seçilenleri Kategoriye Taşı',self.batch_group),('Otomatik Grupla',self.auto_group)])
+        menu_button('Sıralama',[('Şablona Göre Sırala',self.sort_categories),('Kaliteye Göre Sırala',self.sort_quality)])
+        menu_button('Araçlar',[('Sınıflandırma Raporu',self.classification_report),('Logo Kataloğunu Güncelle',self.update_catalog),('Seçilenlere Logo Eşleştir',self.match_selected_logos)])
+        searchbar = FlowFrame(self,padding=(6,0,6,3));searchbar.pack(fill='x')
         ttk.Label(searchbar,text='Kanal ara:').pack(side='left')
         ttk.Entry(searchbar,textvariable=self.search,width=36).pack(side='left',padx=(7,15))
-        for txt,fn in [('↑',lambda:self.move(-1)),('↓',lambda:self.move(1)),
-                       ('Favori ★',self.toggle_favorite),('Onayla ✓',self.verify_selected),('Otomatik Grupla',self.auto_group),
-                       ('Şablona Göre Sırala',self.sort_categories),('Kaliteye Göre Sırala',self.sort_quality)]:
-            ttk.Button(searchbar,text=txt,command=fn).pack(side='left',padx=3)
+        ttk.Button(searchbar,text='↑ Yukarı Taşı',command=lambda:self.move(-1)).pack(side='left',padx=3)
+        ttk.Button(searchbar,text='↓ Aşağı Taşı',command=lambda:self.move(1)).pack(side='left',padx=3)
+        self.selection_count=tk.StringVar(value='0 kanal seçili')
+        ttk.Label(searchbar,textvariable=self.selection_count,foreground='#71828c').pack(side='left',padx=12)
         filterbar=FlowFrame(self,padding=(6,0,6,3));filterbar.pack(fill='x')
-        ttk.Label(filterbar,text='Şifre durumu:').pack(side='left')
-        status_box=ttk.Combobox(filterbar,textvariable=self.encryption_filter,values=['Tümü','Şifresiz','Şifreli','Bilinmiyor'],state='readonly',width=13)
-        status_box.pack(side='left',padx=(6,12));status_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Şifre sistemi:').pack(side='left')
-        self.cas_box=ttk.Combobox(filterbar,textvariable=self.cas_filter,values=['Tümü'],state='readonly',width=17)
-        self.cas_box.pack(side='left',padx=(6,14));self.cas_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Kalite:').pack(side='left')
-        self.quality_box=ttk.Combobox(filterbar,textvariable=self.quality_filter,values=['Tümü','SD','HD','FHD','4K','8K','Radyo','Bilinmiyor'],state='readonly',width=12)
-        self.quality_box.pack(side='left',padx=(6,12));self.quality_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Ülke/Bölge:').pack(side='left')
-        self.country_box=ttk.Combobox(filterbar,textvariable=self.country_filter,values=REGION_OPTIONS,state='readonly',width=18)
-        self.country_box.pack(side='left',padx=(6,12));self.country_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Kapsam:').pack(side='left')
-        self.scope_box=ttk.Combobox(filterbar,textvariable=self.scope_filter,values=SCOPE_OPTIONS,state='readonly',width=16)
-        self.scope_box.pack(side='left',padx=(4,8));self.scope_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Güven:').pack(side='left')
-        review_box=ttk.Combobox(filterbar,textvariable=self.review_filter,values=['Tümü','Onaylı','Sözlük','Biçim','İncele','Kullanıcı tercihi (doğrulanmadı)'],state='readonly',width=14)
-        review_box.pack(side='left',padx=(4,7));review_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Button(filterbar,text='Filtreleri Sıfırla',command=self.reset_filters).pack(side='left',padx=(0,9))
-        ttk.Checkbutton(filterbar,text='Uydu sütunu',variable=self.show_satellite,command=self._toggle_columns).pack(side='left',padx=8)
-        ttk.Checkbutton(filterbar,text='Frekans sütunu',variable=self.show_frequency,command=self._toggle_columns).pack(side='left',padx=8)
+        self.filter_widgets=[]
+        definitions=[('Şifre durumu',self.encryption_filter,['Tümü','Şifresiz','Şifreli','Bilinmiyor'],'status_box'),
+            ('Şifre sistemi',self.cas_filter,['Tümü'],'cas_box'),
+            ('Kalite',self.quality_filter,['Tümü','SD','HD','FHD','4K','8K','Radyo','Bilinmiyor'],'quality_box'),
+            ('Ülke/Bölge',self.country_filter,REGION_OPTIONS,'country_box'),
+            ('Kapsam',self.scope_filter,SCOPE_OPTIONS,'scope_box'),
+            ('Kategori Eşleşmesi',self.review_filter,['Tümü','Onaylı','Sözlük','Biçim','İncele','Kullanıcı tercihi (doğrulanmadı)'],'review_box')]
+        for label,selection,values,attribute in definitions:
+            group=ttk.Frame(filterbar)
+            ttk.Label(group,text=label+':').pack(side='left',padx=(0,5))
+            widget=MultiFilter(group,selection,values,self.refresh,width=16)
+            widget.pack(side='left');widget.sync();group.pack(side='left')
+            setattr(self,attribute,widget);self.filter_widgets.append(widget)
+        ttk.Button(filterbar,text='Filtreleri Sıfırla',command=self.reset_filters).pack(side='left',padx=5)
         self.toolbar_frames=(top,searchbar,filterbar)
         self.bind('<Configure>',self._resize_toolbars,add='+')
         body = ttk.Frame(self)
@@ -971,7 +1064,7 @@ class App(TkinterDnD.Tk):
         self.tree.tag_configure('even',background='#ffffff')
         self.tree.tag_configure('odd',background='#f6f9fa')
         for key,title,width in [('no','No',45),('favorite','★',35),('name','Kanal',235),
-                                 ('quality','Kalite',100),('group','Kategori',155),('confidence','Güven',125),('reason','Eşleşme nedeni',190),('country','Ülke/Bölge',125),('scope','Yayın Kapsamı',135),
+                                 ('quality','Kalite',100),('group','Kategori',155),('confidence','Kategori Eşleşmesi',165),('reason','Eşleşme nedeni',190),('country','Ülke/Bölge',125),('scope','Yayın Kapsamı',135),
                                   ('satellite','Uydu',115),('frequency','Frekans MHz',115),
                                   ('encryption','Durum',100),('cas','Şifreleme Sistemi',160)]:
             self.tree.heading(key,text=title)
@@ -995,7 +1088,9 @@ class App(TkinterDnD.Tk):
         columns_button=ttk.Menubutton(filterbar,text='Sütunlar ▾',menu=self.columns_menu)
         columns_button.pack(side='left',padx=5)
         self.tree.bind('<Button-3>',self._column_context_menu)
-        self.tree.bind('<<TreeviewSelect>>',lambda _:self.show_detail())
+        self.tree.bind('<<TreeviewSelect>>',self._selection_changed)
+        self.tree.bind('<Control-a>',self.select_all_channels)
+        self.tree.bind('<Control-A>',self.select_all_channels)
         self.tree.bind('<ButtonPress-1>',self.drag_start,add='+')
         self.tree.bind('<ButtonRelease-1>',self.drag_end,add='+')
         self.tree.bind('<Double-1>',lambda _:self.edit())
@@ -1205,7 +1300,7 @@ class App(TkinterDnD.Tk):
                 options.update(x.strip() for x in re.split(r'[,;/+]',cas) if x.strip())
         ordered=['Tümü']+sorted(options-{'Tümü'},key=str.casefold)
         self.cas_box.configure(values=ordered)
-        if self.cas_filter.get() not in options:self.cas_filter.set('Tümü')
+        self.cas_box.sync()
 
     def refresh(self,update_categories=True):
         previous=self.tree.selection()
@@ -1217,18 +1312,17 @@ class App(TkinterDnD.Tk):
             if self.filter_group=='__favorites__' and not c.favorite:continue
             if self.filter_group not in (None,'__favorites__') and c.group!=self.filter_group:continue
             suggested,reason,confidence=classification_state(c,self.categories,self.category_overrides,self.verified_channels)
-            if self.review_filter.get()!='Tümü' and self.review_filter.get()!=confidence:continue
+            if not self.review_filter.accepts(confidence):continue
             if term and term not in (' '.join([c.name,c.group,c.tvg_id,satellite_display(c),field_value(c,'frequency_mhz')])).casefold():continue
             state,cas=encryption_info(c)
-            if self.encryption_filter.get()!='Tümü' and self.encryption_filter.get()!=state:continue
-            cas_wanted=self.cas_filter.get()
-            if cas_wanted!='Tümü' and cas_wanted.casefold() not in [x.casefold() for x in ([cas]+[v.strip() for v in re.split(r'[,;/+]',cas)])]:continue
+            if not self.encryption_filter.accepts(state):continue
+            if not self.cas_filter.accepts_any([cas]+[v.strip() for v in re.split(r'[,;/+]',cas)]):continue
             q,source=format_quality(c)
-            if self.quality_filter.get()!='Tümü' and q!=self.quality_filter.get():continue
+            if not self.quality_filter.accepts(q):continue
             country,_=country_info(c,self.country_overrides)
-            if self.country_filter.get()!='Tümü' and country!=self.country_filter.get():continue
+            if not self.country_filter.accepts(country):continue
             scope,_=scope_info(c,self.scope_overrides)
-            if self.scope_filter.get()!='Tümü' and scope!=self.scope_filter.get():continue
+            if not self.scope_filter.accepts(scope):continue
             short='?' if source=='Ölçülmedi' else '≈' if source=='İsimden tahmin' else ''
             self.tree.insert('','end',iid=str(i),tags=('odd' if visible_order%2 else 'even',),values=(i+1,'★' if c.favorite else '',c.name,short+q,c.group,confidence,reason,country,scope,
                  satellite_display(c),field_value(c,'frequency_mhz') or '—',state,cas))
@@ -1244,6 +1338,23 @@ class App(TkinterDnD.Tk):
         for iid in previous:
             if self.tree.exists(iid):self.tree.selection_add(iid)
         self.status.set(f'{len(self.channels)} kanal | Görüntülenen: {len(self.tree.get_children())} | {self.path or "Örnek liste"}' + (' | Kaydedilmemiş değişiklik' if self.dirty else ''))
+
+    def select_all_channels(self,event=None):
+        visible=self.tree.get_children()
+        if visible:
+            self.tree.selection_set(visible)
+            self.tree.focus(visible[0])
+        self.tree.focus_set()
+        self._selection_changed()
+        return 'break'
+
+    def clear_channel_selection(self):
+        self.tree.selection_remove(self.tree.selection())
+        self._selection_changed()
+
+    def _selection_changed(self,event=None):
+        self.selection_count.set(f'{len(self.tree.selection())} kanal seçili')
+        self.show_detail()
 
     def selected_indices(self):
         return sorted(int(i) for i in self.tree.selection())
@@ -1266,7 +1377,7 @@ class App(TkinterDnD.Tk):
         self.detail_country.set(country_info(c,self.country_overrides)[0])
         self.detail_scope.set(scope_info(c,self.scope_overrides)[0])
         _suggested,_reason,_conf=classification_state(c,self.categories,self.category_overrides,self.verified_channels)
-        self.detail_reason.set(f'Güven: {_conf} | Neden: {_reason}')
+        self.detail_reason.set(f'Kategori Eşleşmesi: {_conf} | Neden: {_reason}')
         state,cas=encryption_info(c)
         self.detail_encryption.set(f'Şifre: {state} | Sistem: {cas}')
         self.technical_text.configure(state='normal')
@@ -1388,7 +1499,7 @@ class App(TkinterDnD.Tk):
         return messagebox.askyesno('Kaydedilmemiş değişiklik','Çalışma listesinde kaydedilmemiş değişiklikler var. Devam edilirse kaybolacak. Devam?')
 
     def show_supported_formats(self):
-        messagebox.showinfo('Desteklenen biçimler — v0.5.1',
+        messagebox.showinfo('Desteklenen biçimler — v0.5.5',
             'M3U/M3U8, uygulama JSON/CSV, VDR channels.conf\n'
             'Dreamstar: lamedb v4 içeren TAR ve bağımsız lamedb v4\n'
             'Samsung: seçili Tizen DVB ZIP/SQLite şeması (SCM değil)\n'
@@ -1433,6 +1544,7 @@ class App(TkinterDnD.Tk):
         except Exception as exc:
             messagebox.showerror('Dosya açılamadı',str(exc));return
         self.channels,self.path=new,path;self.dirty=False;self.filter_group=None;self.reset_filters(refresh=False);self._update_cas_options();self.refresh()
+        self.tree.focus_set()
         self.status.set(f'{len(new)} kanal açıldı • {Path(path).name} • Başka bir listeyi pencereye sürükleyebilirsiniz.')
         if kind == 'device' and new:
             family=new[0].attrs.get('source_format','Cihaz listesi')
@@ -1529,6 +1641,7 @@ class App(TkinterDnD.Tk):
         self.country_filter.set('Tümü')
         self.review_filter.set('Tümü')
         self.scope_filter.set('Tümü')
+        for widget in self.filter_widgets: widget.sync()
         self.search.set('')
         self.filter_group=None
         if refresh:self.refresh()
@@ -1572,7 +1685,7 @@ class App(TkinterDnD.Tk):
             confidence={'Onaylı':'Kullanıcı onaylı','Sözlük':'Sözlük eşleşmesi','Biçim':'Biçim bilgisi'}.get(confidence,'İnceleme gerekli')
             rows.append({'Kanal': c.name, 'Mevcut kategori':c.group,
                 'Önerilen kategori':suggested,'Eşleşme nedeni':why,
-                'Güven':confidence,'Ülke/Bölge':country,'Ülke kaynağı':country_source,'Yayın kapsamı':scope,'Kapsam kaynağı':scope_source,
+                'Kategori Eşleşmesi':confidence,'Ülke/Bölge':country,'Ülke kaynağı':country_source,'Yayın kapsamı':scope,'Kapsam kaynağı':scope_source,
                 'Şehir':local_city_info(c)[0], 'Şehir kaynağı':local_city_info(c)[1], 'Uydu':satellite_display(c),'Frekans MHz':field_value(c,'frequency_mhz')})
         summary=Counter(r['Eşleşme nedeni'] for r in rows)
         summary_text='\n'.join(f'{k}: {v}' for k,v in summary.most_common())
@@ -1657,4 +1770,16 @@ class App(TkinterDnD.Tk):
 
 
 if __name__=='__main__':
-    App().mainloop()
+    app=App()
+    from update_ui import install_tk
+    from update_config import CONFIG
+    import release_updater
+    app.update_button=install_tk(app,CONFIG,release_updater)
+    import sys
+    if '--smoke-test' in sys.argv:
+        report=Path(sys.argv[sys.argv.index('--smoke-test')+1])
+        app.withdraw();app.update_idletasks()
+        report.write_text(json.dumps(dict(version=CONFIG['version'],channels=len(app.channels),updater=bool(app.update_button.winfo_exists()))),encoding='utf-8')
+        app.destroy()
+    else:
+        app.mainloop()
