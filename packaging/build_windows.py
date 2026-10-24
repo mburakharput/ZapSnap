@@ -28,6 +28,8 @@ def dependency():
 if __name__=='__main__':
     import sys
     c=json.loads((ROOT/'release-config.json').read_text());app=c['asset_prefix'];version=c['version']
+    package_root=ROOT/""
+    (package_root/'update_config.py').write_text('CONFIG = '+repr(c)+'\n',encoding='utf-8')
     dependency()
     if app=='MediAsist':
         run(sys.executable,'-m','PyInstaller','--noconfirm','--clean','paketleme/MediAsist.spec')

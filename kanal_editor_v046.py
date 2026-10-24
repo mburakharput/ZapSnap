@@ -19,7 +19,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from tkinterdnd2 import DND_FILES, COPY, REFUSE_DROP, TkinterDnD
 
-APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v0.5.5'
+from update_config import CONFIG
+APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v'+CONFIG['version']
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 @dataclass
@@ -1766,7 +1767,9 @@ class App(TkinterDnD.Tk):
         ttk.Button(panel,text='Varsayılan Şablonu Kaydet',command=save).pack(fill='x')
 
     def close_app(self):
-        if self._replace_warning():self.destroy()
+        if not self._replace_warning():return False
+        self.destroy()
+        return True
 
 
 if __name__=='__main__':
@@ -1774,8 +1777,8 @@ if __name__=='__main__':
     from update_ui import install_tk
     from update_config import CONFIG
     import release_updater
-    app.update_button=install_tk(app,CONFIG,release_updater)
     import sys
+    app.update_button=install_tk(app,CONFIG,release_updater,close_for_update=app.close_app,auto_check=getattr(sys,'frozen',False))
     if '--smoke-test' in sys.argv:
         report=Path(sys.argv[sys.argv.index('--smoke-test')+1])
         app.withdraw();app.update_idletasks()
