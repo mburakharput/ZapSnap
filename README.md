@@ -1,4 +1,4 @@
-# Kanal-i-zasyon v0.5.1
+# Kanal-i-zasyon v0.5.4
 
 Yumuşak renkler ve sade kontrollerle Windows kanal listesi düzenleyicisi.
 
@@ -6,7 +6,7 @@ Yumuşak renkler ve sade kontrollerle Windows kanal listesi düzenleyicisi.
 
 ## Hazır uygulama
 
-Depodaki **Kanal-i-zasyon-v0.5.1.zip** paketini indirip klasöre çıkarın, `Kanal-i-zasyon.exe` dosyasına çift tıklayın. Python kurulumu gerekmez. Bu sürümde beyaz yüzeyler, adaçayı vurgular, açık mavi tablo satırları ve dar pencerede sekmeli araçlar bulunur.
+Depodaki **Kanal-i-zasyon-v0.5.4.zip** paketini indirip klasöre çıkarın, `Kanal-i-zasyon.exe` dosyasına çift tıklayın. Python kurulumu gerekmez. Bu sürümde beyaz yüzeyler, adaçayı vurgular, açık mavi tablo satırları ve dar pencerede sekmeli araçlar bulunur.
 
 ## Kaynaktan çalıştırma
 
@@ -17,7 +17,7 @@ python -m pip install -r requirements.txt
 python kanal_editor_v046.py
 ```
 
-Giriş dosyasının adı geçmiş sürümlerle uyum için korunmuştur; uygulama başlığında v0.5.1 görünür. Önceki v0.4 kaynakları arşiv amacıyla depoda durur.
+Giriş dosyasının adı geçmiş sürümlerle uyum için korunmuştur; uygulama başlığında v0.5.4 görünür. Önceki v0.4 kaynakları arşiv amacıyla depoda durur.
 
 ## İşlevler ve sınırlar
 
@@ -32,8 +32,16 @@ Giriş dosyasının adı geçmiş sürümlerle uyum için korunmuştur; uygulama
 
 15 herkese açık cihaz dışa aktarımıyla okuyucu testleri; JSON/CSV kaydetme ve yeniden açma; arşiv yolu/XML güvenlik kontrolleri; 640–1908 piksel aralığında panel yerleşim geçişleri. Kaynak dosyaların okuma öncesi/sonrası SHA-256 özetleri aynı. EXE açılışı ayrıca kontrol edilir.
 
-Cihaz üzerinde geri yükleme testi yapılmamıştır. Kaynak/test/paketleme dosyalarının tam düzeni **Kanal-i-zasyon-Kaynak-v0.5.1.zip** içinde saklanır. Bu kaynak paketi kişisel cihaz yedeği veya aktif kanal listesi içermez.
+Cihaz üzerinde geri yükleme testi yapılmamıştır. Kaynak/test/paketleme dosyalarının tam düzeni **Kanal-i-zasyon-Kaynak-v0.5.4.zip** içinde saklanır. Bu kaynak paketi kişisel cihaz yedeği veya aktif kanal listesi içermez.
 
 ## Sonraya bırakılan işler
 
 Diğer model/firmware biçimleri, salt okunur çalışma modu, gelişmiş favori eşlemesi ve USB picon/logo paketi. Cihaz formatında geri yazma ayrıca doğrulanmadan eklenmeyecek.
+
+## v0.5.4 seçim ve filtreler
+
+Kanal tablosunda Ctrl+A yalnızca görünen satırları seçer; metin kutularındaki Ctrl+A davranışı korunur. Altı filtrede de birden fazla değer işaretlenebilir. Aynı filtrede VEYA, filtreler arasında VE uygulanır. Filtreleri Sıfırla tümünü gösterir. İlişkili üst düğmeler ortak menülerde toplandı, uydu/frekans sütun kontrolleri Sütunlar menüsünde birleştirildi.
+
+Filtreler v0.5.4 itibarıyla ana pencere içinde açılır; aynı anda yalnızca tek filtre listesi görünür. Dışarı tıklama veya Esc ile açık liste kapatılır. Güven başlığı Kategori Eşleşmesi olarak değiştirildi.
+
+Filtreler v0.5.4: Düğmenin hemen altında yalnızca işaretlenebilir seçenekler açılır. Başlık, açıklama, Uygula/Vazgeç düğmeleri kaldırıldı; işaretleme anında uygulanır ve başka seçenekler de işaretlenebilsin diye liste açık kalır. Tümü filtreyi temizler.

@@ -1,7 +1,7 @@
 import unittest,tempfile,json
 from pathlib import Path
 import kanal_editor_v04 as m
-DATA=Path('/mnt/data/Turksat_42E_v03_Test/Turksat_42E_Tum_Kayitlar_v03.json')
+DATA=Path(__file__).resolve().parent/'Turksat_42E_Tum_Kayitlar_v03.json'
 class Tests(unittest.TestCase):
  def test_dataset(self):
   a=m.load_file(DATA);self.assertEqual(len(a),753)
