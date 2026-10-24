@@ -6,8 +6,10 @@ AppId=Kanal-i-zasyon.Desktop
 AppName=Kanal-i-zasyon
 AppVersion={#AppVersion}
 AppPublisher=mburakharput
-DefaultDirName={localappdata}\Programs\Kanal-i-zasyon
-PrivilegesRequired=lowest
+DefaultDirName={autopf}\Kanal-i-zasyon
+PrivilegesRequired=admin
+UsePreviousAppDir=no
+DisableDirPage=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
@@ -25,4 +27,4 @@ Source: "..\dist\Kanal-i-zasyon\*"; DestDir: "{app}"; Flags: ignoreversion recur
 [Icons]
 Name: "{autoprograms}\Kanal-i-zasyon"; Filename: "{app}\Kanal-i-zasyon.exe"
 [Run]
-Filename: "{app}\Kanal-i-zasyon.exe"; Description: "{cm:LaunchProgram,Kanal-i-zasyon}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Kanal-i-zasyon.exe"; Description: "{cm:LaunchProgram,Kanal-i-zasyon}"; Flags: nowait postinstall skipifsilent runasoriginaluser
