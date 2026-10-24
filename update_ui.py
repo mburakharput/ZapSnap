@@ -18,21 +18,20 @@ def install_tk(root,config,updater,close_for_update=None,auto_check=True,auto_de
         handle=root.after(delay,run);timers.add(handle)
     def refresh():
         item=state['item'];enabled=not state['busy']
-        button.configure(state='normal' if enabled else 'disabled',text=('Güncelleştir · '+item['version']) if item else 'Güncellemeleri kontrol et')
+        button.configure(state='normal' if enabled else 'disabled',text=('İndiriliyor ve doğrulanıyor...' if state.get('kind')=='install' else 'Kontrol ediliyor...') if state['busy'] else ('Güncelleştir · '+item['version']) if item else 'Güncellemeleri kontrol et')
         menu.entryconfigure(0,state='normal' if enabled else 'disabled')
         menu.entryconfigure(1,state='normal' if enabled and item else 'disabled',label=('Güncelleştir · '+item['version']) if item else 'Güncelleştir')
         bar.entryconfigure(menu_index,label='Güncellemeler · Yeni sürüm' if item else 'Güncellemeler')
     def start(fn,kind,background=False):
         if state['busy'] or not state['alive']:return
-        state['busy']=True;refresh()
+        state.update(busy=True,kind=kind);refresh()
         def worker():
             try:events.put((True,fn()))
             except Exception as exc:events.put((False,str(exc)))
         threading.Thread(target=worker,daemon=True).start();schedule(80,lambda:poll(kind,background))
     def offer(item):
         if not item or state['busy']:return
-        if messagebox.askyesno('Güncelleme mevcut',item['version']+' sürümüne güncelleştirilsin mi? Çalışmanı kaydet. Uygulama güvenli biçimde kapanacak ve güncelleme tamamlanınca yeniden açılacak.',parent=root):
-            start(lambda:updater.download_for_install(config,item),'install')
+        start(lambda:updater.download_for_install(config,item),'install')
     def apply(command):
         launched=[False]
         def destroyed(event):
@@ -61,10 +60,8 @@ def install_tk(root,config,updater,close_for_update=None,auto_check=True,auto_de
         if kind=='install':refresh();apply(value);return
         state['item']=value;refresh()
         if value:
-            if background:
-                if value['version'] not in state['announced']:
-                    state['announced'].add(value['version']);messagebox.showinfo('Güncelleme mevcut',value['version']+' sürümü hazır. Ana menüde Güncellemeler → Güncelleştir seçeneğini kullanabilirsin.',parent=root)
-            else:offer(value)
+            if not background or value['version'] not in state['announced']:
+                state['announced'].add(value['version']);messagebox.showinfo('Güncelleme mevcut',value['version']+' sürümü hazır. Ana menüde Güncellemeler → Güncelleştir seçeneğini kullanabilirsin.',parent=root)
         elif not background:messagebox.showinfo('Güncelleme','Daha yeni yayımlanmış sürüm bulunamadı.',parent=root)
     def check(background=False):start(lambda:updater.check(config),'check',background)
     def automatic():
@@ -77,6 +74,7 @@ def install_tk(root,config,updater,close_for_update=None,auto_check=True,auto_de
             except tk.TclError:pass
         timers.clear()
     root.bind('<Destroy>',cleanup,add='+');button.configure(command=lambda:offer(state['item']) if state['item'] else check(False))
+    button.check_updates=lambda:check(False)
     if auto_check:schedule(auto_delay_ms,automatic)
     return button
 
