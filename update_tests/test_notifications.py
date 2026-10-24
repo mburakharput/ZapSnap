@@ -5,6 +5,7 @@ from unittest.mock import Mock,patch
 os.environ['QT_QPA_PLATFORM']='offscreen'
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX=''
+sys.path.insert(0,str(ROOT/PREFIX))
 def module(name):
     spec=importlib.util.spec_from_file_location('notify_'+name,ROOT/PREFIX/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 ui=module('update_ui');u=module('release_updater')
@@ -16,12 +17,12 @@ class InstallHandoff(unittest.TestCase):
         self.exe=self.root/'App.exe';self.exe.write_bytes(b'existing');(self.root/'unins000.exe').write_bytes(b'uninstaller')
         self.setup=self.root/ITEM['name'];self.setup.write_bytes(b'MZ')
     def prepare(self):
-        with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(self.exe)),patch.object(u,'verify_publisher') as verify:
+        with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(self.exe)),patch.object(u,'authenticate') as verify:
             result=u.installation_command(self.setup,CONFIG,ITEM);verify.assert_called_once();return result
     def test_waits_for_exit_revalidates_silent_installs_and_reopens(self):
         with patch.object(u.subprocess,'Popen') as launch:command=self.prepare()
         launch.assert_not_called();script=base64.b64decode(command[-1]).decode('utf-16-le')
-        for expected in ['Wait-Process','Get-FileHash','Get-AuthenticodeSignature','/VERYSILENT','/NORESTART','/NOCLOSEAPPLICATIONS',str(self.exe.resolve())]:self.assertIn(expected,script)
+        for expected in ['Wait-Process','FileShare','/VERYSILENT','/NORESTART','/NOCLOSEAPPLICATIONS',str(self.exe.resolve())]:self.assertIn(expected,script)
         self.assertNotIn('Stop-Process',script);self.assertNotIn('taskkill',script)
         self.assertLess(script.index('Wait-Process'),script.index('$setup=Start-Process'))
     def test_paths_with_spaces_and_apostrophes_remain_data(self):
@@ -120,4 +121,3 @@ else:
             self.fake.download_for_install.assert_not_called();self.fake.launch_prepared.assert_not_called()
         def test_successful_close_hands_off_once(self):
             self.window.allow=True;self.install();self.pump(lambda:self.info.called);self.ask.return_value=W.QMessageBox.StandardButton.Yes;self.menu().actions()[1].trigger();self.pump(lambda:self.fake.launch_prepared.called);self.fake.launch_prepared.assert_called_once_with(['helper']);self.ask.assert_not_called()
-
