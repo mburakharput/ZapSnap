@@ -106,6 +106,18 @@ def parse_lamedb(data):
     return rows, transponders
 
 
+def _bouquet_identity(service_line):
+    """Read standard Enigma2 DVB bouquet service references, without guessing."""
+    parts = service_line.split(':')
+    if len(parts) < 7 or parts[0] != '1' or parts[1] != '0':
+        raise ValueError('Desteklenmeyen favori servis referansı.')
+    try:
+        service_type, sid, tsid, onid, namespace = (int(part, 16) for part in parts[2:7])
+    except ValueError as exc:
+        raise ValueError('Geçersiz favori servis referansı.') from exc
+    return namespace, tsid, onid, sid
+
+
 def inspect_backup(path):
     files, inventory, digest = read_backup(path)
     if 'enigma_db/lamedb' not in files:
@@ -115,18 +127,40 @@ def inspect_backup(path):
     except (IndexError, UnicodeError) as exc:
         raise ValueError('Bozuk veya desteklenmeyen lamedb.') from exc
     bouquets = []
-    # Empty groups in this sample: do not invent favorites from labels or .simple files.
+    index = {(row['attrs']['namespace'], row['attrs']['transport_stream_id'],
+              row['attrs']['original_network_id'], row['attrs']['service_id']): row
+             for row in rows}
+    matched = set()
+    # A supported, complete DVB bouquet maps identities exactly. Unknown references
+    # must fail closed: otherwise an incomplete import could erase favorite membership.
     for name, data in files.items():
         if re.fullmatch(r'enigma_db/userbouquet\.[^.]+\.(tv|radio)', name):
             text = data.decode('utf-8')
             label = next((line[6:] for line in text.splitlines() if line.startswith('#NAME ')), '')
-            refs = [line for line in text.splitlines() if line.startswith('#SERVICE ')]
-            bouquets.append({'file': name, 'name': label, 'service_entries': len(refs)})
-            if refs:
-                raise ValueError('Dolu favori grupları bu ilk sürümde desteklenmiyor; üyelik eşlemesi gerekli.')
+            refs = [line[9:].strip() for line in text.splitlines() if line.startswith('#SERVICE ')]
+            identities = set()
+            for ref in refs:
+                identity = _bouquet_identity(ref)
+                row = index.get(identity)
+                if row is None:
+                    raise ValueError('Favori grubundaki servis lamedb içinde bulunamadı.')
+                if identity in identities:
+                    continue
+                identities.add(identity)
+                matched.add(identity)
+                row['attrs']['bouquets'].append(label or name.rsplit('/', 1)[-1])
+            bouquets.append({'file': name, 'name': label, 'service_entries': len(refs),
+                             'matched_channels': len(identities)})
+    # Mark absence as known only when a bouquet was actually parsed.
+    if bouquets:
+        # A radio-only bouquet cannot establish whether TV channels are favorites.
+        # Without a complete index of bouquets, unmatched services remain unknown.
+        for identity in matched:
+            index[identity]['attrs']['favorite_state'] = 'yes'
+            index[identity]['favorite'] = True
     return rows, {'sha256': digest, 'inventory': inventory, 'bouquets': bouquets,
                   'transponder_count': len(transponders), 'channel_count': len(rows),
-                  'scope': 'lamedb only; live_prog not decoded; favorite state unknown'}
+                  'scope': 'lamedb and standard DVB bouquets; live_prog not decoded'}
 
 
 def load_dreamstar(path):

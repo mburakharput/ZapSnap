@@ -329,7 +329,7 @@ FOREIGN_DIRECTORY.update(CURATED_EXTRA)
 FAMILY_RULES = [
     ('Sinema ve Dizi', r'^(?:sinema|cinema) (?:aksiyon|aile|yerli|komedi|tv|1001|1002)(?: [0-9]+)?$'),
     ('Spor Kanalları', r'^(?:tivibu spor|be in sports|bein sports)(?: [0-9]+)?(?: ticari)?$'),
-    ('Çocuk Kanalları', r'^(?:minika|nickelodeon|cartoon network)(?: .+)?$'),
+    ('Çocuk Kanalları', r'^(?:minika(?: (?:go|cocuk))?|nickelodeon|cartoon network)$'),
     ('Belgesel', r'^(?:nat geo|national geographic)(?: wild)?$'),
 ]
 
@@ -425,7 +425,7 @@ def local_city_info(channel):
     return (city, 'Kanal sözlüğü') if city else ('Belirlenmedi', 'Bilinmiyor')
 
 REGION_OPTIONS = ['Tümü', 'Türkiye', 'Rusya', 'Almanya', 'Birleşik Krallık', 'Fransa',
-                  'ABD', 'İtalya', 'Japonya', 'Çin', 'Katar', 'Suudi Arabistan',
+                  'ABD', 'Kanada', 'Irak', 'İtalya', 'Japonya', 'Çin', 'Katar', 'Suudi Arabistan',
                   'İran', 'Kazakistan', 'Sri Lanka', 'Güney Kore', 'Hindistan', 'KKTC', 'Çok uluslu', 'Fransa / Almanya', 'Belirlenmedi']
 COUNTRY_OVERRIDES_PATH = CONFIG_PATH.parent / 'ulke_tercihleri.json'
 
@@ -450,10 +450,13 @@ def write_country_overrides(items):
 def country_info(channel, overrides=None):
     key = category_override_key(channel)
     if overrides and key in overrides:
-        return overrides[key], 'Kullanıcı tercihi'
+        return normalized_country(overrides[key]), 'Kullanıcı tercihi'
     existing = field_value(channel, 'country')
-    if existing and existing not in ('—', '?', 'Belirlenmedi'):
-        return existing, 'Dosyadan'
+    if norm_name(existing) not in UNKNOWN_COUNTRIES:
+        return normalized_country(existing), 'Dosyadan'
+    key = known_channel_key(channel)
+    if key in DOMESTIC_COUNTRIES:
+        return DOMESTIC_COUNTRIES[key], 'Yerli kanal sözlüğü (tam ad)'
     if key in V045_COUNTRIES:
         return V045_COUNTRIES[key], 'v0.4.6 kanal sözlüğü'
     if key in REPORT_COUNTRIES:
@@ -478,6 +481,7 @@ def scope_info(channel, overrides=None):
     key=category_override_key(channel)
     if overrides and key in overrides:
         return overrides[key], 'Kullanıcı tercihi'
+    key=known_channel_key(channel)
     existing=field_value(channel,'broadcast_scope')
     if existing and existing in SCOPE_OPTIONS:
         return existing,'Dosyadan'
@@ -516,7 +520,9 @@ def norm_name(value):
     return re.sub(r'[^a-z0-9]+', ' ', value).strip()
 
 def category_name_key(name):
-    return norm_name(QUALITY_SUFFIX.sub(' ', name))
+    # Only trailing quality labels identify variants of the same channel.
+    key = norm_name(name)
+    return re.sub(r'(?:\s+(?:8k|4k|uhd|fhd|full\s+hd|hd|sd))+$', '', key)
 
 FOREIGN_DIRECTORY = {category_name_key(name): detail for name, detail in FOREIGN_DIRECTORY.items()}
 REPORT_LOOKUP = {category_name_key(k): v for k,v in REPORT_LOOKUP.items()}
@@ -524,6 +530,67 @@ REPORT_COUNTRIES = {category_name_key(k):v for k,v in REPORT_COUNTRIES.items()}
 V045_LOOKUP = {category_name_key(name):group for group,names in V045_CHANNELS.items() for name in names}
 V045_COUNTRIES = {category_name_key(name):country for name,country in V045_COUNTRIES.items()}
 V045_CITIES = {category_name_key(name):city for name,city in V045_CITIES.items()}
+
+
+# Exact identities only: a Turkish city/language/provider substring is not proof.
+# TRT source: https://www.trt.net.tr/kurumsal/televizyon
+DOMESTIC_CHANNELS = [
+    'TRT 1', 'TRT 2', 'TRT HABER', 'TRT SPOR', 'TRT SPOR YILDIZ',
+    'TRT ÇOCUK', 'TRT MÜZİK', 'TRT BELGESEL', 'TRT AVAZ', 'TRT TÜRK',
+    'TRT WORLD', 'TRT ARAPÇA', 'TRT KURDİ', 'TRT KURD', 'TRT DİYANET',
+    'TRT DİYANET ÇOCUK', 'TRT EBA', 'TRT GENÇ',
+    'TRT ULTRA HD TV', 'TRT AVAZ ULUSLARARASI',
+    'TRT FM', 'TRT RADYO 1', 'TRT RADYO 3', 'TRT NAĞME', 'TRT TÜRKÜ',
+    'TRT RADYO HABER', 'TRT HABER RADYO', 'TRT RADYO KURDİ',
+    'TRT MEMLEKETİM', 'TRT MEMLEKETİM FM', 'TRT WORLD RADIO', 'TRT WORLD RD',
+    # Broadcaster lists and contacts: see CLASSIFICATION.md.
+    'ATV', 'ATV AVRUPA', 'A HABER', 'A SPOR', 'A2', 'A NEWS', 'A PARA',
+    'MİNİKA GO', 'MİNİKA ÇOCUK', 'VAV TV',
+    'KANAL D', 'CNN TÜRK', 'TEVE2', 'DREAM TV',
+]
+# These local identities already have reviewed Turkish cities in V045_CITIES.
+DOMESTIC_COUNTRIES = {category_name_key(name): 'Türkiye'
+                      for name in DOMESTIC_CHANNELS}
+DOMESTIC_COUNTRIES.update({key: 'Türkiye' for key in V045_CITIES})
+
+FOREIGN_DIRECTORY[category_name_key('TV5')] = ('Türkiye', 'Genel Kanallar')
+
+# No fuzzy, prefix or substring matching: each spelling identifies one channel.
+CHANNEL_ALIASES = {
+    category_name_key(alias): category_name_key(target)
+    for alias, target in {
+        'TRT1': 'TRT 1', 'TRT2': 'TRT 2', 'TRTSPOR': 'TRT SPOR',
+        'TRTCOCUK': 'TRT ÇOCUK', 'TRTHABER': 'TRT HABER',
+        'TV 8': 'TV8', 'TV 8.5': 'TV8.5', 'TV 8 INT': 'TV8 INT',
+        'BE IN SPORTS 1': 'BEIN SPORTS 1',
+        'BE IN SPORTS 2': 'BEIN SPORTS 2',
+        'BE IN SPORTS 3': 'BEIN SPORTS 3',
+        'AL JAZEERA INTERNATINAL': 'AL JAZEERA',
+        'CARTON NETWORK': 'CARTOON NETWORK',
+        'TV 5': 'TV5',
+        'TV5 MONDE EUROPE': 'TV5MONDE', 'TV5MONDE EUROPE': 'TV5MONDE',
+        'SEMERKAND HD TV': 'SEMERKAND TV',
+    }.items()
+}
+COUNTRY_ALIASES = {norm_name(value): value for value in REGION_OPTIONS[1:]}
+COUNTRY_ALIASES.update({
+    'tr': 'Türkiye', 'tur': 'Türkiye', 'turkey': 'Türkiye', 'turkiye': 'Türkiye',
+    'de': 'Almanya', 'deu': 'Almanya', 'germany': 'Almanya',
+    'gb': 'Birleşik Krallık', 'gbr': 'Birleşik Krallık', 'uk': 'Birleşik Krallık',
+    'united kingdom': 'Birleşik Krallık',
+    'us': 'ABD', 'usa': 'ABD', 'united states': 'ABD',
+    'ru': 'Rusya', 'rus': 'Rusya', 'russia': 'Rusya',
+})
+UNKNOWN_COUNTRIES = {'', 'belirlenmedi', 'bilinmiyor', 'unknown', 'unspecified', 'n a'}
+
+def known_channel_key(channel):
+    key = category_override_key(channel)
+    return CHANNEL_ALIASES.get(key, key)
+
+def normalized_country(value):
+    text = str(value or '').strip()
+    return COUNTRY_ALIASES.get(norm_name(text), text)
+
 
 def category_override_key(channel):
     # Farklı frekanslardaki aynı adlı kanallara da kullanıcının tercihi uygulanır.
@@ -595,6 +662,7 @@ def guess_category(channel, categories, overrides=None):
         return overrides[key], 'Kullanıcı tercihi'
     if format_quality(channel)[0]=='Radyo' or channel.group == 'Radyo':
         return ('Radyo' if 'Radyo' in categories else channel.group), 'Yayın biçimi'
+    key=known_channel_key(channel)
     canonical={category_name_key(name):group for group, names in EXACT_CHANNELS.items()
                for name in names}
     # Yabancı yayınlar ayrı ülke/bölge alanında tutulur; içerik türünü ezmez.
@@ -604,14 +672,9 @@ def guess_category(channel, categories, overrides=None):
     group=canonical.get(key)
     if group in categories:
         return group, 'v0.4.6 sözlüğü (tam ad)' if key in V045_LOOKUP else ('Rapor kanalı sözlüğü' if key in REPORT_LOOKUP else 'Kanal sözlüğü (tam ad)')
-    text=norm_name(QUALITY_SUFFIX.sub(' ', channel.name))
+    text=category_name_key(channel.name)
     if not text:
         return ('İncelenecek' if 'İncelenecek' in categories else 'Diğer'), 'Belirsiz'
-    # Yerel kanalların şehir/bölge sözlüğü yalnızca TV adında kullanılır.
-    is_tv=bool(re.search(r'\b(?:tv|televizyon|kanal)\b',text))
-    if is_tv and any(re.search(r'\b'+re.escape(norm_name(x))+r'\b',text) for x in LOCAL_TERMS):
-        if 'Yerel Kanallar' in categories:
-            return 'Yerel Kanallar', 'Şehir adı ipucu (kontrol önerilir)'
     # Uzun alt dizgi yerine sözcük sınırları; birden çok kategori isabet ederse tahmin yok.
     hits=[]
     for cat, patterns in CATEGORY_PATTERNS.items():
@@ -619,7 +682,15 @@ def guess_category(channel, categories, overrides=None):
             hits.append(cat)
     if len(hits)==1:
         return hits[0], 'Tür adı ipucu (kontrol önerilir)'
-    family_hits = {cat for cat, pattern in FAMILY_RULES if re.fullmatch(pattern, text)}
+    # Şehir adı tek başına spor/haber/çocuk gibi içerik türlerini ezmemeli.
+    # Çakışan tür ipuçlarında emin olunmayan kanalı otomatik sınıflandırma.
+    if not hits:
+        is_tv=bool(re.search(r'\b(?:tv|televizyon|kanal)\b',text))
+        if is_tv and any(re.search(r'\b'+re.escape(norm_name(x))+r'\b',text) for x in LOCAL_TERMS):
+            if 'Yerel Kanallar' in categories:
+                return 'Yerel Kanallar', 'Şehir adı ipucu (kontrol önerilir)'
+    family_hits = {cat for cat, pattern in FAMILY_RULES
+                   if not hits and re.fullmatch(pattern, text)}
     if len(family_hits)==1:
         cat=next(iter(family_hits))
         if cat in categories:

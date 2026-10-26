@@ -1,5 +1,13 @@
 # Kanal-i-zasyon: özel kaynak, açık kurulum dağıtımı
 
+## 0.5.9 — Dreamstar ve kanal sınıflandırması
+
+Dreamstar DVB favori grupları salt okunur içe aktarılır. Tam ad ülke sözlüğü ve sınırlı kanal takma adları geliştirilmiştir; belirsiz adlar incelemede kalır. 753 kayıtlı örnekte ülkesi belirsiz kayıtlar 625 → 546, İncelenecek kayıtları 86 → 84 olmuştur. Kaynaklar ve sınırlar CLASSIFICATION.md içindedir.
+
+0.5.8 yayımlanmış olduğundan yeni paket 0.5.9 sürümüyle oluşturulur. Başarılı main-push derlemesinden alınan paket, mevcut güven anahtarına uygun çevrimdışı imza tamamlanmadan yayımlanmaz.
+
+## Önceki sürümler ve dağıtım akışı
+
 Sürüm: 0.5.7. Kaynak özel repoda tutulur; yalnız Setup, dosya özeti, imzalı sürüm kaydı ve kişisel bilgi içermeyen doğrulama raporları mburakharput/uygulama-guncellemeleri reposuna gönderilir.
 
 ## Güven ve imzalama
