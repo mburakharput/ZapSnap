@@ -45,6 +45,40 @@ class ImportTests(unittest.TestCase):
             p=Path(folder)/'test.tar';p.write_bytes(buf.getvalue())
             with self.assertRaises(ValueError):read_backup(p)
 
+    def test_bouquet_matches_channel_without_writing_backup(self):
+        bouquet = b'#NAME Favoriler\n#SERVICE 1:0:2:ab:1:2:01a40000:0:0:0:\n'
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf,mode='w') as archive:
+            for name,data in [('enigma_db/lamedb',SAMPLE),
+                              ('enigma_db/userbouquet.favourites.radio',bouquet)]:
+                item=tarfile.TarInfo(name)
+                item.size=len(data)
+                archive.addfile(item,io.BytesIO(data))
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
+            p=Path(folder)/'backup.tar'
+            original=buf.getvalue()
+            p.write_bytes(original)
+            rows, report=inspect_backup(p)
+            self.assertEqual(rows[0]['attrs']['favorite_state'],'yes')
+            self.assertEqual(rows[0]['attrs']['bouquets'],['Favoriler'])
+            self.assertEqual(report['bouquets'][0]['matched_channels'],1)
+            self.assertEqual(p.read_bytes(),original)
+
+    def test_unknown_bouquet_reference_fails_closed(self):
+        bouquet=b'#NAME Favoriler\n#SERVICE 1:0:2:ffff:1:2:01a40000:0:0:0:\n'
+        buf=io.BytesIO()
+        with tarfile.open(fileobj=buf,mode='w') as archive:
+            for name,data in [('enigma_db/lamedb',SAMPLE),
+                              ('enigma_db/userbouquet.favourites.radio',bouquet)]:
+                item=tarfile.TarInfo(name)
+                item.size=len(data)
+                archive.addfile(item,io.BytesIO(data))
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
+            p=Path(folder)/'backup.tar'
+            p.write_bytes(buf.getvalue())
+            with self.assertRaises(ValueError):
+                inspect_backup(p)
+
     def test_read_only_and_missing_database(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
             p=Path(folder)/'test.tar';original=self.archive('./enigma_db/lamedb');p.write_bytes(original)
