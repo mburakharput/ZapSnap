@@ -127,22 +127,6 @@ def inspect_backup(path):
     except (IndexError, UnicodeError) as exc:
         raise ValueError('Bozuk veya desteklenmeyen lamedb.') from exc
     bouquets = []
-    # Empty groups in this sample: do not invent favorites from labels or .simple files.
-    for name, data in files.items():
-        if re.fullmatch(r'enigma_db/userbouquet\.[^.]+\.(tv|radio)', name):
-            text = data.decode('utf-8')
-            label = next((line[6:] for line in text.splitlines() if line.startswith('#NAME ')), '')
-            refs = [line for line in text.splitlines() if line.startswith('#SERVICE ')]
-            bouquets.append({'file': name, 'name': label, 'service_entries': len(refs)})
-            if refs:
-                raise ValueError('Dolu favori grupları bu ilk sürümde desteklenmiyor; üyelik eşlemesi gerekli.')
-    return rows, {'sha256': digest, 'inventory': inventory, 'bouquets': bouquets,
-                  'transponder_count': len(transponders), 'channel_count': len(rows),
-                  'scope': 'lamedb only; live_prog not decoded; favorite state unknown'}
-
-
-def load_dreamstar(path):
-    return inspect_backup(path)[0]    bouquets = []
     index = {(row['attrs']['namespace'], row['attrs']['transport_stream_id'],
               row['attrs']['original_network_id'], row['attrs']['service_id']): row
              for row in rows}
@@ -175,3 +159,6 @@ def load_dreamstar(path):
                   'transponder_count': len(transponders), 'channel_count': len(rows),
                   'scope': 'lamedb and standard DVB bouquets; live_prog not decoded'}
 
+
+def load_dreamstar(path):
+    return inspect_backup(path)[0]
