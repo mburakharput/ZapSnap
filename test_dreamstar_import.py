@@ -64,6 +64,24 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(report['bouquets'][0]['matched_channels'],1)
             self.assertEqual(p.read_bytes(),original)
 
+    def test_radio_bouquet_does_not_mark_other_channels_not_favorite(self):
+        second = b'00ac:01a40000:0001:0002:1:8:0:0:0:0\\nSecond TV\\np:Provider\\n'
+        lamedb = SAMPLE.replace(b'p:Provider\\nend\\n', b'p:Provider\\n'+second+b'end\\n')
+        bouquet = b'#NAME Radyo\\n#SERVICE 1:0:2:ab:1:2:01a40000:0:0:0:\\n'
+        buffer=io.BytesIO()
+        with tarfile.open(fileobj=buffer,mode='w') as archive:
+            for name, data in [('enigma_db/lamedb', lamedb),
+                               ('enigma_db/userbouquet.radio.radio', bouquet)]:
+                member=tarfile.TarInfo(name)
+                member.size=len(data)
+                archive.addfile(member,io.BytesIO(data))
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
+            path=Path(folder)/'backup.tar'
+            path.write_bytes(buffer.getvalue())
+            rows,_=inspect_backup(path)
+            self.assertEqual(rows[0]['attrs']['favorite_state'],'yes')
+            self.assertEqual(rows[1]['attrs']['favorite_state'],'unknown')
+
     def test_unknown_bouquet_reference_fails_closed(self):
         bouquet=b'#NAME Favoriler\n#SERVICE 1:0:2:ffff:1:2:01a40000:0:0:0:\n'
         buf=io.BytesIO()
