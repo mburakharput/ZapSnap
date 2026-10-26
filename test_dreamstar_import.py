@@ -62,6 +62,16 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(rows[0]['attrs']['favorite_state'],'yes')
             self.assertEqual(rows[0]['attrs']['bouquets'],['Favoriler'])
             self.assertEqual(report['bouquets'][0]['matched_channels'],1)
+            self.assertTrue(rows[0]['favorite'])
+            # Exercise the actual application adapter, not only import metadata.
+            from kanal_editor_v046 import load_file, save_file
+            channels=load_file(p)
+            self.assertTrue(channels[0].favorite)
+            for suffix in ('json','csv'):
+                copy=Path(folder)/('working-copy.'+suffix)
+                save_file(copy,channels)
+                self.assertTrue(load_file(copy)[0].favorite)
+                self.assertEqual(load_file(copy)[0].attrs['bouquets'],['Favoriler'])
             self.assertEqual(p.read_bytes(),original)
 
     def test_radio_bouquet_does_not_mark_other_channels_not_favorite(self):
@@ -81,6 +91,8 @@ class ImportTests(unittest.TestCase):
             rows,_=inspect_backup(path)
             self.assertEqual(rows[0]['attrs']['favorite_state'],'yes')
             self.assertEqual(rows[1]['attrs']['favorite_state'],'unknown')
+            self.assertTrue(rows[0]['favorite'])
+            self.assertFalse(rows[1].get('favorite',False))
 
     def test_unknown_bouquet_reference_fails_closed(self):
         bouquet=b'#NAME Favoriler\n#SERVICE 1:0:2:ffff:1:2:01a40000:0:0:0:\n'

@@ -157,6 +157,7 @@ def inspect_backup(path):
         # Without a complete index of bouquets, unmatched services remain unknown.
         for identity in matched:
             index[identity]['attrs']['favorite_state'] = 'yes'
+            index[identity]['favorite'] = True
     return rows, {'sha256': digest, 'inventory': inventory, 'bouquets': bouquets,
                   'transponder_count': len(transponders), 'channel_count': len(rows),
                   'scope': 'lamedb and standard DVB bouquets; live_prog not decoded'}
