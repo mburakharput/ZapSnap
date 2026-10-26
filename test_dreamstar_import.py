@@ -65,9 +65,9 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(p.read_bytes(),original)
 
     def test_radio_bouquet_does_not_mark_other_channels_not_favorite(self):
-        second = b'00ac:01a40000:0001:0002:1:8:0:0:0:0\\nSecond TV\\np:Provider\\n'
-        lamedb = SAMPLE.replace(b'p:Provider\\nend\\n', b'p:Provider\\n'+second+b'end\\n')
-        bouquet = b'#NAME Radyo\\n#SERVICE 1:0:2:ab:1:2:01a40000:0:0:0:\\n'
+        second = b'00ac:01a40000:0001:0002:1:8:0:0:0:0\nSecond TV\np:Provider\n'
+        lamedb = SAMPLE.replace(b'p:Provider\nend\n', b'p:Provider\n'+second+b'end\n')
+        bouquet = b'#NAME Radyo\n#SERVICE 1:0:2:ab:1:2:01a40000:0:0:0:\n'
         buffer=io.BytesIO()
         with tarfile.open(fileobj=buffer,mode='w') as archive:
             for name, data in [('enigma_db/lamedb', lamedb),
