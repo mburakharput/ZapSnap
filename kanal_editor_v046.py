@@ -607,11 +607,6 @@ def guess_category(channel, categories, overrides=None):
     text=norm_name(QUALITY_SUFFIX.sub(' ', channel.name))
     if not text:
         return ('İncelenecek' if 'İncelenecek' in categories else 'Diğer'), 'Belirsiz'
-    # Yerel kanalların şehir/bölge sözlüğü yalnızca TV adında kullanılır.
-    is_tv=bool(re.search(r'\b(?:tv|televizyon|kanal)\b',text))
-    if is_tv and any(re.search(r'\b'+re.escape(norm_name(x))+r'\b',text) for x in LOCAL_TERMS):
-        if 'Yerel Kanallar' in categories:
-            return 'Yerel Kanallar', 'Şehir adı ipucu (kontrol önerilir)'
     # Uzun alt dizgi yerine sözcük sınırları; birden çok kategori isabet ederse tahmin yok.
     hits=[]
     for cat, patterns in CATEGORY_PATTERNS.items():
@@ -619,6 +614,13 @@ def guess_category(channel, categories, overrides=None):
             hits.append(cat)
     if len(hits)==1:
         return hits[0], 'Tür adı ipucu (kontrol önerilir)'
+    # Şehir adı tek başına spor/haber/çocuk gibi içerik türlerini ezmemeli.
+    # Çakışan tür ipuçlarında emin olunmayan kanalı otomatik sınıflandırma.
+    if not hits:
+        is_tv=bool(re.search(r'\b(?:tv|televizyon|kanal)\b',text))
+        if is_tv and any(re.search(r'\b'+re.escape(norm_name(x))+r'\b',text) for x in LOCAL_TERMS):
+            if 'Yerel Kanallar' in categories:
+                return 'Yerel Kanallar', 'Şehir adı ipucu (kontrol önerilir)'
     family_hits = {cat for cat, pattern in FAMILY_RULES if re.fullmatch(pattern, text)}
     if len(family_hits)==1:
         cat=next(iter(family_hits))
