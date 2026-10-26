@@ -153,8 +153,10 @@ def inspect_backup(path):
                              'matched_channels': len(identities)})
     # Mark absence as known only when a bouquet was actually parsed.
     if bouquets:
-        for identity, row in index.items():
-            row['attrs']['favorite_state'] = 'yes' if identity in matched else 'no'
+        # A radio-only bouquet cannot establish whether TV channels are favorites.
+        # Without a complete index of bouquets, unmatched services remain unknown.
+        for identity in matched:
+            index[identity]['attrs']['favorite_state'] = 'yes'
     return rows, {'sha256': digest, 'inventory': inventory, 'bouquets': bouquets,
                   'transponder_count': len(transponders), 'channel_count': len(rows),
                   'scope': 'lamedb and standard DVB bouquets; live_prog not decoded'}
