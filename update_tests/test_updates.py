@@ -20,6 +20,25 @@ class Updates(unittest.TestCase):
     def signed(self,manifest=None,seed=None):
         manifest=manifest or self.manifest;item=u.candidate(self.config,self.release)
         with patch.object(u,'_read_small',side_effect=[manifest.decode('ascii'),sign.sign(seed or self.seed,manifest).hex()]):return u.signed_item(self.config,item)
+    def test_kanalizasyon_0510_keeps_legacy_update_channel(self):
+        from update_config import CONFIG
+        self.assertEqual(CONFIG['version'], '0.5.10')
+        self.assertEqual(CONFIG['repository'], 'mburakharput/uygulama-guncellemeleri')
+        self.assertEqual(CONFIG['asset_prefix'], 'Kanal-i-zasyon')
+        self.assertEqual(CONFIG['tag_prefix'], 'Kanal-i-zasyon-v')
+        self.assertEqual(len(bytes.fromhex(CONFIG['signing_public_key'])), 32)
+        previous=dict(CONFIG,version='0.5.9')
+        tag='Kanal-i-zasyon-v0.5.10'
+        name='Kanal-i-zasyon-0.5.10-Setup-x64.exe'
+        prefix='https://github.com/mburakharput/uygulama-guncellemeleri/releases/download/'+tag+'/'
+        release={'tag_name':tag,'assets':[
+            {'name':name,'state':'uploaded','digest':'sha256:'+hashlib.sha256(b'MZ-test').hexdigest(),'size':7,'browser_download_url':prefix+name},
+            {'name':'Kanal-i-zasyon-0.5.10-manifest.json','state':'uploaded','browser_download_url':prefix+'Kanal-i-zasyon-0.5.10-manifest.json'},
+            {'name':'Kanal-i-zasyon-0.5.10-manifest.json.sig','state':'uploaded','browser_download_url':prefix+'Kanal-i-zasyon-0.5.10-manifest.json.sig'}
+        ]}
+        self.assertEqual(u.candidate(previous,release)['version'],'0.5.10')
+        self.assertIsNone(u.candidate(CONFIG,release))
+
     def test_numeric_versions(self):self.assertGreater(u.version('1.10.0'),u.version('1.9.9'))
     def test_bad_versions(self):
         for value in ['1.2-beta','../1.2','1','1.2.3.4.5','']:
