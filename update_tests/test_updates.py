@@ -47,7 +47,7 @@ class Updates(unittest.TestCase):
         setup=(ROOT/'packaging'/'setup.iss').read_text(encoding='utf-8')
         self.assertIn('AppName=Kanalizasyon',setup)
         self.assertIn('AppId=Kanal-i-zasyon.Desktop',setup)
-        self.assertIn(r'DefaultDirName={autopf}\\Kanal-i-zasyon',setup)
+        self.assertIn(r'DefaultDirName={autopf}\Kanal-i-zasyon',setup)
         self.assertIn('OutputBaseFilename=Kanal-i-zasyon-{#AppVersion}-Setup-x64',setup)
         self.assertIn('Kanal-i-zasyon.exe',setup)
         self.assertIn('AppVersion "0.5.10"',setup)
