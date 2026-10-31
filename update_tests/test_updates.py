@@ -39,6 +39,21 @@ class Updates(unittest.TestCase):
         self.assertEqual(u.candidate(previous,release)['version'],'0.5.10')
         self.assertIsNone(u.candidate(CONFIG,release))
 
+    def test_kanalizasyon_0510_installer_retains_upgrade_identity(self):
+        from update_config import CONFIG
+        import json
+        release_config=json.loads((ROOT/'release-config.json').read_text(encoding='utf-8'))
+        self.assertEqual(release_config,CONFIG)
+        setup=(ROOT/'packaging'/'setup.iss').read_text(encoding='utf-8')
+        self.assertIn('AppName=Kanalizasyon',setup)
+        self.assertIn('AppId=Kanal-i-zasyon.Desktop',setup)
+        self.assertIn(r'DefaultDirName={autopf}\\Kanal-i-zasyon',setup)
+        self.assertIn('OutputBaseFilename=Kanal-i-zasyon-{#AppVersion}-Setup-x64',setup)
+        self.assertIn('Kanal-i-zasyon.exe',setup)
+        self.assertIn('AppVersion "0.5.10"',setup)
+        self.assertEqual(CONFIG['tag_prefix'],'Kanal-i-zasyon-v')
+        self.assertEqual(CONFIG['asset_prefix'],'Kanal-i-zasyon')
+
     def test_numeric_versions(self):self.assertGreater(u.version('1.10.0'),u.version('1.9.9'))
     def test_bad_versions(self):
         for value in ['1.2-beta','../1.2','1','1.2.3.4.5','']:
