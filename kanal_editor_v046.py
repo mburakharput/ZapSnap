@@ -20,7 +20,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from tkinterdnd2 import DND_FILES, COPY, REFUSE_DROP, TkinterDnD
 
 from update_config import CONFIG
-APP_TITLE = 'Kanal-i-zasyon • TV Kanal Düzenleyici v'+CONFIG['version']
+APP_TITLE = 'Kanalizasyon • TV Kanal Düzenleyici v'+CONFIG['version']
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 @dataclass
@@ -1051,7 +1051,7 @@ class App(TkinterDnD.Tk):
         top = FlowFrame(self,padding=6)
         top.pack(fill='x')
         ttk.Label(top, image=self.brand_icon).pack(side='left', padx=(0,8))
-        ttk.Label(top, text='Kanal-i-zasyon', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
+        ttk.Label(top, text='Kanalizasyon', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
         ttk.Button(top,text='Dosya Aç',command=self.open_file,style='Primary.TButton').pack(side='left',padx=3)
         ttk.Button(top,text='Farklı Kaydet',command=self.export).pack(side='left',padx=3)
         def menu_button(label, items):
