@@ -3,7 +3,7 @@
 #endif
 [Setup]
 AppId=Kanal-i-zasyon.Desktop
-AppName=Kanal-i-zasyon
+AppName=Kanalizasyon
 AppVersion={#AppVersion}
 AppPublisher=mburakharput
 DefaultDirName={autopf}\Kanal-i-zasyon
@@ -25,6 +25,6 @@ RestartApplications=no
 [Files]
 Source: "..\dist\Kanal-i-zasyon\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{autoprograms}\Kanal-i-zasyon"; Filename: "{app}\Kanal-i-zasyon.exe"
+Name: "{autoprograms}\Kanalizasyon"; Filename: "{app}\Kanal-i-zasyon.exe"
 [Run]
-Filename: "{app}\Kanal-i-zasyon.exe"; Description: "{cm:LaunchProgram,Kanal-i-zasyon}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\Kanal-i-zasyon.exe"; Description: "{cm:LaunchProgram,Kanalizasyon}"; Flags: nowait postinstall skipifsilent runasoriginaluser
