@@ -1,0 +1,155 @@
+{
+  "scope": "byte-pinned real sample regression, read only; no device write-back",
+  "fixture_count": 21,
+  "samples": [
+    {
+      "path": "candidate-fixtures/Test.Loader.Panasonic/TestFiles/svl-cable.db",
+      "size": 222212,
+      "sha256": "fad7bc288fb902e1452dfbfce4a59f240a60475f9a0446a8f3612f69ffdaf2a4",
+      "status": "unsupported_or_companion",
+      "channels": 0
+    },
+    {
+      "path": "candidate-fixtures/Test.Loader.Panasonic/TestFiles/svl-sat.db",
+      "size": 441348,
+      "sha256": "aea880768feb29da22395cabee8812d709f658c62ca5ae24ed6a914617be903e",
+      "status": "unsupported_or_companion",
+      "channels": 0
+    },
+    {
+      "path": "candidate-fixtures/Test.Loader.Philips/TestFiles/ChannelMap_125/ChannelList/Favorite.xml",
+      "size": 26730,
+      "sha256": "6ad63e1a3711ac6adb4a36d2fba8f296611098df08a6ec091bbb49f24b923e22",
+      "status": "unsupported_or_companion",
+      "channels": 0
+    },
+    {
+      "path": "candidate-fixtures/Test.Loader.Philips/TestFiles/ChannelMap_125/ChannelList/MtkChannelList.xml",
+      "size": 422976,
+      "sha256": "3bc7ad3f75783aeb455dc15f6f0d0c8ac52b743864067c4d2a526ef6f68ee189",
+      "status": "read_only_verified",
+      "channels": 382,
+      "favorite_channels": 207
+    },
+    {
+      "path": "candidate-fixtures/Test.Loader.Philips/TestFiles/ChannelMap_30/ChannelList/list.db",
+      "size": 126976,
+      "sha256": "ab32fe4f7579f1acb660b246179d718d8e8b45da9f8fb80737a4dac080158463",
+      "status": "unsupported_or_companion",
+      "channels": 0
+    },
+    {
+      "path": "candidate-fixtures/Test.Loader.Philips/TestFiles/ChannelMap_30/ChannelList/tv.db",
+      "size": 1802240,
+      "sha256": "3150e7696a2cd0ce7602c320c463f4c6c03679aa2385940dc2d825dbe5f8ee19",
+      "status": "read_only_verified",
+      "channels": 1246,
+      "favorite_channels": 26
+    },
+    {
+      "path": "upstream/source/Test.Loader.Hisense/ChannelDb/TestFiles/channel.db",
+      "size": 409600,
+      "sha256": "ed78f63cdc9e57df8387cbf1f782fe0c064dc59abe07a6e7314992d9d0be43a9",
+      "status": "read_only_verified",
+      "channels": 1659
+    },
+    {
+      "path": "upstream/source/Test.Loader.LG/GlobalClone/GlobalClone00001.TLL",
+      "size": 2004349,
+      "sha256": "e54dcb7989b851351d91fac82fea5901322c19f639ba044fae0006f3d0d6eaaa",
+      "status": "read_only_verified",
+      "channels": 1283
+    },
+    {
+      "path": "upstream/source/Test.Loader.LG/GlobalClone/GlobalClone00002.TLL",
+      "size": 2310790,
+      "sha256": "0900b9ac25cb336ff02b57dbce768474ad2410520767a390cbba2623c6cd1793",
+      "status": "read_only_verified",
+      "channels": 1826
+    },
+    {
+      "path": "upstream/source/Test.Loader.LG/GlobalClone/GlobalClone00003.TLL",
+      "size": 1762712,
+      "sha256": "d3c61710c03369521b4e234f40a6ad271a57d5b14f4df171d96c5ee1a38fcd30",
+      "status": "read_only_verified",
+      "channels": 235
+    },
+    {
+      "path": "upstream/source/Test.Loader.LG/GlobalClone/GlobalClone00201.TLL",
+      "size": 5123781,
+      "sha256": "dbe9d7b18efb9bd8469819e363af4beec02c445a10d11fd37fd86e3107ca917d",
+      "status": "read_only_verified",
+      "channels": 3452
+    },
+    {
+      "path": "upstream/source/Test.Loader.Samsung/Zip/TestFiles/Channel_list_T-KTMDEUC-1132.6.zip",
+      "size": 47568,
+      "sha256": "b979d432434873b9329fd833b5fb8f77e1500d759a0e27dbb65ee37a6a0cfcb2",
+      "status": "read_only_verified",
+      "channels": 146
+    },
+    {
+      "path": "upstream/source/Test.Loader.Samsung/Zip/TestFiles/Channel_list_T-KTSUDEUC-1007.1.zip",
+      "size": 117497,
+      "sha256": "421738229a517c8bb87b29153d8469aa8e550c6808828ce44ad5de63e04c67a3",
+      "status": "read_only_verified",
+      "channels": 1400
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sharp/TestFiles/DVBS_CHANNEL_TABLE.csv",
+      "size": 220249,
+      "sha256": "409c77cbea3ff1b36384dda16412c46e54273626b3fdf1c26ee27d86b06d2f94",
+      "status": "read_only_verified",
+      "channels": 1238
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sharp/TestFiles/DVBS_Program3.csv",
+      "size": 10301,
+      "sha256": "61817785835a436e521baa69cba1767d9d997aa506bab9d15aa0b0812db683fc",
+      "status": "read_only_verified",
+      "channels": 448
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sharp/TestFiles/DVBS_Program5.csv",
+      "size": 49702,
+      "sha256": "76f76425fdf06e4d8d6acf40a83cfc7359a110edd4bf08662c81e7059998accc",
+      "status": "read_only_verified",
+      "channels": 1127
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sony/TestFiles/android_sdb-antenna.xml",
+      "size": 403851,
+      "sha256": "c9c6b915798f696cacde216f9c9c6168ea4287fcfb65629227fe64a81af0e1f2",
+      "status": "read_only_verified",
+      "channels": 2470
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sony/TestFiles/android_sdb-cable.xml",
+      "size": 455719,
+      "sha256": "05671c3a44f9638c5326be150d657b9da03c8db161a9cef34cf3d18837c30082",
+      "status": "read_only_verified",
+      "channels": 2854
+    },
+    {
+      "path": "upstream/source/Test.Loader.Sony/TestFiles/android_sdb-sat.xml",
+      "size": 258299,
+      "sha256": "173973820954f7cd4cb0eeeace4c85ee12e57533819178f873615d5a6ef09d9c",
+      "status": "read_only_verified",
+      "channels": 1560
+    },
+    {
+      "path": "upstream/source/Test.Loader.TCL/TestFiles/sat-astra28.tar",
+      "size": 537600,
+      "sha256": "60bc0db9141af2d127f05eac9e1c15d471de3208d6f4c9481544fbf7d0961f4d",
+      "status": "read_only_verified",
+      "channels": 869
+    },
+    {
+      "path": "upstream/source/Test.Loader.VDR/TestFiles/channels.conf",
+      "size": 324879,
+      "sha256": "da0606446857c39066a6259e68c0631396ecf0383d6bdfb14feb6c97853487bd",
+      "status": "read_only_verified",
+      "channels": 3141
+    }
+  ]
+}

@@ -1,64 +1,84 @@
+"""Build unpackaged Windows application files; installer creation is separate."""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
-import json,os,hashlib,urllib.request,zipfile,subprocess,shutil
-ROOT=Path(__file__).resolve().parents[1]
 
-def run(*args): subprocess.run(args,cwd=ROOT,check=True)
+ROOT = Path(__file__).resolve().parents[1]
+APP = 'ZapSnap'
 
-def dependency():
-    info=ROOT/'build-dependency.json'
-    if not info.exists():return
-    config=json.loads(info.read_text());dest=ROOT/config['destination']
-    local=os.environ.get('BUILD_BUNDLE_FILE','')
-    temp=ROOT/'build-tools.zip'
-    if local:
-        shutil.copyfile(local,temp)
-    else:
-        url=os.environ.get('BUILD_BUNDLE_URL','')
-        if not url.startswith('https://github.com/mburakharput/') or '/releases/download/' not in url:
-            raise SystemExit('Set BUILD_BUNDLE_URL to the reviewed dependency ZIP release asset. See RELEASE.md.')
-        urllib.request.urlretrieve(url,temp)
-    if hashlib.sha256(temp.read_bytes()).hexdigest()!=config['sha256']:raise SystemExit('Dependency bundle checksum mismatch')
-    with zipfile.ZipFile(temp) as z:
-        for e in z.infolist():
-            path=dest/e.filename
-            if not path.resolve().is_relative_to(dest.resolve()) or '\\' in e.filename:raise SystemExit('Unsafe bundle path')
-        z.extractall(dest)
-    temp.unlink()
 
-if __name__=='__main__':
-    import sys
-    c=json.loads((ROOT/'release-config.json').read_text());app=c['asset_prefix'];version=c['version']
-    package_root=ROOT/""
-    (package_root/'update_config.py').write_text('CONFIG = '+repr(c)+'\n',encoding='utf-8')
-    dependency()
-    if app=='MediAsist':
-        run(sys.executable,'-m','PyInstaller','--noconfirm','--clean','paketleme/MediAsist.spec')
-        package=ROOT/'dist/MediAsist-Tasinabilir'
-    elif app=='Mizansen':
-        run(sys.executable,'scripts/download_models.py')
-        run(sys.executable,'-m','PyInstaller','--noconfirm','--clean','Mizansen.spec')
-        package=ROOT/'dist/Mizansen'
-    else:
-        entry='app.py' if app=='PlaylistStudio' else 'kanal_editor_v046.py'
-        icon='assets/playlist-studio.ico' if app=='PlaylistStudio' else 'assets/kanal-i-zasyon.ico'
-        extra=['--collect-all','tkinterdnd2'] if app=='Kanal-i-zasyon' else []
-        run(sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onedir','--windowed','--name',app,'--icon',icon,'--add-data','assets;assets',*extra,entry)
-        package=ROOT/'dist'/app
-    # Only compiler output goes into Setup. No databases, tokens, caches or user lists.
-    banned={'credentials.json','token.json','token_preview.json','Dreamstar_Kanallari.json','theme_config.json','archive_workflow.json'}
-    for f in package.rglob('*'):
-        if f.is_file() and (f.name in banned or f.suffix.lower() in {'.db','.sqlite3','.wal','.shm'} or f.name.endswith(('-wal','-shm'))):
-            raise SystemExit('Personal/runtime data in build output: '+f.name)
-    compiler=os.environ.get('INNO_COMPILER') or shutil.which('ISCC.exe')
-    if not compiler:
-        candidates=[Path(os.environ.get(key,''))/folder/'ISCC.exe' for key in ['ProgramFiles(x86)','ProgramFiles','LOCALAPPDATA'] for folder in ['Inno Setup 6','Inno Setup 7','Programs/Inno Setup 6']]
-        compiler=next((str(p) for p in candidates if p.is_file()),None)
-    if not compiler: raise SystemExit('Inno Setup compiler is not installed.')
-    run(compiler,'/DAppVersion='+version,'packaging/setup.iss')
-    output=ROOT/'release';installer=output/f'{app}-{version}-Setup-x64.exe'
-    if not installer.is_file():raise SystemExit('Expected installer missing')
-    digest=hashlib.sha256(installer.read_bytes()).hexdigest()
-    (output/(installer.name+'.sha256')).write_text(digest+'  '+installer.name+'\n',encoding='ascii')
-    provenance={'app':app,'version':version,'commit':os.environ.get('GITHUB_SHA','local-unverified'),'sha256':digest,'signed':False,'publication':'blocked pending installer smoke/upgrade tests and publisher signature'}
-    (output/'build-provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
-    print(installer)
+def run(*args):
+    subprocess.run([str(a) for a in args], cwd=ROOT, check=True)
+
+
+def validate_version(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){2,3}', value):
+        raise ValueError('Sürüm X.Y.Z veya X.Y.Z.W biçiminde olmalı (ör. 1.0.0).')
+    numbers = tuple(map(int, value.split('.')))
+    if any(n > 65535 for n in numbers):
+        raise ValueError('Windows dosya sürümünün her bileşeni 0–65535 aralığında olmalı.')
+    return value, numbers + (0,) * (4 - len(numbers))
+
+
+def version_resource(value, parts):
+    dots = ', '.join(map(str, parts))
+    return f'''VSVersionInfo(ffi=FixedFileInfo(filevers=({dots}), prodvers=({dots}), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)), kids=[StringFileInfo([StringTable('040904B0', [StringStruct('CompanyName', 'mburakharput'), StringStruct('FileDescription', 'ZapSnap TV Kanal Düzenleyici'), StringStruct('FileVersion', '{value}'), StringStruct('ProductName', 'ZapSnap'), StringStruct('ProductVersion', '{value}')])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])\n'''
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Build application payload only (no Setup).')
+    parser.add_argument('--version', required=True)
+    args = parser.parse_args(argv)
+    value, numbers = validate_version(args.version)
+    config_path = ROOT / 'release-config.json'
+    config = json.loads(config_path.read_text(encoding='utf-8'))
+    if config['asset_prefix'] != APP:
+        raise ValueError('Uygulama kimliği beklenenden farklı.')
+    # Runtime and release versions are synchronized before tests and compilation.
+    config['version'] = value
+    config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    (ROOT / 'update_config.py').write_text('CONFIG = ' + repr(config) + '\n', encoding='utf-8')
+    resource_dir = ROOT / 'build' / 'version-info'
+    resource_dir.mkdir(parents=True, exist_ok=True)
+    resource = resource_dir / 'version_info.txt'
+    resource.write_text(version_resource(value, numbers), encoding='utf-8')
+    # Prepare the pinned public regression fixtures, as in the existing CI pipeline.
+    run(sys.executable, ROOT / 'packaging' / 'test_fixtures.py')
+    # Tests run before deleting a previous successful payload.
+    run(sys.executable, '-m', 'unittest', 'discover', '-s', 'update_tests', '-v')
+    run(sys.executable, '-m', 'unittest', 'discover', '-p', 'test_*.py', '-v')
+    dist = ROOT / 'dist'
+    if dist.exists():
+        shutil.rmtree(dist)
+    dist.mkdir()
+    run(sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
+        '--contents-directory', '.', '--windowed', '--name', APP,
+        '--distpath', dist, '--workpath', ROOT / 'build' / 'pyinstaller',
+        '--specpath', ROOT / 'build' / 'pyinstaller-spec',
+        '--version-file', resource, '--icon', ROOT / 'assets' / 'zapsnap.ico',
+        '--add-data', str(ROOT / 'assets') + os.pathsep + 'assets',
+        '--collect-all', 'tkinterdnd2', ROOT / 'zapsnap_app.py')
+    payload = dist / APP
+    if not (payload / (APP + '.exe')).is_file():
+        raise RuntimeError('Ana EXE derleme çıktısında bulunamadı.')
+    for file in payload.iterdir():
+        shutil.move(str(file), str(dist / file.name))
+    payload.rmdir()
+    banned = {'credentials.json', 'token.json', 'token_preview.json', 'Dreamstar_Kanallari.json', 'theme_config.json', 'archive_workflow.json'}
+    for file in dist.rglob('*'):
+        if file.is_file() and (file.name in banned or file.suffix.lower() in {'.db', '.sqlite', '.sqlite3', '.wal', '.shm'} or file.name.endswith(('-wal', '-shm'))):
+            raise RuntimeError('Derleme çıktısında kişisel/çalışma verisi: ' + file.name)
+    print('Derleme tamamlandı:', dist / (APP + '.exe'))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, subprocess.CalledProcessError, OSError) as exc:
+        print('Derleme başarısız:', exc, file=sys.stderr)
+        sys.exit(1)

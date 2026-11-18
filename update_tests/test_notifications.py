@@ -19,12 +19,14 @@ class InstallHandoff(unittest.TestCase):
     def prepare(self):
         with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(self.exe)),patch.object(u,'authenticate') as verify:
             result=u.installation_command(self.setup,CONFIG,ITEM);verify.assert_called_once();return result
+    @unittest.skipUnless(os.name == 'nt', 'Windows installer handoff only')
     def test_waits_for_exit_revalidates_silent_installs_and_reopens(self):
         with patch.object(u.subprocess,'Popen') as launch:command=self.prepare()
         launch.assert_not_called();script=base64.b64decode(command[-1]).decode('utf-16-le')
         for expected in ['Wait-Process','FileShare','-Verb RunAs','/VERYSILENT','/NORESTART','/NOCLOSEAPPLICATIONS',str(self.exe.resolve())]:self.assertIn(expected,script)
         self.assertNotIn('Stop-Process',script);self.assertNotIn('taskkill',script)
         self.assertLess(script.index('Wait-Process'),script.index('$setup=Start-Process'))
+    @unittest.skipUnless(os.name == 'nt', 'Windows installer handoff only')
     def test_paths_with_spaces_and_apostrophes_remain_data(self):
         folder=self.root/"Türkçe boşluk O'Neill";folder.mkdir()
         self.exe=folder/'App.exe';self.exe.write_bytes(b'existing');(folder/'unins000.exe').write_bytes(b'uninstaller')
@@ -47,7 +49,11 @@ if hasattr(ui,'install_tk'):
     from tkinter import messagebox
     class MenuNotification(unittest.TestCase):
         def setUp(self):
-            self.root=tk.Tk();self.root.withdraw();self.fake=SimpleNamespace(check=Mock(return_value=ITEM),download_for_install=Mock(return_value=['helper']),launch_prepared=Mock())
+            try:
+                self.root=tk.Tk();self.root.withdraw()
+            except tk.TclError:
+                self.skipTest('Tk ekranı bu ortamda kullanılamıyor')
+            self.fake=SimpleNamespace(check=Mock(return_value=ITEM),download_for_install=Mock(return_value=['helper']),launch_prepared=Mock())
             self.info=patch.object(messagebox,'showinfo').start();self.error=patch.object(messagebox,'showerror').start();self.warning=patch.object(messagebox,'showwarning').start();self.ask=patch.object(messagebox,'askyesno',return_value=False).start();self.addCleanup(patch.stopall)
         def tearDown(self):
             try:self.root.destroy()

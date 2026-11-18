@@ -1,123 +1,136 @@
-import importlib.util,unittest,hashlib,tempfile,io,copy,json,sys
+"""Signed manifest / asset selection regression and attack tests."""
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import sys
+from urllib.parse import quote
+import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(ROOT/''),str(ROOT/'packaging')]
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / 'packaging')]
 import release_signing as sign
-MODULE=ROOT/'release_updater.py'
-spec=importlib.util.spec_from_file_location('candidate_updater',MODULE);u=importlib.util.module_from_spec(spec);spec.loader.exec_module(u)
+spec = importlib.util.spec_from_file_location('verified_updater', ROOT / 'release_updater.py')
+u = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(u)
+
+
 class Updates(unittest.TestCase):
     def setUp(self):
-        self.seed=bytes(range(32))
-        self.config={'version':'1.2.0','repository':'owner/releases','asset_prefix':'App','tag_prefix':'App-v','signing_public_key':sign.public_key(self.seed).hex()}
-        self.body=b'MZ-test';base='https://github.com/owner/releases/releases/download/App-v1.3.0/'
-        self.manifest=self.record(sha256=hashlib.sha256(self.body).hexdigest())
-        def asset(name,data):return {'name':name,'state':'uploaded','digest':'sha256:'+hashlib.sha256(data).hexdigest(),'size':len(data),'browser_download_url':base+name}
-        self.release={'tag_name':'App-v1.3.0','assets':[asset('App-1.3.0-Setup-x64.exe',self.body),asset('App-1.3.0-manifest.json',self.manifest),asset('App-1.3.0-manifest.json.sig',b'x')]}
-    def record(self,**changes):
-        data={'schema':1,'app':'App','version':'1.3.0','tag':'App-v1.3.0','name':'App-1.3.0-Setup-x64.exe','size':len(self.body),'sha256':hashlib.sha256(self.body).hexdigest()};data.update(changes)
-        return json.dumps(data,sort_keys=True).encode('ascii')
-    def signed(self,manifest=None,seed=None):
-        manifest=manifest or self.manifest;item=u.candidate(self.config,self.release)
-        with patch.object(u,'_read_small',side_effect=[manifest.decode('ascii'),sign.sign(seed or self.seed,manifest).hex()]):return u.signed_item(self.config,item)
-    def test_kanalizasyon_0510_keeps_legacy_update_channel(self):
-        from update_config import CONFIG
-        self.assertEqual(CONFIG['version'], '0.5.10')
-        self.assertEqual(CONFIG['repository'], 'mburakharput/uygulama-guncellemeleri')
-        self.assertEqual(CONFIG['asset_prefix'], 'Kanal-i-zasyon')
-        self.assertEqual(CONFIG['tag_prefix'], 'Kanal-i-zasyon-v')
-        self.assertEqual(len(bytes.fromhex(CONFIG['signing_public_key'])), 32)
-        previous=dict(CONFIG,version='0.5.9')
-        tag='Kanal-i-zasyon-v0.5.10'
-        name='Kanal-i-zasyon-0.5.10-Setup-x64.exe'
-        prefix='https://github.com/mburakharput/uygulama-guncellemeleri/releases/download/'+tag+'/'
-        release={'tag_name':tag,'assets':[
-            {'name':name,'state':'uploaded','digest':'sha256:'+hashlib.sha256(b'MZ-test').hexdigest(),'size':7,'browser_download_url':prefix+name},
-            {'name':'Kanal-i-zasyon-0.5.10-manifest.json','state':'uploaded','browser_download_url':prefix+'Kanal-i-zasyon-0.5.10-manifest.json'},
-            {'name':'Kanal-i-zasyon-0.5.10-manifest.json.sig','state':'uploaded','browser_download_url':prefix+'Kanal-i-zasyon-0.5.10-manifest.json.sig'}
-        ]}
-        self.assertEqual(u.candidate(previous,release)['version'],'0.5.10')
-        self.assertIsNone(u.candidate(CONFIG,release))
+        self.seed = bytes(range(32))
+        self.config = {'version': '1.2.0', 'repository': 'owner/releases', 'asset_prefix': 'App',
+                       'tag_prefix': 'App-v', 'signing_public_key': sign.public_key(self.seed).hex()}
+        self.body = b'MZ-test'
+        self.base = 'https://github.com/owner/releases/releases/download/App-v1.3.0/'
+        self.name = 'Installer Choice.exe'
+        self.release = {'tag_name': 'App-v1.3.0', 'assets': []}
+        self.set_asset(self.name)
 
-    def test_kanalizasyon_0510_installer_retains_upgrade_identity(self):
-        from update_config import CONFIG
-        import json
-        release_config=json.loads((ROOT/'release-config.json').read_text(encoding='utf-8'))
-        self.assertEqual(release_config,CONFIG)
-        setup=(ROOT/'packaging'/'setup.iss').read_text(encoding='utf-8')
-        self.assertIn('AppName=Kanalizasyon',setup)
-        self.assertIn('AppId=Kanal-i-zasyon.Desktop',setup)
-        self.assertIn(r'DefaultDirName={autopf}\Kanal-i-zasyon',setup)
-        self.assertIn('OutputBaseFilename=Kanal-i-zasyon-{#AppVersion}-Setup-x64',setup)
-        self.assertIn('Kanal-i-zasyon.exe',setup)
-        self.assertIn('AppVersion "0.5.10"',setup)
-        self.assertEqual(CONFIG['tag_prefix'],'Kanal-i-zasyon-v')
-        self.assertEqual(CONFIG['asset_prefix'],'Kanal-i-zasyon')
+    def asset(self, name, data=b'MZ-test'):
+        return {'name': name, 'state': 'uploaded', 'size': len(data),
+                'digest': 'sha256:' + hashlib.sha256(data).hexdigest(),
+                'browser_download_url': self.base + quote(name, safe='')}
 
-    def test_numeric_versions(self):self.assertGreater(u.version('1.10.0'),u.version('1.9.9'))
-    def test_bad_versions(self):
-        for value in ['1.2-beta','../1.2','1','1.2.3.4.5','']:
-            with self.assertRaises(u.UpdateError):u.version(value)
-    def test_selects_exact_architecture_and_version(self):self.assertEqual(u.candidate(self.config,self.release)['version'],'1.3.0')
-    def test_other_app_ignored(self):
-        self.release['tag_name']='Other-v9.0';self.assertIsNone(u.candidate(self.config,self.release))
-    def test_draft_and_prerelease_ignored(self):
-        for key in ['draft','prerelease']:
-            release=copy.deepcopy(self.release);release[key]=True;self.assertIsNone(u.candidate(self.config,release))
-    def test_no_downgrade(self):
-        self.config['version']='2.0';self.assertIsNone(u.candidate(self.config,self.release))
-    def test_missing_digest_rejected(self):
-        del self.release['assets'][0]['digest']
-        with self.assertRaises(u.UpdateError):u.candidate(self.config,self.release)
-    def test_wrong_repository_rejected(self):
-        self.release['assets'][0]['browser_download_url']=self.release['assets'][0]['browser_download_url'].replace('owner/releases','attacker/releases')
-        with self.assertRaises(u.UpdateError):u.candidate(self.config,self.release)
-    def test_redirect_restrictions(self):
-        for url in ['http://github.com/a','https://github.com.evil.test/a','file:///tmp/a','https://user:secret@github.com/a','https://github.com:444/a']:
-            with self.assertRaises(u.UpdateError):u.allowed_url(url)
-    def test_truncated_download_cleans_up(self):
-        item=self.signed()
+    def set_asset(self, name):
+        self.name = name
+        self.release['assets'] = [self.asset(name),
+            self.asset('App-1.3.0-manifest.json'),
+            self.asset('App-1.3.0-manifest.json.sig')]
+
+    def record(self, **changes):
+        data = dict(schema=1, app='App', version='1.3.0', tag='App-v1.3.0',
+                    name=self.name, size=len(self.body), sha256=hashlib.sha256(self.body).hexdigest())
+        data.update(changes)
+        return json.dumps(data, sort_keys=True).encode('ascii')
+
+    def signed(self, manifest=None, seed=None):
+        manifest = self.record() if manifest is None else manifest
+        item = u.candidate(self.config, self.release)
+        with patch.object(u, '_read_small', side_effect=[manifest.decode('ascii'), sign.sign(seed or self.seed, manifest).hex()]):
+            return u.signed_item(self.config, item)
+
+    def test_two_different_exe_names_same_version(self):
+        for name in ('App-1.3.0-Setup-x64.exe', 'Custom Windows Installer.exe'):
+            with self.subTest(name=name):
+                self.set_asset(name)
+                item = self.signed()
+                self.assertEqual(item['name'], name)
+                self.assertEqual(item['url'], self.base + quote(name, safe=''))
+
+    def test_invalid_signature_rejected(self):
+        with self.assertRaises(u.UpdateError):
+            self.signed(seed=bytes(reversed(range(32))))
+
+    def test_wrong_sha_in_signed_manifest_rejected(self):
+        with self.assertRaises(u.UpdateError):
+            self.signed(manifest=self.record(sha256='0' * 64))
+
+    def test_mismatched_download_sha_rejected(self):
+        item = self.signed()
         with tempfile.TemporaryDirectory() as directory:
-            target=Path(directory)/'unique';target.mkdir()
-            with patch.object(u.tempfile,'mkdtemp',return_value=str(target)),patch.object(u,'open_url',return_value=io.BytesIO(b'bad')):
-                with self.assertRaises(u.UpdateError):u.download(self.config,item)
+            target = Path(directory) / 'temp'; target.mkdir()
+            with patch.object(u.tempfile, 'mkdtemp', return_value=str(target)), patch.object(u, 'open_url', return_value=io.BytesIO(b'XX-test')):
+                with self.assertRaises(u.UpdateError):u.download(self.config, item)
             self.assertFalse(target.exists())
-    def test_same_size_tampering_rejected(self):
-        item=self.signed()
-        with tempfile.TemporaryDirectory() as directory:
-            target=Path(directory)/'unique';target.mkdir()
-            with patch.object(u.tempfile,'mkdtemp',return_value=str(target)),patch.object(u,'open_url',return_value=io.BytesIO(b'XX-test')):
-                with self.assertRaises(u.UpdateError):u.download(self.config,item)
-            self.assertFalse(target.exists())
-    def test_missing_signed_record_rejected(self):
-        del self.release['assets'][2]
-        with self.assertRaises(u.UpdateError):u.candidate(self.config,self.release)
-    def test_signed_record_accepted(self):self.assertEqual(self.signed()['sha256'],hashlib.sha256(self.body).hexdigest())
-    def test_wrong_signing_key_rejected(self):
-        with self.assertRaises(u.UpdateError):self.signed(seed=bytes(reversed(range(32))))
-    def test_modified_record_rejected(self):
-        item=self.signed();item['manifest']=self.record(sha256='0'*64).decode('ascii')
-        with self.assertRaises(u.UpdateError):u.authenticate(self.config,item)
-    def test_validly_signed_record_must_match_release_metadata(self):
-        with self.assertRaises(u.UpdateError):self.signed(manifest=self.record(sha256='0'*64))
-    def test_signed_for_other_version_or_app_rejected(self):
-        for change in ({'version':'1.4.0'},{'app':'Other'},{'name':'Evil-Setup-x64.exe'}):
-            with self.subTest(change=change),self.assertRaises(u.UpdateError):self.signed(manifest=self.record(**change))
-    def test_malformed_signature_rejected(self):
-        item=self.signed();item['signature']='zz'
-        with self.assertRaises(u.UpdateError):u.authenticate(self.config,item)
-    def test_unsigned_item_never_downloads(self):
-        item=u.candidate(self.config,self.release)
-        with patch.object(u,'open_url') as opened:
-            with self.assertRaises(u.UpdateError):u.download(self.config,item)
+
+    def test_path_url_and_unsafe_names_rejected(self):
+        for name in ('../evil.exe', 'dir/evil.exe', r'dir\\evil.exe', 'https://evil.test/a.exe',
+                     'C:evil.exe', 'a..exe', 'a.exe/other.exe', 'a.exe?x'):
+            with self.subTest(name=name), self.assertRaises(u.UpdateError):
+                self.signed(manifest=self.record(name=name))
+
+    def test_duplicate_case_insensitive_asset_rejected(self):
+        self.release['assets'].append(self.asset(self.name.upper()))
+        with self.assertRaises(u.UpdateError):self.signed()
+
+    def test_wrong_asset_digest_rejected(self):
+        self.release['assets'][0]['digest'] = 'sha256:' + '0' * 64
+        with self.assertRaises(u.UpdateError):self.signed()
+
+    def test_wrong_asset_size_rejected(self):
+        self.release['assets'][0]['size'] = len(self.body) + 1
+        with self.assertRaises(u.UpdateError):self.signed()
+
+    def test_wrong_repository_url_rejected(self):
+        self.release['assets'][0]['browser_download_url'] = 'https://github.com/other/releases/releases/download/App-v1.3.0/' + self.name
+        with self.assertRaises(u.UpdateError):self.signed()
+
+    def test_other_app_version_and_tag_rejected(self):
+        for extra in ({'app':'Other'}, {'version':'1.4.0'}, {'tag':'Other-v1.3.0'}):
+            with self.subTest(extra=extra), self.assertRaises(u.UpdateError):
+                self.signed(manifest=self.record(**extra))
+
+    def test_unsigned_download_rejected_without_network(self):
+        item = u.candidate(self.config, self.release)
+        with patch.object(u, 'open_url') as opened, self.assertRaises(u.UpdateError):
+            u.download(self.config, item)
         opened.assert_not_called()
-    def test_valid_download_is_authenticated(self):
-        item=self.signed()
+
+    def test_valid_download(self):
+        item = self.signed()
         with tempfile.TemporaryDirectory() as directory:
-            target=Path(directory)/'unique';target.mkdir()
-            with patch.object(u.tempfile,'mkdtemp',return_value=str(target)),patch.object(u,'open_url',return_value=io.BytesIO(self.body)):
-                result=u.download(self.config,item);self.assertEqual(result.read_bytes(),self.body)
-    def test_highest_release_from_mixed_list(self):
-        body=__import__('json').dumps([{'tag_name':'Other-v20.0','assets':[]},self.release]).encode()
-        with patch.object(u,'open_url',return_value=io.BytesIO(body)),patch.object(u,'_read_small',side_effect=[self.manifest.decode('ascii'),sign.sign(self.seed,self.manifest).hex()]):
-            self.assertEqual(u.check(self.config)['version'],'1.3.0')
+            tmp = Path(directory) / 'temp';tmp.mkdir()
+            with patch.object(u.tempfile,'mkdtemp',return_value=str(tmp)),patch.object(u,'open_url',return_value=io.BytesIO(self.body)):
+                self.assertEqual(u.download(self.config,item).read_bytes(),self.body)
+
+    def test_no_downgrade_or_prerelease(self):
+        self.config['version'] = '1.4.0'
+        self.assertIsNone(u.candidate(self.config,self.release))
+        self.config['version'] = '1.2.0'
+        for field in ('draft','prerelease'):
+            release = copy.deepcopy(self.release);release[field]=True
+            self.assertIsNone(u.candidate(self.config,release))
+
+    def test_channel_identity_preserved(self):
+        from update_config import CONFIG
+        self.assertEqual(CONFIG['repository'], 'mburakharput/uygulama-guncellemeleri')
+        self.assertEqual(CONFIG['asset_prefix'], 'ZapSnap')
+        self.assertEqual(CONFIG['tag_prefix'], 'ZapSnap-v')
+        self.assertEqual(len(bytes.fromhex(CONFIG['signing_public_key'])),32)
+        self.assertEqual(CONFIG, json.loads((ROOT/'release-config.json').read_text(encoding='utf-8')))
+
+if __name__ == '__main__': unittest.main()

@@ -1,0 +1,14 @@
+{
+  "upstream_repository": "PredatH0r/ChanSort",
+  "upstream_commit": "8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987",
+  "status": "candidate_not_sha256_verified",
+  "license_review_required": true,
+  "fixtures": [
+    {"path": "Test.Loader.Panasonic/TestFiles/svl-cable.db", "size": 222212, "git_blob_sha": "f4ef651474c3e6464cf94af777e6cb647045d8ad", "family": "Panasonic SVL database", "support_claim": "not_supported"},
+    {"path": "Test.Loader.Panasonic/TestFiles/svl-sat.db", "size": 441348, "git_blob_sha": "7f5c40c3cd8e34d08f00151ff0d7a2d2fce68266", "family": "Panasonic SVL database", "support_claim": "not_supported"},
+    {"path": "Test.Loader.Philips/TestFiles/ChannelMap_125/ChannelList/MtkChannelList.xml", "size": 422976, "git_blob_sha": "429ef8f35dc0b79921402d83d3a76dc85f4d894a", "family": "Philips ChannelMap 125", "support_claim": "not_supported"},
+    {"path": "Test.Loader.Philips/TestFiles/ChannelMap_125/ChannelList/Favorite.xml", "size": 26730, "git_blob_sha": "c0d056f763f08accaf566a7b626d8d3f3a3bf4e1", "family": "Philips ChannelMap 125", "support_claim": "not_supported"},
+    {"path": "Test.Loader.Philips/TestFiles/ChannelMap_30/ChannelList/list.db", "size": 126976, "git_blob_sha": "426e25019ee4402430654749875c64b6b46af83f", "family": "Philips ChannelMap 30", "support_claim": "not_supported"},
+    {"path": "Test.Loader.Philips/TestFiles/ChannelMap_30/ChannelList/tv.db", "size": 1802240, "git_blob_sha": "a50187bcab23bb697af2e480a03c58d4e03cee49", "family": "Philips ChannelMap 30", "support_claim": "not_supported"}
+  ]
+}

@@ -1,0 +1,76 @@
+"""Strict, read-only regression against locally held and byte-pinned device samples.
+
+Never publishes samples, prints channels, modifies the input or assumes write support.
+Run: python -m zapsnap_real_fixture_regression --root PATH/format-research
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parent
+MANIFEST = ROOT / 'real-device-regression.json'
+
+
+def check(root, manifest=None, loader=None):
+    if manifest is None:
+        manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
+    if loader is None:
+        from device_import import load_device_file
+        loader = load_device_file
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError('Güvenli örnek klasörü gerekli.')
+    samples = manifest.get('samples', [])
+    if len(samples) != 21 or len({item['path'] for item in samples}) != 21:
+        raise ValueError('21 sabit örnek bekleniyor.')
+    results=[]
+    for item in samples:
+        name=item['path']
+        relative=PurePosixPath(name)
+        if relative.is_absolute() or '..' in relative.parts or '\\' in name or ':' in name:
+            raise ValueError('Güvensiz örnek yolu.')
+        target=root.joinpath(*relative.parts)
+        if any(p.is_symlink() for p in (root, *target.parents, target)):
+            results.append({'path':name,'status':'unsafe'});continue
+        if not target.is_file():
+            results.append({'path':name,'status':'missing'});continue
+        if target.stat().st_size != item['size']:
+            results.append({'path':name,'status':'size_mismatch'});continue
+        sha=hashlib.sha256()
+        with target.open('rb') as f:
+            for buf in iter(lambda:f.read(65536),b''):sha.update(buf)
+        if sha.hexdigest()!=item['sha256']:
+            results.append({'path':name,'status':'sha256_mismatch'});continue
+        try:
+            rows, _ = loader(target)
+            actual='read_only_verified'
+            count=len(rows)
+            # Optional real-schema oracle: companion list membership only for
+            # the two explicitly verified Philips exports.
+            favorite_count=sum(bool(row.get('favorite')) for row in rows)
+        except ValueError:
+            actual='unsupported_or_companion';count=0;favorite_count=0
+        except Exception:
+            # Unexpected parser crashes are not classed as expected unsupported formats.
+            actual='parser_error';count=0;favorite_count=0
+        status='pass' if (actual==item['status'] and count==item['channels'] and ('favorite_channels' not in item or favorite_count==item['favorite_channels'])) else 'parser_regression'
+        results.append({'path':name,'status':status,'channels':count})
+    return results
+
+
+def main():
+    parser=argparse.ArgumentParser(description='Read-only real-device fixture regression')
+    parser.add_argument('--root',required=True,help='Local format-research folder')
+    args=parser.parse_args()
+    results=check(args.root)
+    for result in results:
+        print(f"{result['status']}: {result['path']}" +
+              (f" ({result['channels']} channels)" if result.get('channels') else ''))
+    passed=sum(r['status']=='pass' for r in results)
+    print(f'PASS {passed}/{len(results)}; sample bytes and channel names are not logged')
+    return 0 if passed==len(results) else 1
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

@@ -1,4 +1,4 @@
-"""TV Kanal Düzenleyici v0.4.3 — güvenli kanal düzenleme prototipi."""
+"""TV Kanal Düzenleyici v0.4 — güvenli kanal düzenleme prototipi."""
 import csv
 import json
 import os
@@ -17,7 +17,7 @@ import hashlib
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
-APP_TITLE = 'TV Kanal Düzenleyici v0.4.3'
+APP_TITLE = 'TV Kanal Düzenleyici v0.4'
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 @dataclass
@@ -163,270 +163,36 @@ def compare(old, fresh):
 CONFIG_PATH = Path.home() / '.tv_kanal_duzenleyici' / 'kategori_sablonu.json'
 DEFAULT_CATEGORIES = ['Ulusal Kanallar', 'Haber Kanalları', 'Spor Kanalları',
     'Sinema ve Dizi', 'Belgesel', 'Çocuk Kanalları', 'Müzik Kanalları',
-    'Yerel Kanallar', 'Yabancı Kanallar', 'Dini Kanallar', 'Alışveriş Kanalları',
-    'Eğitim ve Kültür', 'Yaşam Kanalları', 'Eğlence Kanalları', 'Genel Kanallar', 'Radyo', 'İncelenecek', 'Diğer']
-
-# Tam ad veya kontrollü sözcük sınırları kullanılır. 'ATV' gibi kısa adlar
-# 'KADIRGA TV' içinde aranmaz; kanal yayınına dair bilinmeyen nitelikler uydurulmaz.
-EXACT_CHANNELS = {
-    'Ulusal Kanallar': ['TRT 1', 'ATV', 'ATV AVRUPA', 'KANAL D', 'SHOW TV',
-        'NOW TV', 'FOX TV', 'STAR TV', 'TV8', 'TV8.5', 'KANAL 7', 'BEYAZ TV',
-        '360 TV', 'TEVE2', 'TV 100', 'TV100', 'TRT 2', 'TRT AVAZ'],
-    'Haber Kanalları': ['TRT HABER', 'CNN TÜRK', 'NTV', 'HABERTÜRK',
-        'A HABER', 'HALK TV', 'TELE1', 'HABER GLOBAL', 'TGRT HABER',
-        'ÜLKE TV', '24 TV', '24 HABER', 'EKOTÜRK', 'BLOOMBERG HT', 'KRT TV',
-        'SÖZCÜ TV', 'SZC TV', 'TVNET', 'FLASH HABER', 'ULUSAL KANAL'],
-    'Spor Kanalları': ['TRT SPOR', 'TRT SPOR YILDIZ', 'A SPOR', 'S SPORT',
-        'S SPORT 2', 'EUROSPORT', 'EUROSPORT 2', 'BEIN SPORTS', 'BEIN SPORTS 1',
-        'BEIN SPORTS 2', 'BEIN SPORTS 3', 'TİVİBU SPOR', 'TIVIBU SPOR',
-        'SPORTS TV', 'FB TV', 'GS TV', 'BJK TV', 'NBA TV'],
-    'Çocuk Kanalları': ['TRT ÇOCUK', 'TRT DİYANET ÇOCUK', 'MİNİKA ÇOCUK',
-        'MİNİKA GO', 'CARTOON NETWORK', 'DISNEY CHANNEL', 'NICK JR',
-        'NICKELODEON', 'BABY TV', 'DA VINCI KIDS'],
-    'Belgesel': ['TRT BELGESEL', 'DISCOVERY CHANNEL', 'NATIONAL GEOGRAPHIC',
-        'NAT GEO WILD', 'HISTORY CHANNEL', 'ANIMAL PLANET', 'VIASAT HISTORY',
-        'VIASAT NATURE', 'DMAX'],
-    'Müzik Kanalları': ['TRT MÜZİK', 'KRAL POP TV', 'KRAL TV', 'POWER TÜRK TV',
-        'POWERTÜRK TV', 'NUMBER1 TV', 'NUMBER ONE TV', 'DREAM TÜRK', 'DREAM TURK',
-        'TATLISES TV', 'TÜRKÜ TV'],
-    'Sinema ve Dizi': ['TRT DİZİ', 'BEIN MOVIES', 'BEIN SERIES', 'SİNEMA TV',
-        'MOVIESMART', 'FX', 'FX TV'],
-    'Dini Kanallar': ['DİYANET TV', 'TRT DİYANET', 'LALEGÜL TV',
-        'DOST TV', 'SEMERKAND TV', 'MEKKE TV', 'MEDİNE TV'],
-    'Yerel Kanallar': ['KADIRGA TV',
-        'ÇAY TV', 'CAY TV', 'KANAL 26', 'KANAL 23', 'KANAL 3',
-        'KANAL FIRAT', 'OLAY TV', 'AKDENİZ TV', 'AKDENIZ TV',
-        'KON TV', 'KONTV', 'ERCİYES TV', 'KAYSERİ TV', 'KAYSERI TV',
-        'TRABZON TV', 'ORDU TV', 'ÇORUM TV', 'CORUM TV', 'VİZYON 58 TV'],
-    'Alışveriş Kanalları': ['SHOPPING TV', 'EV SHOPPING TV', 'BEST MARKET TV'],
+    'Yerel Kanallar', 'Dini Kanallar', 'Radyo', 'Diğer']
+CATEGORY_KEYWORDS = {
+    'Spor Kanalları': ['spor', 'sport', 'football', 'futbol', 'beinsports', 'eurosport', 'aspor', 'ssport'],
+    'Haber Kanalları': ['haber', 'news', 'cnnturk', 'ntv', 'haberturk', 'ahaber', 'halktv', 'tele1'],
+    'Çocuk Kanalları': ['cocuk', 'kids', 'minika', 'cartoon', 'disney', 'baby', 'nickelodeon'],
+    'Müzik Kanalları': ['muzik', 'music', 'kralpop', 'powerturk', 'dreamturk', 'numberone'],
+    'Belgesel': ['belgesel', 'documentary', 'discovery', 'natgeo', 'history', 'animalplanet'],
+    'Sinema ve Dizi': ['sinema', 'cinema', 'movie', 'film', 'dizi', 'series'],
+    'Dini Kanallar': ['diyanet', 'kur an', 'kuran', 'ilahiyat'],
+    'Yerel Kanallar': ['yerel', 'local'],
+    'Ulusal Kanallar': ['trt1', 'atv', 'kanald', 'showtv', 'nowtv', 'startv', 'tv8'],
 }
-
-# Ülke/yayıncı doğrulaması olmayan adlar otomatik yabancı sayılmaz.
-FOREIGN_EXACT = ['BBC WORLD NEWS', 'BBC NEWS', 'CNN INTERNATIONAL', 'CNN INT',
-    'AL JAZEERA', 'AL JAZEERA ENGLISH', 'FRANCE 24', 'DW ENGLISH',
-    'DEUTSCHE WELLE', 'EURONEWS', 'RT', 'RUSSIA TODAY', 'NHK WORLD',
-    'CGTN', 'TRT WORLD', 'PRESS TV', 'TV5 MONDE', 'TV5MONDE',
-    'RAI UNO', 'RAI 1', 'ZDF', 'ARD', 'DAS ERSTE', 'ARTE', 'BFM TV',
-    'AL ARABIYA', 'SKY NEWS', 'BLOOMBERG EUROPE']
-# İçerik türü ve ülke/bölge birbirinden bağımsızdır.
-# Buradaki eşleşmeler sadece bilinen kanal adları için geçerlidir;
-# bir kanal adının yabancı dilde olması ülkesini kesinleştirmez.
-FOREIGN_DIRECTORY = {
-    # Kanal adı: (ülke/bölge, içerik kategorisi)
-    'RUSSIA 24': ('Rusya', 'Haber Kanalları'),
-    'RUSSIA 1': ('Rusya', 'Ulusal Kanallar'),
-    'RUSSIA K': ('Rusya', 'Eğitim ve Kültür'),
-    'RTR PLANETA': ('Rusya', 'Ulusal Kanallar'),
-    'RTR PLANETA INTERNATIONAL': ('Rusya', 'Ulusal Kanallar'),
-    'IZVESTIYA': ('Rusya', 'Haber Kanalları'),
-    'IZVESTIA': ('Rusya', 'Haber Kanalları'),
-    'MOSCOW 24': ('Rusya', 'Haber Kanalları'),
-    'NTV SERIAL': ('Rusya', 'Sinema ve Dizi'),
-    'NTV STYLE': ('Rusya', 'Yaşam Kanalları'),
-    'NTV PRAVO': ('Rusya', 'Eğitim ve Kültür'),
-    'DOMASHNIY INTERNATIONAL': ('Rusya', 'Ulusal Kanallar'),
-    'DOMASHNIY': ('Rusya', 'Ulusal Kanallar'),
-    'PERETS INTERNATIONAL': ('Rusya', 'Eğlence Kanalları'),
-    'REN INTERNATIONAL': ('Rusya', 'Ulusal Kanallar'),
-    'REN TV': ('Rusya', 'Ulusal Kanallar'),
-    'STS INTERNATIONAL': ('Rusya', 'Eğlence Kanalları'),
-    'STS': ('Rusya', 'Eğlence Kanalları'),
-    'TNT INTERNATIONAL': ('Rusya', 'Eğlence Kanalları'),
-    'TNT INT': ('Rusya', 'Eğlence Kanalları'),
-    'TNT MUSIC': ('Rusya', 'Müzik Kanalları'),
-    '5 INTERNATIONAL': ('Rusya', 'Ulusal Kanallar'),
-    '5 KANAL': ('Rusya', 'Ulusal Kanallar'),
-    'START WORLD': ('Belirlenmedi', 'Sinema ve Dizi'),
-    'BBC NEWS': ('Birleşik Krallık', 'Haber Kanalları'),
-    'BBC WORLD NEWS': ('Birleşik Krallık', 'Haber Kanalları'),
-    'SKY NEWS': ('Birleşik Krallık', 'Haber Kanalları'),
-    'CNN INTERNATIONAL': ('ABD', 'Haber Kanalları'),
-    'CNN INT': ('ABD', 'Haber Kanalları'),
-    'FRANCE 24': ('Fransa', 'Haber Kanalları'),
-    'TV5 MONDE': ('Fransa', 'Ulusal Kanallar'),
-    'TV5MONDE': ('Fransa', 'Ulusal Kanallar'),
-    'DEUTSCHE WELLE': ('Almanya', 'Haber Kanalları'),
-    'DW ENGLISH': ('Almanya', 'Haber Kanalları'),
-    'ZDF': ('Almanya', 'Ulusal Kanallar'),
-    'ARD': ('Almanya', 'Ulusal Kanallar'),
-    'DAS ERSTE': ('Almanya', 'Ulusal Kanallar'),
-    'RAI 1': ('İtalya', 'Ulusal Kanallar'),
-    'RAI UNO': ('İtalya', 'Ulusal Kanallar'),
-    'NHK WORLD': ('Japonya', 'Haber Kanalları'),
-    'CGTN': ('Çin', 'Haber Kanalları'),
-    'AL JAZEERA': ('Katar', 'Haber Kanalları'),
-    'AL JAZEERA ENGLISH': ('Katar', 'Haber Kanalları'),
-    'AL ARABIYA': ('Suudi Arabistan', 'Haber Kanalları'),
-    'PRESS TV': ('İran', 'Haber Kanalları'),
-    'TRT WORLD': ('Türkiye', 'Haber Kanalları'),
-    'EURONEWS': ('Çok uluslu', 'Haber Kanalları'),
-    'ARTE': ('Fransa / Almanya', 'Eğitim ve Kültür'),
-}
-# Kaynak listesinde görülen, tam adla tanımlanabilen ek yayınlar.
-# Ülke, kanalın yayıncı kimliğine dayanır; Türksat'ta yayınlanıyor olması
-# kanalın Türk olduğu anlamına gelmez.
-CURATED_EXTRA = {
-    'RTVI': ('Rusya', 'Genel Kanallar'),
-    'NTV MIR': ('Rusya', 'Genel Kanallar'),
-    'UMKA': ('Rusya', 'Çocuk Kanalları'),
-    'START AIR': ('Belirlenmedi', 'Sinema ve Dizi'),
-    'START EPIC': ('Belirlenmedi', 'Sinema ve Dizi'),
-    'BBC FIRST': ('Birleşik Krallık', 'Sinema ve Dizi'),
-    'EPIC DRAMA': ('Belirlenmedi', 'Sinema ve Dizi'),
-    'DISNEY JUNIOR': ('ABD', 'Çocuk Kanalları'),
-    'NICKTOONS': ('ABD', 'Çocuk Kanalları'),
-    'MOONBUG': ('Birleşik Krallık', 'Çocuk Kanalları'),
-    'NAT GEO': ('ABD', 'Belgesel'),
-    'WILD': ('Belirlenmedi', 'Belgesel'),
-    'TARİH TV': ('Türkiye', 'Belgesel'),
-    'FIGHT NETWORK': ('Kanada', 'Spor Kanalları'),
-    'HT SPOR': ('Türkiye', 'Spor Kanalları'),
-    'A NEWS': ('Türkiye', 'Haber Kanalları'),
-    'TRT GENÇ': ('Türkiye', 'Genel Kanallar'),
-    'TÜRKMENELİ TV': ('Irak', 'Genel Kanallar'),
-    'HABİTAT TV': ('Türkiye', 'Yaşam Kanalları'),
-    'SHOW MAX': ('Türkiye', 'Eğlence Kanalları'),
-    'SHOW TURK': ('Türkiye', 'Genel Kanallar'),
-    'TV4': ('Türkiye', 'Genel Kanallar'),
-}
-FOREIGN_DIRECTORY.update(CURATED_EXTRA)
-
-# Tam kanal adı değilse dahi anlaşılır yayın türü gösteren kontrollü aile
-# adları. Bu kurallar yalnızca içerik türünü tahmin eder; ülke atamaz.
-FAMILY_RULES = [
-    ('Sinema ve Dizi', r'^(?:sinema|cinema) (?:aksiyon|aile|yerli|komedi|tv|1001|1002)(?: [0-9]+)?$'),
-    ('Spor Kanalları', r'^(?:tivibu spor|be in sports|bein sports)(?: [0-9]+)?(?: ticari)?$'),
-    ('Çocuk Kanalları', r'^(?:minika|nickelodeon|cartoon network)(?: .+)?$'),
-    ('Belgesel', r'^(?:nat geo|national geographic)(?: wild)?$'),
-]
-
-REGION_OPTIONS = ['Tümü', 'Türkiye', 'Rusya', 'Almanya', 'Birleşik Krallık', 'Fransa',
-                  'ABD', 'İtalya', 'Japonya', 'Çin', 'Katar', 'Suudi Arabistan',
-                  'İran', 'Çok uluslu', 'Fransa / Almanya', 'Belirlenmedi']
-COUNTRY_OVERRIDES_PATH = CONFIG_PATH.parent / 'ulke_tercihleri.json'
-
-def read_country_overrides():
-    try:
-        obj = json.loads(COUNTRY_OVERRIDES_PATH.read_text(encoding='utf-8'))
-        return obj if isinstance(obj, dict) else {}
-    except (OSError, ValueError, TypeError):
-        return {}
-
-def write_country_overrides(items):
-    COUNTRY_OVERRIDES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    fd, temp = tempfile.mkstemp(dir=COUNTRY_OVERRIDES_PATH.parent, suffix='.tmp')
-    try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump(items, f, ensure_ascii=False, indent=2)
-            f.flush(); os.fsync(f.fileno())
-        os.replace(temp, COUNTRY_OVERRIDES_PATH)
-    finally:
-        if os.path.exists(temp): os.unlink(temp)
-
-def country_info(channel, overrides=None):
-    key = category_override_key(channel)
-    if overrides and key in overrides:
-        return overrides[key], 'Kullanıcı tercihi'
-    existing = field_value(channel, 'country')
-    if existing and existing not in ('—', '?', 'Belirlenmedi'):
-        return existing, 'Dosyadan'
-    known = FOREIGN_DIRECTORY.get(key)
-    if known:
-        return known[0], 'Kanal sözlüğü'
-    # Doğrulanmamış TV adlarını ülkeye zorla atama.
-    return 'Belirlenmedi', 'Bilinmiyor'
-
-LOCAL_TERMS = ['KADIRGA', 'TRABZON', 'RİZE', 'RIZE', 'ORDU', 'GİRESUN',
-    'GİRESUN', 'SAMSUN', 'KAYSERİ', 'KAYSERI', 'ERZURUM', 'VAN',
-    'ANTALYA', 'BURSA', 'KONYA', 'DİYARBAKIR', 'DIYARBAKIR',
-    'MALATYA', 'SİVAS', 'SIVAS', 'GAZİANTEP', 'GAZIANTEP',
-    'DENİZLİ', 'DENIZLI', 'ADANA', 'HATAY', 'ELAZIĞ', 'ELAZIG', 'ÇORUM', 'CORUM']
-CATEGORY_PATTERNS = {
-    'Spor Kanalları': [r'\bSPOR\b', r'\bSPORTS?\b', r'\bEUROSPORT\b', r'\bFUTBOL\b'],
-    'Haber Kanalları': [r'\bHABER\b', r'\bNEWS\b'],
-    'Çocuk Kanalları': [r'\bÇOCUK\b', r'\bCOCUK\b', r'\bKIDS?\b', r'\bCARTOON\b', r'\bBABY\b'],
-    'Müzik Kanalları': [r'\bMÜZİK\b', r'\bMUZIK\b', r'\bMUSIC\b', r'\bPOP\b', r'\bTÜRKÜ\b'],
-    'Belgesel': [r'\bBELGESEL\b', r'\bDOCUMENTARY\b', r'\bNATURE\b'],
-    'Sinema ve Dizi': [r'\bSİNEMA\b', r'\bSINEMA\b', r'\bCINEMA\b', r'\bMOVIES?\b', r'\bDİZİ\b'],
-    'Dini Kanallar': [r'\bDİYANET\b', r'\bKURAN\b', r'\bKURAN-I\b'],
-    'Alışveriş Kanalları': [r'\bSHOPPING\b', r'\bALIŞVERİŞ\b', r'\bALISVERIS\b'],
-    'Eğitim ve Kültür': [r'\bEĞİTİM\b', r'\bEGITIM\b', r'\bKÜLTÜR\b', r'\bKULTUR\b'],
-}
-QUALITY_SUFFIX = re.compile(r'(?<!\w)(?:8K|4K|UHD|FHD|FULL\s*HD|HD|SD)(?!\w)', re.I)
 
 def norm_name(value):
     import unicodedata
-    value = str(value or '').replace('ı','i').replace('İ','i')
     value = unicodedata.normalize('NFKD', value.casefold())
     value = ''.join(ch for ch in value if not unicodedata.combining(ch))
-    return re.sub(r'[^a-z0-9]+', ' ', value).strip()
+    return ''.join(ch for ch in value if ch.isalnum())
 
-def category_name_key(name):
-    return norm_name(QUALITY_SUFFIX.sub(' ', name))
 
-FOREIGN_DIRECTORY = {category_name_key(name): detail for name, detail in FOREIGN_DIRECTORY.items()}
-
-def category_override_key(channel):
-    # Farklı frekanslardaki aynı adlı kanallara da kullanıcının tercihi uygulanır.
-    return category_name_key(channel.name)
-
-OVERRIDES_PATH = CONFIG_PATH.parent / 'kategori_tercihleri.json'
-
-def read_overrides():
-    try:
-        val=json.loads(OVERRIDES_PATH.read_text(encoding='utf-8'))
-        return val if isinstance(val,dict) else {}
-    except (OSError, ValueError, TypeError):
-        return {}
-
-def write_overrides(values):
-    OVERRIDES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    fd, temp_name=tempfile.mkstemp(dir=OVERRIDES_PATH.parent, suffix='.tmp')
-    try:
-        with os.fdopen(fd,'w',encoding='utf-8') as f:
-            json.dump(values,f,ensure_ascii=False,indent=2)
-            f.flush();os.fsync(f.fileno())
-        os.replace(temp_name,OVERRIDES_PATH)
-    finally:
-        if os.path.exists(temp_name):os.unlink(temp_name)
-
-def guess_category(channel, categories, overrides=None):
-    overrides = overrides or {}
-    key=category_override_key(channel)
-    if key in overrides and overrides[key] in categories:
-        return overrides[key], 'Kullanıcı tercihi'
-    if format_quality(channel)[0]=='Radyo' or channel.group == 'Radyo':
-        return ('Radyo' if 'Radyo' in categories else channel.group), 'Yayın biçimi'
-    canonical={category_name_key(name):group for group, names in EXACT_CHANNELS.items()
-               for name in names}
-    # Yabancı yayınlar ayrı ülke/bölge alanında tutulur; içerik türünü ezmez.
-    canonical.update({k:v[1] for k,v in FOREIGN_DIRECTORY.items()})
-    group=canonical.get(key)
-    if group in categories:
-        return group, 'Kanal sözlüğü (tam ad)'
-    text=norm_name(QUALITY_SUFFIX.sub(' ', channel.name))
-    if not text:
-        return ('İncelenecek' if 'İncelenecek' in categories else 'Diğer'), 'Belirsiz'
-    # Yerel kanalların şehir/bölge sözlüğü yalnızca TV adında kullanılır.
-    is_tv=bool(re.search(r'\b(?:tv|televizyon|kanal)\b',text))
-    if is_tv and any(re.search(r'\b'+re.escape(norm_name(x))+r'\b',text) for x in LOCAL_TERMS):
-        if 'Yerel Kanallar' in categories:
-            return 'Yerel Kanallar', 'Şehir adı ipucu (kontrol önerilir)'
-    # Uzun alt dizgi yerine sözcük sınırları; birden çok kategori isabet ederse tahmin yok.
-    hits=[]
-    for cat, patterns in CATEGORY_PATTERNS.items():
-        if cat in categories and any(re.search(p,channel.name,flags=re.I) for p in patterns):
-            hits.append(cat)
-    if len(hits)==1:
-        return hits[0], 'Tür adı ipucu (kontrol önerilir)'
-    family_hits = {cat for cat, pattern in FAMILY_RULES if re.fullmatch(pattern, text)}
-    if len(family_hits)==1:
-        cat=next(iter(family_hits))
-        if cat in categories:
-            return cat, 'Kontrollü yayın ailesi (kontrol önerilir)'
-    if channel.group in categories and channel.group not in ('Diğer','İncelenecek'):
-        return channel.group, 'Dosya grubu'
-    return ('İncelenecek' if 'İncelenecek' in categories else 'Diğer'), 'Belirsiz'
+def guess_category(channel, categories):
+    if channel.group and channel.group.strip() in categories:
+        return channel.group.strip(), 'Dosyadan'
+    name = norm_name(channel.name)
+    if not name:
+        return 'Diğer', 'Belirsiz'
+    for group, words in CATEGORY_KEYWORDS.items():
+        if group in categories and any(norm_name(w) in name for w in words):
+            return group, 'Adından tahmin'
+    return 'Diğer', 'Belirsiz'
 
 
 def quality_info(channel):
@@ -496,7 +262,7 @@ def read_categories():
         data = json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
         cats = data.get('categories')
         if isinstance(cats, list) and cats and all(isinstance(x, str) and x.strip() for x in cats):
-            return list(dict.fromkeys(cats + [x for x in DEFAULT_CATEGORIES if x not in cats]))
+            return list(dict.fromkeys(cats))
     return list(DEFAULT_CATEGORIES)
 
 
@@ -554,7 +320,7 @@ def download_logo_png(url):
     target = logo_cache_file(url)
     if target.exists():
         return target
-    req = Request(url, headers={'User-Agent': 'TVKanalDuzenleyici/0.4'})
+    req = Request(url, headers={'User-Agent': 'ZapSnap/0.4'})
     with urlopen(req, timeout=8) as response:
         if response.headers.get('Content-Length') and int(response.headers['Content-Length']) > 1_500_000:
             return None
@@ -589,10 +355,6 @@ class App(tk.Tk):
         self.search.trace_add('write', lambda *_: self.refresh())
         self.filter_group = None
         self.encryption_filter = tk.StringVar(value="Tümü")
-        self.quality_filter = tk.StringVar(value="Tümü")
-        self.category_overrides = read_overrides()
-        self.country_overrides = read_country_overrides()
-        self.country_filter = tk.StringVar(value='Tümü')
         self.cas_filter = tk.StringVar(value="Tümü")
         self.show_satellite = tk.BooleanVar(value=True)
         self.show_frequency = tk.BooleanVar(value=True)
@@ -619,7 +381,7 @@ class App(tk.Tk):
         ttk.Label(top, text='📺 TV Kanal Düzenleyici', font=('Segoe UI',17,'bold')).pack(side='left',padx=(0,20))
         for label, fn in [('📂 Aç',self.open_file),('Örnek Liste',self.load_demo),
                           ('Karşılaştır',self.import_new),('💾 Farklı Kaydet',self.export),
-                          ('Kategoriler',self.manage_categories),('Sınıflandırma Raporu',self.classification_report),('Logoları Güncelle',self.update_catalog)]:
+                          ('Kategoriler',self.manage_categories),('Logoları Güncelle',self.update_catalog)]:
             ttk.Button(top,text=label,command=fn).pack(side='left',padx=3)
         searchbar = ttk.Frame(self,padding=(12,4,12,8))
         searchbar.pack(fill='x')
@@ -627,7 +389,7 @@ class App(tk.Tk):
         ttk.Entry(searchbar,textvariable=self.search,width=36).pack(side='left',padx=(7,15))
         for txt,fn in [('↑',lambda:self.move(-1)),('↓',lambda:self.move(1)),
                        ('Favori ★',self.toggle_favorite),('Otomatik Grupla',self.auto_group),
-                       ('Şablona Göre Sırala',self.sort_categories),('Kaliteye Göre Sırala',self.sort_quality)]:
+                       ('Şablona Göre Sırala',self.sort_categories)]:
             ttk.Button(searchbar,text=txt,command=fn).pack(side='left',padx=3)
         filterbar=ttk.Frame(self,padding=(12,0,12,8));filterbar.pack(fill='x')
         ttk.Label(filterbar,text='Şifre durumu:').pack(side='left')
@@ -636,13 +398,6 @@ class App(tk.Tk):
         ttk.Label(filterbar,text='Şifre sistemi:').pack(side='left')
         self.cas_box=ttk.Combobox(filterbar,textvariable=self.cas_filter,values=['Tümü'],state='readonly',width=17)
         self.cas_box.pack(side='left',padx=(6,14));self.cas_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Kalite:').pack(side='left')
-        self.quality_box=ttk.Combobox(filterbar,textvariable=self.quality_filter,values=['Tümü','SD','HD','FHD','4K','8K','Radyo','Bilinmiyor'],state='readonly',width=12)
-        self.quality_box.pack(side='left',padx=(6,12));self.quality_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Label(filterbar,text='Ülke/Bölge:').pack(side='left')
-        self.country_box=ttk.Combobox(filterbar,textvariable=self.country_filter,values=REGION_OPTIONS,state='readonly',width=18)
-        self.country_box.pack(side='left',padx=(6,12));self.country_box.bind('<<ComboboxSelected>>',lambda _:self.refresh())
-        ttk.Button(filterbar,text='Filtreleri Sıfırla',command=self.reset_filters).pack(side='left',padx=(0,9))
         ttk.Checkbutton(filterbar,text='Uydu sütunu',variable=self.show_satellite,command=self._toggle_columns).pack(side='left',padx=8)
         ttk.Checkbutton(filterbar,text='Frekans sütunu',variable=self.show_frequency,command=self._toggle_columns).pack(side='left',padx=8)
         layout = ttk.Panedwindow(self,orient='horizontal')
@@ -661,10 +416,10 @@ class App(tk.Tk):
         ttk.Label(middle,text='KANAL LİSTESİ',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(4,10))
         list_area=ttk.Frame(middle)
         list_area.pack(fill='both',expand=True)
-        cols=('no','favorite','name','quality','group','country','satellite','frequency','encryption','cas')
+        cols=('no','favorite','name','quality','group','satellite','frequency','encryption','cas')
         self.tree=ttk.Treeview(list_area,columns=cols,show='headings',selectmode='extended')
         for key,title,width in [('no','No',45),('favorite','★',35),('name','Kanal',235),
-                                 ('quality','Kalite',100),('group','Kategori',155),('country','Ülke/Bölge',125),
+                                 ('quality','Kalite',100),('group','Kategori',155),
                                   ('satellite','Uydu',115),('frequency','Frekans MHz',115),
                                   ('encryption','Durum',100),('cas','Şifreleme Sistemi',160)]:
             self.tree.heading(key,text=title)
@@ -689,15 +444,11 @@ class App(tk.Tk):
         self.detail_id=tk.StringVar()
         self.detail_url=tk.StringVar()
         self.detail_quality=tk.StringVar(value='Kalite: —')
-        self.detail_country=tk.StringVar(value='Belirlenmedi')
         for heading,var in [('Kanal adı',self.detail_name),('Kategori',self.detail_group),
                             ('Kanal kimliği',self.detail_id),('Logo adresi (HTTPS)',self.detail_logo),
                             ('Yayın adresi',self.detail_url)]:
             ttk.Label(right,text=heading).pack(anchor='w',pady=(8,2))
             ttk.Entry(right,textvariable=var).pack(fill='x')
-        ttk.Label(right,text='Ülke / Bölge (elle değiştirilebilir)').pack(anchor='w',pady=(7,2))
-        self.country_entry=ttk.Combobox(right,textvariable=self.detail_country,values=REGION_OPTIONS[1:])
-        self.country_entry.pack(fill='x')
         ttk.Label(right,textvariable=self.detail_quality,foreground='#435673').pack(anchor='w',pady=(12,8))
         self.detail_encryption=tk.StringVar(value='Şifreleme: —')
         ttk.Label(right,textvariable=self.detail_encryption,wraplength=245,foreground='#435673').pack(anchor='w',pady=(0,8))
@@ -736,7 +487,7 @@ class App(tk.Tk):
         self.status.set('Logo kataloğu kontrol ediliyor...')
         def run():
             try:
-                req=Request(LOGO_SOURCE,headers={'User-Agent':'TVKanalDuzenleyici/0.4'})
+                req=Request(LOGO_SOURCE,headers={'User-Agent':'ZapSnap/0.4'})
                 with urlopen(req,timeout=18) as res:
                     data=res.read(20_000_001)
                 if len(data)>20_000_000:
@@ -820,11 +571,8 @@ class App(tk.Tk):
             cas_wanted=self.cas_filter.get()
             if cas_wanted!='Tümü' and cas_wanted.casefold() not in [x.casefold() for x in ([cas]+[v.strip() for v in re.split(r'[,;/+]',cas)])]:continue
             q,source=format_quality(c)
-            if self.quality_filter.get()!='Tümü' and q!=self.quality_filter.get():continue
-            country,_=country_info(c,self.country_overrides)
-            if self.country_filter.get()!='Tümü' and country!=self.country_filter.get():continue
             short='?' if source=='Ölçülmedi' else '≈' if source=='İsimden tahmin' else ''
-            self.tree.insert('','end',iid=str(i),values=(i+1,'★' if c.favorite else '',c.name,short+q,c.group,country,
+            self.tree.insert('','end',iid=str(i),values=(i+1,'★' if c.favorite else '',c.name,short+q,c.group,
                  satellite_display(c),field_value(c,'frequency_mhz') or '—',state,cas))
         if update_categories:
             self._refresh_categories()
@@ -855,7 +603,6 @@ class App(tk.Tk):
         self.detail_url.set(c.url)
         q,source=format_quality(c)
         self.detail_quality.set(f'Kalite: {q} — {source}')
-        self.detail_country.set(country_info(c,self.country_overrides)[0])
         state,cas=encryption_info(c)
         self.detail_encryption.set(f'Şifre: {state} | Sistem: {cas}')
         self.technical_text.configure(state='normal')
@@ -898,12 +645,6 @@ class App(tk.Tk):
         c=self.channels[i]
         c.name=name;c.group=self.detail_group.get().strip();c.tvg_id=self.detail_id.get().strip()
         c.logo=self.detail_logo.get().strip();c.url=self.detail_url.get().strip()
-        self.category_overrides[category_override_key(c)]=c.group
-        country=self.detail_country.get().strip() or 'Belirlenmedi'
-        c.attrs['country']=country
-        self.country_overrides[category_override_key(c)]=country
-        write_country_overrides(self.country_overrides)
-        write_overrides(self.category_overrides)
         self.dirty=True
         self.refresh()
         self.tree.selection_set(str(i))
@@ -914,10 +655,7 @@ class App(tk.Tk):
         if not indices:return
         group=simpledialog.askstring('Toplu kategori değişikliği','Kategori adı:',initialvalue=self.channels[indices[0]].group,parent=self)
         if group is None:return
-        for i in indices:
-            self.channels[i].group=group.strip()
-            self.category_overrides[category_override_key(self.channels[i])]=group.strip()
-        write_overrides(self.category_overrides)
+        for i in indices:self.channels[i].group=group.strip()
         self.dirty=True;self.refresh()
 
     def match_selected_logos(self):
@@ -944,7 +682,7 @@ class App(tk.Tk):
         if not path or not self._replace_warning():return
         try:new=load_file(path)
         except Exception as exc:messagebox.showerror('Dosya açılamadı',str(exc));return
-        self.channels,self.path=new,path;self.dirty=False;self.filter_group=None;self.reset_filters(refresh=False);self._update_cas_options();self.refresh()
+        self.channels,self.path=new,path;self.dirty=False;self.filter_group=None;self._update_cas_options();self.refresh()
 
     def load_demo(self):
         if not self._replace_warning():return
@@ -953,7 +691,7 @@ class App(tk.Tk):
                        Channel('TRT Spor','https://example.invalid/trtspor','TRTSpor.tr','Spor Kanalları'),
                        Channel('TRT Çocuk SD','https://example.invalid/cocuk','TRTCocuk.tr','Çocuk Kanalları'),
                        Channel('TRT Müzik','https://example.invalid/muzik','TRTMuzik.tr','Müzik Kanalları')]
-        self.path=None;self.dirty=False;self.filter_group=None;self.reset_filters(refresh=False);self._update_cas_options();self.refresh()
+        self.path=None;self.dirty=False;self.filter_group=None;self._update_cas_options();self.refresh()
 
     def export(self):
         if not self.channels:messagebox.showinfo('Liste boş','Önce kanal listesi açın.');return
@@ -1028,84 +766,17 @@ class App(tk.Tk):
         if messagebox.askyesno('Birleştirme önizlemesi',result+'Çalışma listesine uygula? (Dosyaya kaydetmez)'):
             self.channels=merged;self.dirty=True;self._update_cas_options();self.refresh()
 
-    def reset_filters(self, refresh=True):
-        self.encryption_filter.set('Tümü')
-        self.cas_filter.set('Tümü')
-        self.quality_filter.set('Tümü')
-        self.country_filter.set('Tümü')
-        self.search.set('')
-        self.filter_group=None
-        if refresh:self.refresh()
-
-    def sort_quality(self):
-        if not self.channels:return
-        order={'8K':0,'4K':1,'FHD':2,'HD':3,'SD':4,'Radyo':5,'Bilinmiyor':6}
-        if not messagebox.askyesno('Kaliteye göre sırala',
-                'Kanallar kategoriler içinde 8K → 4K → FHD → HD → SD → Radyo sırasına dizilecek. Bu işlem mevcut sıralamayı değiştirir. Devam?'):
-            return
-        cats={cat:i for i,cat in enumerate(self.categories)}
-        self.channels.sort(key=lambda c:(cats.get(c.group,len(cats)),order.get(format_quality(c)[0],7)))
-        self.dirty=True;self.refresh()
-
     def auto_group(self):
         if not self.channels:return
-        suggestions=[(c,*guess_category(c,self.categories,self.category_overrides)) for c in self.channels]
-        changes=[(c,g,why) for c,g,why in suggestions if c.group!=g]
-        from collections import Counter
-        summary=Counter(reason for _,_,reason in suggestions)
-        desc='\n'.join(f'{reason}: {count}' for reason,count in summary.most_common())
-        if not messagebox.askyesno('Akıllı gruplandırma önizlemesi',
-                f'{len(changes)} kanalın kategorisi değişecek.\n\n{desc}\n\n'
-                'Tanınmayanlar İncelenecek grubuna taşınır; elle seçtiğiniz gruplar korunur.\n'
-                'Ülke/bölge ayrı tutulur ve dosyaya ancak kaydederseniz yazılır.\n'
-                 'Bu işlem sadece bellekte uygulanır. Devam?'):
+        suggestions=[(c,*guess_category(c,self.categories)) for c in self.channels]
+        changes=[(c,g,reason) for c,g,reason in suggestions if c.group!=g]
+        confident=sum(reason!='Belirsiz' for _,_,reason in changes)
+        if not messagebox.askyesno('Otomatik gruplandırma',
+            f'{len(changes)} kanalın kategorisi değişebilir.\n{confident} eşleşme mevcut grup/ad ipuçlarına dayalı.\n\n'
+            'Belirsizler Diğer grubuna gider. Manuel tercihlerin üzerine yazılabilir. Devam?'):
             return
         for c,g,_ in changes:c.group=g
         self.dirty=True;self.refresh()
-
-    def classification_report(self):
-        if not self.channels:
-            messagebox.showinfo('Rapor', 'Önce kanal listesi açın.')
-            return
-        from collections import Counter
-        rows=[]
-        for c in self.channels:
-            suggested, why=guess_category(c,self.categories,self.category_overrides)
-            country,country_source=country_info(c,self.country_overrides)
-            confidence=('Kullanıcı onaylı' if why == 'Kullanıcı tercihi'
-                        else 'Sözlük eşleşmesi' if why == 'Kanal sözlüğü (tam ad)'
-                        else 'Biçim bilgisi' if why == 'Yayın biçimi'
-                        else 'İnceleme gerekli')
-            rows.append({'Kanal': c.name, 'Mevcut kategori':c.group,
-                'Önerilen kategori':suggested,'Eşleşme nedeni':why,
-                'Güven':confidence,'Ülke/Bölge':country,'Ülke kaynağı':country_source,
-                'Uydu':satellite_display(c),'Frekans MHz':field_value(c,'frequency_mhz')})
-        summary=Counter(r['Eşleşme nedeni'] for r in rows)
-        summary_text='\n'.join(f'{k}: {v}' for k,v in summary.most_common())
-        if not messagebox.askyesno('Sınıflandırma raporu',
-               f'{len(rows)} yayın incelendi.\n\n{summary_text}\n\nCSV raporu kaydedilsin mi?'):
-            return
-        output=filedialog.asksaveasfilename(title='Sınıflandırma raporunu kaydet',
-                defaultextension='.csv',filetypes=[('CSV','*.csv')],
-                initialfile='kanal_siniflandirma_raporu_v043.csv')
-        if not output:return
-        import io
-        buf=io.StringIO(newline='')
-        writer=csv.DictWriter(buf,fieldnames=list(rows[0]))
-        writer.writeheader();writer.writerows(rows)
-        target=Path(output)
-        if target.exists():
-            if not messagebox.askyesno('Dosya mevcut', 'Mevcut raporun üzerine yazılsın mı?'):
-                return
-        fd,tmp=tempfile.mkstemp(dir=target.parent,suffix='.part')
-        try:
-            with os.fdopen(fd,'wb') as f:
-                f.write(buf.getvalue().encode('utf-8-sig'))
-                f.flush();os.fsync(f.fileno())
-            os.replace(tmp,target)
-        finally:
-            if os.path.exists(tmp):os.unlink(tmp)
-        messagebox.showinfo('Rapor kaydedildi',str(target))
 
     def sort_categories(self):
         if not self.channels:return
@@ -1117,7 +788,7 @@ class App(tk.Tk):
 
     def manage_categories(self):
         win=tk.Toplevel(self)
-        win.title('Kategori Şablonu — v0.4.3')
+        win.title('Kategori Şablonu — v0.3')
         win.geometry('540x470');win.transient(self);win.grab_set()
         panel=ttk.Frame(win,padding=14);panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='Varsayılan kategori sırası',font=('Segoe UI',11,'bold')).pack(anchor='w')

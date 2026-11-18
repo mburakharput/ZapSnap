@@ -1,6 +1,6 @@
 """Regression tests for non-destructive, conservative classification priorities."""
 import unittest
-import kanal_editor_v046 as app
+import zapsnap_app as app
 
 
 class ClassificationPriorityTests(unittest.TestCase):
