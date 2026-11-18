@@ -1,36 +1,33 @@
-# Kanal-i-zasyon: özel kaynak, açık kurulum dağıtımı
+# ZapSnap — Windows paketleme ve yayın güvenliği
 
-## 0.5.9 — Dreamstar ve kanal sınıflandırması
+## Uygulama derlemesi
 
-Dreamstar DVB favori grupları salt okunur içe aktarılır. Tam ad ülke sözlüğü ve sınırlı kanal takma adları geliştirilmiştir; belirsiz adlar incelemede kalır. 753 kayıtlı örnekte ülkesi belirsiz kayıtlar 625 → 546, İncelenecek kayıtları 86 → 84 olmuştur. Kaynaklar ve sınırlar CLASSIFICATION.md içindedir.
+Kaynak kökünden veya başka bir PowerShell çalışma dizininden:
 
-0.5.8 yayımlanmış olduğundan yeni paket 0.5.9 sürümüyle oluşturulur. Başarılı main-push derlemesinden alınan paket, mevcut güven anahtarına uygun çevrimdışı imza tamamlanmadan yayımlanmaz.
+```powershell
+.\build-windows.ps1 -Version 0.5.10
+```
 
-## Önceki sürümler ve dağıtım akışı
+Betiğin çalışma kökü betiğin bulunduğu dizinden belirlenir. `-Version` zorunlu olup üç/dört sayısal parçadan oluşur. Bağımlılık hazırlığı, sabitlenmiş açık test örnekleri, uygulama ve güncelleme güvenlik testleri başarısızsa derleme durur. `dist\` her üretimde temizlenir ve Windows için ana EXE ile gereken bütün yan dosyaları içerir. `windows-build.json` içindeki `executable` ana EXE'yi bildirir.
 
-Sürüm: 0.5.7. Kaynak özel repoda tutulur; yalnız Setup, dosya özeti, imzalı sürüm kaydı ve kişisel bilgi içermeyen doğrulama raporları mburakharput/uygulama-guncellemeleri reposuna gönderilir.
+**Burada Inno Setup çalıştırılmaz.** Kurulum adı, görünen ad, yayıncı, hedef klasör, simge, dil, kısayollar ve sıkıştırma, bağımsız paketleme aşamasının sorumluluğudur. Tarihsel `packaging/setup.iss` ve veri koruma / yükseltme denetimleri paketleme aşaması için korunur; kurulum tarifinin AppId ve güven sınırları bilinçsizce değiştirilmemelidir.
 
-## Güven ve imzalama
+## İmzalı güncelleme
 
-Windows yayıncı sertifikası kullanılmaz. Kurulumun adı, uygulama, sürüm, etiketi, boyutu ve SHA-256 değeri Ed25519 imzalı kayda bağlanır. Doğrulama libsodium/PyNaCl ile yapılır; uygulama yalnız içine yerleştirilmiş açık anahtara güvenir. Anahtar ağdan alınmaz. İmza eksik/hatalıysa, başka uygulamaya aitse veya sürüm düşürüyorsa kurulum engellenir. İlk Windows kurulumunda bilinmeyen yayıncı uyarısı kalabilir.
+Mevcut dağıtım deposu: `mburakharput/uygulama-guncellemeleri`.
 
-Özel anahtar Git, Actions veya uygulamaya konmaz. Çevrimdışı imzalama:
-python packaging/release_signing.py sign --key-file <güvenli-dosya> --installer Kanal-i-zasyon-0.5.7-Setup-x64.exe --app Kanal-i-zasyon --tag-prefix Kanal-i-zasyon-v
+Manifest adı şu gelenekle bulunur: `ZapSnap-<version>-manifest.json`; imzası aynı adın `.sig` uzantılı biçimidir. Yayın etiketi `ZapSnap-v<version>` biçimindedir.
 
-Komut açık anahtar, uygulama ve sürümü kaynak ayarlarıyla karşılaştırır; manifest.json ve manifest.json.sig üretir. Mevcut anahtar değiştirilmez. Anahtar yedeği ayrı güvenli yerde tutulmalıdır. Kaybolursa yeni anahtarlı Setup'ın elle kurulması gerekir.
+Önce manifest ve imzası indirilir; içerik önceden güvenilen Ed25519 açık anahtarıyla doğrulanır. Ancak bundan sonra manifestteki `app`, `version`, `tag`, `name`, `size`, `sha256` alanları denetlenir. `name` güvenli bir düz EXE adı olmalıdır ve GitHub yayınındaki **tek** asset ile birebir eşleşmelidir. Asset boyutu ve SHA-256 imzalı kayda eşit değilse indirilmez. İndirilen dosya kurulmadan önce SHA-256 ve boyut tekrar denetlenir. Mevcut kullanıcı onayı korunur. Güncelleme için paketleme aracına bağımlılık yoktur.
 
-## Derleme ve inceleme
+Yerel imzalama modülü `packaging/release_signing.py` geçerli yapılandırma sürümü ile çeşitli güvenli EXE isimlerini destekler. **Özel anahtar kaynak ağacının ve GitHub'ın dışında tutulur.** Manifest adı kurulumun seçilen adından bağımsızdır.
 
-Windows Actions testleri, frozen açılışını ve yalnız geçici GitHub-hosted Windows hesabında gerçek ilk kurulum/aynı paketle yerinde yeniden kurulum/veri koruma/kaldırma kontrolünü çalıştırır. Bu kontrol farklı eski sürümden gerçek kullanıcı verisi geçişinin yerine geçmez. Kullanıcının gerçek verileri testte kullanılmaz. Bağımlılık manifestindeki temel araç release'leri korunur.
+## Kurulum ve yükseltme
 
-Prepare reviewed release draft akışı, aynı commit'in başarılı main-push build run ID'sini doğrular. PUBLIC_RELEASE_TOKEN yalnız açık dağıtım reposu Contents okuma/yazma yetkisiyle kullanılmalıdır. Akış sadece yayımlanmamış taslak oluşturur. İmzalı kayıt ve imza dosyası çevrimdışı hazırlanıp aynı taslağa eklenir. Bütün dosyalar tekrar doğrulanmadan yayımlanmaz. Kişisel veri, anahtar ve yerel günlükler yüklenmez.
+Mevcut kurulum tarifi `packaging/setup.iss` içindedir. `packaging/smoke_windows.py` yalıtılmış uygulama açılışını; `packaging/upgrade_windows.py` yalnızca geçici GitHub-hosted Windows ortamında kurulum, yükseltme, geri alma sınırları ve sentetik veri koruma denetimlerini içerir. Kurulum EXE'si üretilmediği için bu son test **ayrı paketleme aşamasında** çalıştırılmalıdır. Genel derleme betiğine kurucu üretimi eklemeyin.
 
-## Kullanım
+Yayımlama ya da GitHub'da mevcut sürümü değiştirme işlemleri kullanıcı incelemesi ve açık onay olmadan yapılmaz.
 
-İlk yeni Setup bir kez elle yüklenir. Ardından kurulu uygulama açılıştan sonra ve altı saatte bir denetler. Yeni sürümde bilgi verir; Güncellemeleri kontrol et yalnız sonuç gösterir. Güncelleştir paketi doğrular, mevcut kaydetme ve çalışan iş kontrolleri üzerinden kapanır, kurulum yardımcısı uygulamanın bitmesini bekler ve dosyayı değiştirmeye kapalı tutarak son boyut/özet denetimini yapar. Başarılı kurulumdan sonra uygulama yeniden açılır. Zorla kapatma ve Windows'u zorla yeniden başlatma yapılmaz.
+## Yeniden markalama ve kurulum geçişi
 
-Kaynaktan çalıştırmada requirements-build.txt bağımlılıklarını yükleyin.
-
-## Program Files kurulumu
-
-Sürüm 0.5.8: varsayılan kurulum Program Files altındadır ve kurulum/güncelleme Windows yönetici onayı ister. Uygulama normal kullanıcı haklarıyla çalışır. Kullanıcı verileri program dosyalarından ayrıdır; kaldırma ve yeniden kurulum bu verileri silmez. Eski kullanıcı başına kurulumdan geçişte yeni Setup bir kez elle yüklenmelidir. Eski kurulumu elle farklı dizine taşımayın. İlk kurulumdan sonra kişisel veri ve açılış kontrol edilmeden eski masaüstü klasörlerini kaldırmayın.
+Uygulama ürün kimliği ve AppId yeni markaya geçirilmiştir. Bu değişiklik eski kurulumların aynı uygulama olarak yerinde yükseltilmesini **garanti etmez**; mevcut kurulu sürümden geçiş için ayrı bir Windows yükseltme testi ve veri koruma incelemesi gerekir. Önceki sürümün özel imza anahtarı değiştirilmemiştir; yeni marka için manifest ve etiket adları yeni kimliğe göre yayımlanmalıdır.

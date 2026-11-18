@@ -1,4 +1,4 @@
-# Kanal-i-zasyon v0.5.0 — desteklenen cihaz biçimleri
+# ZapSnap v0.5.0 — desteklenen cihaz biçimleri
 
 Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahhüdü yoktur; dosyanın iç yapısı belirleyicidir. Cihazın özgün dosyasına yazılmaz. JSON/CSV çıktıları cihaza yüklenebilir yedek değildir.
 
@@ -10,6 +10,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Hisense | svl_1..6 tablolu channel.db | 1 DB | servicelist.db, HIS_DVB.BIN ve SVL/TSL BIN farklı yapılardır |
 | Sony | SdbRoot / FormateVer 1.1.0, dizi biçimli sdb.xml | 3 XML | Diğer FormatVer sürümleri ve yeni MediaTek yapısı kapsam dışı |
 | Sharp / bazı Hisense, Grundig vb. | Channel Name ve Channel Number/LCN başlıklı DVB-S CSV | 3 CSV | LCN adlı alan bazı 3 sütunlu dosyalarda fiziksel indekstir; sıralama numarası varsayılmaz |
+| Philips | ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 tv.db Android TV channels şeması | 2 gerçek dosya | Favorite.xml/list.db tek başına kanal verisi değil; geri yazma yok |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
 | Dreamstar Master 4K | enigma_db/lamedb v4 içeren TAR, bağımsız lamedb v4 | Kullanıcının yedeği | live_prog ve dolu favori grupları henüz desteklenmiyor |
 | Genel listeler | M3U/M3U8, uygulamanın kanal JSON/CSV yapısı | Mevcut kontroller | Her JSON/CSV dosyası kanal listesi sayılmaz |
@@ -28,4 +29,12 @@ Dosyayı pencereye bırakın veya Aç düğmesine basın. Uzantıdan bağımsız
 
 ## Henüz desteklenmeyen önemli aileler
 
-Samsung SCM; LG ikili TLL; Hisense servicelist.db/HIS*.BIN; Panasonic/Philips/Toshiba'nın farklı veritabanı ve ikili aileleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
+Samsung SCM; LG ikili TLL; Hisense servicelist.db/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
+
+## Salt okunur uyumluluk incelemesi (Aşama 5)
+
+Uygulamada `Dosya İşlemleri > Dosya Uyumluluğunu İncele…` seçeneği bir dosyayı mevcut okuyucuyla doğrulamayı dener; yalnızca başarılı ayrıştırma destek göstergesidir. `Cihaz Uyumluluk Matrisi` yalnızca şeması bilinen biçimleri listeler. Bu raporlar kanal isimlerini ve yayın adreslerini dışa aktarmaz. Kaynak dosyası değiştirilmez; **cihaza geri yazma bütün ailelerde kapalıdır**. Doğrulanmamış SCM, ikili TLL, Vestel/Regal/SEG, diğer Philips sürümleri, Panasonic ve diğer bilinmeyen formatları değiştirmeye veya açılıyormuş gibi göstermeye çalışmayın.
+
+### Enigma2 bouquet dizini (geliştirme kapsamı)
+
+Salt okunur Dreamstar TAR yedeklerinde `enigma_db/bouquets.tv` ve `enigma_db/bouquets.radio` dizinleri bulunuyorsa tanınan standart `userbouquet.*` referansları kontrol edilir. Eksik hedef veya tanınmayan referans içe aktarma işlemini durdurur. Dizinin bulunmaması favorilerin eksik olabileceği uyarısını üretir; bu, cihaza geri yükleme veya tüm Enigma2 biçimlerinin desteklendiği anlamına **gelmez**.

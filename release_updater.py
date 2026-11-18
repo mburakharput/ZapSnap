@@ -1,7 +1,7 @@
 """GitHub release checks, verified downloads and guarded installed-app updates."""
 import base64,hashlib,json,os,re,subprocess,tempfile,urllib.request,urllib.error
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 import update_signature
 
 class UpdateError(RuntimeError): pass
@@ -27,30 +27,46 @@ def open_url(url):
     req=urllib.request.Request(allowed_url(url),headers={'User-Agent':'Windows-App-Updater','Accept':'application/vnd.github+json'})
     return urllib.request.build_opener(Redirects()).open(req,timeout=30)
 
-def candidate(config,release):
+def safe_executable_name(name):
+    """Accept one basename only, never a path/URL or ambiguous Windows name."""
+    if (not isinstance(name, str) or not 1 <= len(name) <= 180
+            or name in {'.', '..'} or '..' in name
+            or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._ -]*\.exe', name, re.IGNORECASE)
+            or name[-4:].lower() != '.exe'
+            or name[:-4].endswith(('.', ' '))
+            or any(c in name for c in '/\\:%?#')
+            or Path(name).name != name):
+        raise UpdateError('İmzalı kayıttaki kurulum dosyası adı güvenli değil.')
+    if name.split('.')[0].upper() in {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1,10)), *(f'LPT{i}' for i in range(1,10))}:
+        raise UpdateError('Windows için ayrılmış dosya adı kullanılamaz.')
+    return name
+
+def _asset_url(config, full_tag, asset, expected_name):
+    url = asset.get('browser_download_url', '')
+    allowed_url(url)
+    prefix = f"https://github.com/{config['repository']}/releases/download/{full_tag}/"
+    if not url.startswith(prefix) or url[len(prefix):] != quote(expected_name, safe=''):
+        raise UpdateError('Kurulum kaynağı eşleşmiyor.')
+    return url
+
+def candidate(config, release):
     if release.get('draft') or release.get('prerelease'): return None
-    full_tag=release.get('tag_name','')
-    if not full_tag.startswith(config['tag_prefix']): return None
-    tag=full_tag[len(config['tag_prefix']):]
-    if version(tag)<=version(config['version']): return None
-    name=f"{config['asset_prefix']}-{tag.removeprefix('v')}-Setup-x64.exe"
-    matches=[a for a in release.get('assets',[]) if a.get('name')==name and a.get('state')=='uploaded']
-    if len(matches)!=1: raise UpdateError('Bu sürümün kurulum dosyası bulunamadı.')
-    asset=matches[0];digest=asset.get('digest','')
-    if not re.fullmatch('sha256:[0-9a-f]{64}',digest): raise UpdateError('Kurulumun SHA-256 özeti yok.')
-    size=asset.get('size',0)
-    if not isinstance(size,int) or not 0<size<=2*1024**3: raise UpdateError('Kurulum boyutu geçersiz.')
-    url=asset.get('browser_download_url','');allowed_url(url)
-    prefix=f"https://github.com/{config['repository']}/releases/download/{full_tag}/"
-    if not url.startswith(prefix) or url[len(prefix):]!=name: raise UpdateError('Kurulum kaynağı eşleşmiyor.')
-    links={}
-    for kind,suffix in (('manifest','-manifest.json'),('signature','-manifest.json.sig')):
-        wanted=f"{config['asset_prefix']}-{tag.removeprefix('v')}{suffix}"
-        found=[a for a in release.get('assets',[]) if a.get('name')==wanted and a.get('state')=='uploaded']
-        link=found[0].get('browser_download_url','') if len(found)==1 else ''
-        if not link.startswith(prefix) or link[len(prefix):]!=wanted: raise UpdateError('Bu sürümün imzalı kaydı bulunamadı.')
-        allowed_url(link);links[kind+'_url']=link
-    return dict(version=tag.removeprefix('v'),name=name,url=url,size=size,sha256=digest[7:],**links)
+    full_tag = release.get('tag_name', '')
+    if not isinstance(full_tag, str) or not full_tag.startswith(config['tag_prefix']): return None
+    tag = full_tag[len(config['tag_prefix']):]
+    if version(tag) <= version(config['version']): return None
+    normalized_version = tag.removeprefix('v')
+    if tag != normalized_version: raise UpdateError('Sürüm etiketi geçersiz.')
+    assets = release.get('assets', [])
+    if not isinstance(assets, list): raise UpdateError('Yayın dosyaları geçersiz.')
+    links = {}
+    # Preserve the existing manifest filename convention.
+    for kind, suffix in (('manifest', '-manifest.json'), ('signature', '-manifest.json.sig')):
+        wanted = f"{config['asset_prefix']}-{normalized_version}{suffix}"
+        found = [a for a in assets if isinstance(a, dict) and a.get('name') == wanted and a.get('state') == 'uploaded']
+        if len(found) != 1: raise UpdateError('Bu sürümün imzalı kaydı bulunamadı.')
+        links[kind + '_url'] = _asset_url(config, full_tag, found[0], wanted)
+    return dict(version=normalized_version, tag=full_tag, assets=assets, **links)
 
 def _read_small(url,limit=16*1024):
     with open_url(url) as response: data=response.read(limit+1)
@@ -67,19 +83,59 @@ def _manifest_json(raw):
         return result
     return json.loads(raw,object_pairs_hook=unique)
 
-def authenticate(config,item):
-    """Only our own Ed25519 signature over name, version, size and SHA-256 makes a release installable."""
+def authenticate(config, item):
+    """Verify Ed25519 first, then bind every executable property to signed data."""
     try:
-        key=bytes.fromhex(config['signing_public_key']);signature=bytes.fromhex(item['signature'].strip())
-        manifest=item['manifest'].encode('ascii');signed=_manifest_json(manifest)
-    except (KeyError,ValueError,AttributeError,TypeError): raise UpdateError('İmzalı sürüm kaydı okunamadı.') from None
-    if not update_signature.verify(key,manifest,signature): raise UpdateError('Sürüm kaydının imzası doğrulanamadı.')
-    expected=dict(schema=1,app=config['asset_prefix'],version=item['version'],tag=config['tag_prefix']+item['version'],name=item['name'],size=item['size'],sha256=item['sha256'])
-    if signed!=expected or type(signed.get('schema')) is not int or type(signed.get('size')) is not int: raise UpdateError('İmzalı kayıt kurulum bilgileriyle eşleşmiyor.')
+        key = bytes.fromhex(config['signing_public_key'])
+        signature = bytes.fromhex(item['signature'].strip())
+        manifest = item['manifest'].encode('ascii')
+    except (KeyError, ValueError, AttributeError, TypeError, UnicodeError):
+        raise UpdateError('İmzalı sürüm kaydı okunamadı.') from None
+    if not update_signature.verify(key, manifest, signature):
+        raise UpdateError('Sürüm kaydının imzası doğrulanamadı.')
+    try:
+        signed = _manifest_json(manifest)
+        if not isinstance(signed, dict): raise ValueError('not an object')
+        name = safe_executable_name(signed.get('name'))
+        expected = dict(schema=1, app=config['asset_prefix'], version=item['version'],
+                        tag=config['tag_prefix'] + item['version'], name=name,
+                        size=signed['size'], sha256=signed['sha256'])
+        if (signed != expected or type(signed['schema']) is not int
+                or type(signed['size']) is not int
+                or not 0 < signed['size'] <= 2 * 1024**3
+                or not isinstance(signed['sha256'], str)
+                or not re.fullmatch(r'[0-9a-f]{64}', signed['sha256'])):
+            raise ValueError('bad signed metadata')
+        # On repeated checks (download/install), item fields must still match signed data.
+        for field in ('name', 'size', 'sha256'):
+            if field in item and (type(item[field]) is not type(signed[field]) or item[field] != signed[field]):
+                raise ValueError('changed signed property')
+        if item.get('tag', expected['tag']) != expected['tag']:
+            raise ValueError('changed tag')
+    except (KeyError, ValueError, TypeError):
+        raise UpdateError('İmzalı kayıt kurulum bilgileriyle eşleşmiyor.') from None
+    return signed
 
-def signed_item(config,item):
-    item=dict(item,manifest=_read_small(item['manifest_url']),signature=_read_small(item['signature_url']))
-    authenticate(config,item);return item
+def signed_item(config, item):
+    item = dict(item, manifest=_read_small(item['manifest_url']),
+                signature=_read_small(item['signature_url']))
+    signed = authenticate(config, item)
+    assets = item.pop('assets')
+    # Case-folding also rejects ambiguous duplicates on case-insensitive Windows.
+    matches = [a for a in assets if isinstance(a, dict)
+               and isinstance(a.get('name'), str)
+               and a['name'].casefold() == signed['name'].casefold()
+               ]
+    if len(matches) != 1 or matches[0]['name'] != signed['name'] or matches[0].get('state') != 'uploaded':
+        raise UpdateError('İmzalı kurulum dosyası tekil olarak bulunamadı.')
+    asset = matches[0]
+    if (asset.get('digest') != 'sha256:' + signed['sha256']
+            or type(asset.get('size')) is not int or asset['size'] != signed['size']):
+        raise UpdateError('Yayın dosyasının boyutu veya SHA-256 özeti eşleşmiyor.')
+    item.update(name=signed['name'], size=signed['size'], sha256=signed['sha256'],
+                url=_asset_url(config, item['tag'], asset, signed['name']))
+    authenticate(config, item)
+    return item
 
 def check(config):
     repo=config.get('repository','')

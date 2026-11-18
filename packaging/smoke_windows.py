@@ -15,7 +15,7 @@ if __name__=='__main__':
         elif app=='PlaylistStudio':
             command=[ROOT/'dist/PlaylistStudio/PlaylistStudio.exe','--data-dir',scratch/'data','--smoke-test',result_file]
         else:
-            command=[ROOT/'dist/Kanal-i-zasyon/Kanal-i-zasyon.exe','--smoke-test',result_file]
+            command=[ROOT/'dist/ZapSnap.exe','--smoke-test',result_file]
         result=subprocess.run([str(x) for x in command],cwd=scratch,env=env,timeout=120,capture_output=True,text=True,encoding='utf-8',errors='replace')
         if result.returncode or not result_file.is_file():raise SystemExit('Frozen application startup check failed')
         data=json.loads(result_file.read_text(encoding='utf-8'))

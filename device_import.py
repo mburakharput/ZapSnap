@@ -12,6 +12,8 @@ import sqlite3
 import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
+from zapsnap_device_readers import Reader, run_reader
+from zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
 import xml.etree.ElementTree as ET
 
 LIMIT = 64 * 1024 * 1024
@@ -335,6 +337,16 @@ def vdr_conf(text):
     return rows
 
 
+def _philips_android_columns(blob):
+    with memory_db(blob) as conn:
+        return {plain(r[1]) for r in conn.execute('PRAGMA table_info("channels")')} if 'channels' in tables(conn) else set()
+
+
+def _read_philips_android(blob):
+    with memory_db(blob) as conn:
+        return read_android_tv(conn, channel, records, tables)
+
+
 def load_device_file(path):
     p=Path(path)
     with p.open('rb') as f: blob=f.read(LIMIT+1)
@@ -354,31 +366,82 @@ def load_device_file(path):
         if any(n.endswith(('-wal','-shm')) for n in members): raise ValueError('WAL/SHM içeren arşiv desteklenmiyor.')
         targets=[b for name,b in members.items() if PurePosixPath(name).name.lower()=='dtvdata.db']
         if len(targets)==1: result=finish(tcl_db(targets[0]),'TCL/Thomson DtvData TAR')
-        elif 'enigma_db/lamedb' in members:
+        elif any(n in members for n in ('enigma_db/lamedb', 'enigma_db/lamedb5')):
             from dreamstar_import import load_dreamstar
-            result=finish(load_dreamstar(p),'Dreamstar lamedb v4 TAR')
+            result=finish(load_dreamstar(p), 'Dreamstar Enigma2 TAR')
         else: raise ValueError('TAR içinde desteklenen TCL veya Dreamstar kanal verisi bulunamadı.')
     elif blob.startswith(b'SQLite format 3\0'):
         if Path(str(p)+'-wal').exists(): raise ValueError('WAL yan dosyası var; tamamlanmış bağımsız cihaz dışa aktarımı gerekli.')
         with memory_db(blob) as c: names=tables(c)
-        if {'SRV','SRV_DVB','CHNL'}<=names: result=finish(samsung_db(blob,p.name),'Samsung Tizen DVB SQLite')
-        elif 'PrograminfoTbl' in names: result=finish(tcl_db(blob),'TCL/Thomson DtvData SQLite')
-        elif any(re.fullmatch(r'svl_[1-6]',n) for n in names): result=finish(hisense_db(blob),'Hisense channel.db (svl)')
-        else: raise ValueError('SQLite dosyası tanındı ancak cihaz şeması henüz desteklenmiyor.')
+        sqlite_readers = (
+            Reader('samsung-tizen', 'Samsung Tizen DVB SQLite',
+                   lambda n: {'SRV', 'SRV_DVB', 'CHNL'} <= n,
+                   lambda data: samsung_db(data, p.name)),
+            Reader('tcl-dtvdata', 'TCL/Thomson DtvData SQLite',
+                   lambda n: {'PrograminfoTbl', 'MuxInfoTbl', 'AtrributeTbl'} <= n,
+                   tcl_db),
+            Reader('hisense-svl', 'Hisense channel.db (svl)',
+                   lambda n: any(re.fullmatch(r'svl_[1-6]', key) for key in n),
+                   hisense_db),
+            Reader('philips-android-tv', 'Philips ChannelMap 30 Android TV SQLite',
+                   lambda n: 'channels' in n and _philips_android_columns(blob) >=
+                       {'_id','type','service_type','original_network_id','transport_stream_id',
+                        'service_id','display_number','display_name'},
+                   lambda data: _read_philips_android(data)),
+        )
+        rows, family = run_reader(sqlite_readers, names, blob)
+        result = finish(rows, family)
     elif blob.lstrip().startswith(b'<') or blob.startswith((b'\xff\xfe',b'\xfe\xff')) or blob.startswith(b'\xef\xbb\xbf<'):
         root=xml_root(blob)
-        if root.tag=='TLLDATA':
-            result=finish(lg_json(root),'LG GlobalClone JSON-in-XML TLL') if root.find('./CHANNEL/legacybroadcast') is not None else finish(lg_xml(root),'LG GlobalClone XML TLL')
-        elif root.tag=='SdbRoot': result=finish(sony_xml(root),'Sony sdb.xml FormateVer 1.1.0')
-        else: raise ValueError('XML tanındı ancak bu cihaz biçimi desteklenmiyor.')
+        xml_readers = (
+            Reader('lg-legacybroadcast', 'LG GlobalClone JSON-in-XML TLL',
+                   lambda r: r.tag == 'TLLDATA' and r.find('./CHANNEL/legacybroadcast') is not None,
+                   lg_json),
+            Reader('lg-globalclone', 'LG GlobalClone XML TLL',
+                   lambda r: r.tag == 'TLLDATA' and r.find('./CHANNEL/legacybroadcast') is None,
+                   lg_xml),
+            Reader('sony-sdb-110', 'Sony sdb.xml FormateVer 1.1.0',
+                   lambda r: r.tag == 'SdbRoot' and r.findtext('./SdbXml/FormateVer') == '1.1.0',
+                   sony_xml),
+            Reader('philips-mtk-125', 'Philips ChannelMap 125 MtkChannelList XML',
+                   matches_mtk, lambda r: read_mtk(r, channel)),
+        )
+        rows, family = run_reader(xml_readers, root, root)
+        result = finish(rows, family)
     else:
         try: text=blob.decode('utf-8-sig')
         except UnicodeDecodeError:
             if b'Channel Name' not in blob[:8192]: raise ValueError('Tanınmayan ikili cihaz biçimi.')
             text=blob.decode('cp1252')
-        if any('channel name' in line.casefold() for line in text.splitlines()[:12]): result=finish(sharp_csv(text),'Sharp/Hisense CSV')
-        elif any(len(line.split(':'))>=13 and line.split(':')[3][:1] in ('S','C','T','A') for line in text.splitlines()[:30] if not line.startswith((':','#'))): result=finish(vdr_conf(text),'VDR channels.conf')
-        else: raise ValueError('Cihaz biçimi desteklenmiyor. Samsung SCM, ikili TLL/BIN/DBM ve diğer modeller için ayrı okuyucu gerekir.')
+        header = text.splitlines()[:30]
+        text_readers = (
+            Reader('sharp-csv', 'Sharp/Hisense CSV',
+                   lambda lines: any('channel name' in line.casefold() for line in lines[:12]),
+                   sharp_csv),
+            Reader('vdr-channels', 'VDR channels.conf',
+                   lambda lines: any(len(line.split(':')) >= 13 and line.split(':')[3][:1] in ('S', 'C', 'T', 'A')
+                                     for line in lines if not line.startswith((':', '#'))),
+                   vdr_conf),
+        )
+        rows, family = run_reader(text_readers, header, text)
+        result = finish(rows, family)
+    # Match only exact, explicitly named Philips companion files. Other device
+    # formats are never influenced by adjacent files. All mutations remain in RAM.
+    if result[1] == 'Philips ChannelMap 125 MtkChannelList XML' and p.name == 'MtkChannelList.xml':
+        companion=p.with_name('Favorite.xml')
+        if companion.is_symlink(): raise ValueError('Philips favori dosyası bağlantı olamaz.')
+        if companion.is_file():
+            with companion.open('rb') as f: favorite_blob=f.read(LIMIT+1)
+            if len(favorite_blob)>LIMIT: raise ValueError('Philips favori dosyası büyük.')
+            attach_mtk_favorites(result[0],xml_root(favorite_blob))
+    if result[1] == 'Philips ChannelMap 30 Android TV SQLite' and p.name == 'tv.db':
+        companion=p.with_name('list.db')
+        if companion.is_symlink(): raise ValueError('Philips liste dosyası bağlantı olamaz.')
+        if companion.is_file():
+            with companion.open('rb') as f: favorite_blob=f.read(LIMIT+1)
+            if len(favorite_blob)>LIMIT: raise ValueError('Philips liste dosyası büyük.')
+            with memory_db(favorite_blob) as conn:
+                attach_android_favorites(result[0],conn,tables)
     for row in result[0]:
         row['attrs']['source_sha256']=digest
         row['attrs']['device_export_supported']=False

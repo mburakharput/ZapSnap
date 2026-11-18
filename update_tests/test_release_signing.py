@@ -18,12 +18,21 @@ class OfflineSigning(unittest.TestCase):
         self.assertEqual((data['version'],data['tag'],data['size'],data['sha256']),('1.4.0','App-v1.4.0',12,hashlib.sha256(b'MZ-installer').hexdigest()))
         public=sign.public_key(bytes(range(32)))
         self.assertTrue(ed.verify(public,manifest.read_bytes(),bytes.fromhex(signature.read_text().strip())))
+    def test_custom_installer_filename_and_same_release_version(self):
+        for name in ('App-1.4.0-Setup-x64.exe', 'Any Reviewed Installer.exe'):
+            with self.subTest(name=name):
+                path=self.root/name
+                path.write_bytes(b'MZ-installer')
+                manifest,signature=sign.sign_release(self.key,path,'App','App-v')
+                self.assertEqual(json.loads(manifest.read_bytes())['name'],name)
+                self.assertTrue(ed.verify(sign.public_key(bytes(range(32))),manifest.read_bytes(),bytes.fromhex(signature.read_text().strip())))
+
     def test_any_manifest_change_breaks_signature(self):
         manifest,signature=sign.sign_release(self.key,self.installer,'App','App-v')
         changed=manifest.read_bytes().replace(b'1.4.0',b'1.4.1')
         self.assertFalse(ed.verify(sign.public_key(bytes(range(32))),changed,bytes.fromhex(signature.read_text().strip())))
     def test_unexpected_installer_name_is_refused(self):
-        other=self.root/'Evil.exe';other.write_bytes(b'x')
+        other=self.root/'App.bat';other.write_bytes(b'x')
         with self.assertRaises(SystemExit):sign.sign_release(self.key,other,'App','App-v')
     def test_private_key_cannot_be_created_in_repository(self):
         with self.assertRaises(SystemExit):sign.keygen(self.root/'inside.key')

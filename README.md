@@ -1,47 +1,52 @@
-# Kanal-i-zasyon v0.5.4
+# ZapSnap v0.5.10
 
-Yumuşak renkler ve sade kontrollerle Windows kanal listesi düzenleyicisi.
-
-![Kanal-i-zasyon logosu](assets/kanal-i-zasyon.png)
-
-## Hazır uygulama
-
-Depodaki **Kanal-i-zasyon-v0.5.4.zip** paketini indirip klasöre çıkarın, `Kanal-i-zasyon.exe` dosyasına çift tıklayın. Python kurulumu gerekmez. Bu sürümde beyaz yüzeyler, adaçayı vurgular, açık mavi tablo satırları ve dar pencerede sekmeli araçlar bulunur.
+Windows TV kanal listesi düzenleyicisi. Çalışma kopyalarında sıralama, filtreleme, sınıflandırma ve desteklenen formatlardan içe aktarma işlevleri sağlar. **Cihaz yedeklerini değiştirmez veya cihaz üzerinde geri yükleme yapmaz.**
 
 ## Kaynaktan çalıştırma
 
-Python 3.13 önerilir (SQLite bellek okuyucuları için Python 3.11+ gerekir).
+Python 3.13 ve Windows önerilir.
 
 ```powershell
 python -m pip install -r requirements.txt
-python kanal_editor_v046.py
+python zapsnap_app.py
 ```
 
-Giriş dosyasının adı geçmiş sürümlerle uyum için korunmuştur; uygulama başlığında v0.5.4 görünür. Önceki v0.4 kaynakları arşiv amacıyla depoda durur.
+Ana giriş dosyası `zapsnap_app.py` olarak adlandırılmıştır. `zapsnap_legacy_v04.py` yalnızca v0.4 biçim uyumluluğunu doğrulayan regresyon testlerinde kullanılır; dağıtım EXE’sine dahil edilmez.
 
-## İşlevler ve sınırlar
+## Windows uygulaması derleme
 
-- Dosyayı pencereye bırakarak veya Dosya Aç ile yükleyin; desteklenen içerikler uzantıdan bağımsız tanınır.
-- Kaydırılabilir kanal tablosu, sütun gizleme/gösterme, arama ve filtreler.
-- Küçük pencerede liste/kategori/ayrıntı sekmeleri ve ayrı araç sekmeleri; geniş pencerede üç panel.
-- M3U/M3U8, uygulama JSON/CSV, lamedb v4 ve seçili Samsung, LG, TCL, Hisense, Sony, Sharp, VDR biçimleri. Tam sınırlar **DESTEKLENEN-BICIMLER.md** içinde.
-- Kaynak cihaz yedeğine yazılmaz. Cihaza geri yüklenebilir yedek üretme desteklenmez. JSON/CSV çalışma kopyalarıdır.
-- Otomatik gruplama ve sıralama düğmeleri isteğe bağlıdır; elle düzenlenmiş aktif listenize uygulamayın.
+```powershell
+.\build-windows.ps1 -Version 0.5.10
+```
 
-## Doğrulama
+Bu komut bağımlılıkları hazırlar, sabitlenmiş test örneklerini edinir, testleri çalıştırır ve kurulum yapılabilir **uygulama dosyalarını** `dist\` kökünde üretir. Inno Setup ve Setup EXE üretimi bu işlemde **yoktur**. Ana çalıştırılabilir dosya `windows-build.json` içindeki `executable` alanında belirtilmiştir. Derleme sürümü uygulama arayüzüne ve EXE Windows ürün sürümüne aktarılır.
 
-15 herkese açık cihaz dışa aktarımıyla okuyucu testleri; JSON/CSV kaydetme ve yeniden açma; arşiv yolu/XML güvenlik kontrolleri; 640–1908 piksel aralığında panel yerleşim geçişleri. Kaynak dosyaların okuma öncesi/sonrası SHA-256 özetleri aynı. EXE açılışı ayrıca kontrol edilir.
+Kurulum/yayın/güncelleme süreci: [RELEASE.md](RELEASE.md). Desteklenen dosya biçimleri: [DESTEKLENEN-BICIMLER.md](DESTEKLENEN-BICIMLER.md). Sınıflandırma kuralları: [CLASSIFICATION.md](CLASSIFICATION.md).
 
-Cihaz üzerinde geri yükleme testi yapılmamıştır. Kaynak/test/paketleme dosyalarının tam düzeni **Kanal-i-zasyon-Kaynak-v0.5.4.zip** içinde saklanır. Bu kaynak paketi kişisel cihaz yedeği veya aktif kanal listesi içermez.
+## Güvenlik ve doğrulama
 
-## Sonraya bırakılan işler
+Uygulama yalnızca önceden güvenilen Ed25519 açık anahtarıyla doğrulanmış yayın manifestindeki kurulum dosyasını indirir. Manifest ve kurulum dosyası için SHA-256, boyut, sürüm, etiket ve uygulama kimliği kontrolleri bulunur. Yerel cihaz yedekleri, veritabanları ve imza özel anahtarları derleme paketine alınmaz.
 
-Diğer model/firmware biçimleri, salt okunur çalışma modu, gelişmiş favori eşlemesi ve USB picon/logo paketi. Cihaz formatında geri yazma ayrıca doğrulanmadan eklenmeyecek.
+## Devam eden güvenlik ve düzenleme çalışmaları
 
-## v0.5.4 seçim ve filtreler
+Bu kaynak paketi yayımlanmamış geliştirme tabanıdır; yeni bir Windows sürümü değildir.
+Yapılanlar, tamamlanmayan özellikler ve Windows kabul gereksinimleri:
+[docs/GELISTIRME_DURUMU.md](docs/GELISTIRME_DURUMU.md).
 
-Kanal tablosunda Ctrl+A yalnızca görünen satırları seçer; metin kutularındaki Ctrl+A davranışı korunur. Altı filtrede de birden fazla değer işaretlenebilir. Aynı filtrede VEYA, filtreler arasında VE uygulanır. Filtreleri Sıfırla tümünü gösterir. İlişkili üst düğmeler ortak menülerde toplandı, uydu/frekans sütun kontrolleri Sütunlar menüsünde birleştirildi.
+## Geliştirme paketi: oturum kurtarma
 
-Filtreler v0.5.4 itibarıyla ana pencere içinde açılır; aynı anda yalnızca tek filtre listesi görünür. Dışarı tıklama veya Esc ile açık liste kapatılır. Güven başlığı Kategori Eşleşmesi olarak değiştirildi.
+Kaydedilmemiş kanal düzenlemeleri için yerel kurtarma dosyası (`~/.zapsnap/unfinished-session.json`) düzenlemelerden sonra otomatik hazırlanır. Program tekrar açıldığında kullanıcı **kurtar / sil / koru** arasında seçim yapar. Kurtarılan liste hiçbir zaman kaynak cihaz dosyasının üzerine yazılmaz; ayrı bir çalışma çıktısı olarak kaydedilmelidir. Kurtarma dosyası kişisel kanal bilgileri içerebilir ve dışarı gönderilmez. Kurtarma kaydını koruyup yeni çalışmaya devam ederseniz önceki kaydın üzerine yazmamak için yeni oturumun otomatik kurtarması devre dışı kalır. Ayrıntılı sınırlar: `docs/GELISTIRME_DURUMU.md`.
 
-Filtreler v0.5.4: Düğmenin hemen altında yalnızca işaretlenebilir seçenekler açılır. Başlık, açıklama, Uygula/Vazgeç düğmeleri kaldırıldı; işaretleme anında uygulanır ve başka seçenekler de işaretlenebilsin diye liste açık kalır. Tümü filtreyi temizler.
+## Kanal yönetimi — geliştirme aşaması 3 (kaynak önizlemesi)
+
+- **Seçili Kanallar > Toplu Düzenle…**: Seçili kanallara kategori, ad öneki/soneki, favori durumu ve HTTP(S) logo adresi uygulanabilir. Boş alanlar korunur; değişiklikler önce onay ekranında gösterilir. Uygulama özgün kaynak dosyayı değiştirmez; tek Ctrl+Z adımıyla geri alınır.
+- **Sıralama > Akıllı Sıralama…**: TV, haber, aile/çocuk, favoriler önce, alfabetik ve yalnızca bu işlem için özel kategori sırası. Sıralama kararlıdır; kategorisi tanınmayan kanalların göreli sırası korunur.
+- **Alan bazlı arama**: `ad:TRT`, `kategori:Haber`, `kalite:HD`, `ülke:Türkiye`, `uydu:Türksat`, `şifre:Şifresiz`, `favori:evet`, `kapsam:Ulusal`, `id:...`, `url:...`, `frekans:...` alanları kullanılabilir. Birden fazla koşul birlikte aranır; başına `-` eklemek koşulu dışlar, çok sözcüklü değerleri tırnak içine alın: `ad:"TRT Haber" -kategori:Spor`. Bilinmeyen alanlar açık hata verir. Arama yalnızca görünümü filtreler.
+
+Bu özellikler **0.5.10 geliştirme kaynağına** eklenmiştir; henüz gerçek Windows arayüz/kurulum kabulü yapılmamıştır. Favori **grupları** yöneticisi, çakışma çözüm ekranı ve cihaz bazlı dışa aktarma bu teslimatın kapsamı dışındadır.
+
+## Çoklu favoriler ve yeni listeyle karşılaştırma
+
+Seçili kanalların özel favori listelerine alınması **Seçili Kanallar > Çoklu Favori Listeleri** menüsünden yapılır. Bu listeler mevcut ★ Favoriler işaretini değiştirmez. Özel liste etiketleri ZapSnap JSON/CSV ve genişletilmiş M3U ile taşınır; başka cihazların bunları işlemesi garanti edilmez.
+
+**Dosya İşlemleri > Yeni Listeyle Karşılaştır** artık yinelenen/belirsiz kanal kimliklerini inceleme penceresinde gösterir. Her çakışmada 'mevcut kayıtları koru' veya 'yenileri ayrı ekle' kararı verilir. Özgün kaynak dosya değiştirilmez, değişiklikler önce bellekte uygulanır ve geri alınabilir.

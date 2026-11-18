@@ -64,7 +64,7 @@ class ImportTests(unittest.TestCase):
             self.assertEqual(report['bouquets'][0]['matched_channels'],1)
             self.assertTrue(rows[0]['favorite'])
             # Exercise the actual application adapter, not only import metadata.
-            from kanal_editor_v046 import load_file, save_file
+            from zapsnap_app import load_file, save_file
             channels=load_file(p)
             self.assertTrue(channels[0].favorite)
             for suffix in ('json','csv'):

@@ -1,1 +1,1 @@
-CONFIG = {'version': '0.5.10', 'repository': 'mburakharput/uygulama-guncellemeleri', 'asset_prefix': 'Kanal-i-zasyon', 'tag_prefix': 'Kanal-i-zasyon-v', 'signing_public_key': 'f3ce750d5d4245584cc35596c7b71289b23ba3f0df5d5dbeb1fe21d8177efa2b', 'install_scope': 'machine'}
+CONFIG = {'version': '0.5.10', 'repository': 'mburakharput/uygulama-guncellemeleri', 'asset_prefix': 'ZapSnap', 'tag_prefix': 'ZapSnap-v', 'signing_public_key': 'f3ce750d5d4245584cc35596c7b71289b23ba3f0df5d5dbeb1fe21d8177efa2b', 'install_scope': 'machine'}
