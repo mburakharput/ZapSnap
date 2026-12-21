@@ -1,52 +1,69 @@
-# ZapSnap v0.5.10
+<p align="center">
+  <img src="assets/zapsnap-256.png" alt="ZapSnap Logo" width="96" height="96" />
+</p>
 
-Windows TV kanal listesi düzenleyicisi. Çalışma kopyalarında sıralama, filtreleme, sınıflandırma ve desteklenen formatlardan içe aktarma işlevleri sağlar. **Cihaz yedeklerini değiştirmez veya cihaz üzerinde geri yükleme yapmaz.**
+<h1 align="center">ZapSnap</h1>
 
-## Kaynaktan çalıştırma
+<p align="center">
+  <strong>Windows için TV kanal listesi düzenleme, akıllı sınıflandırma, filtreleme ve desteklenen cihaz formatlarından içe aktarma aracı.</strong>
+</p>
 
-Python 3.13 ve Windows önerilir.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13" />
+  <img src="https://img.shields.io/badge/Security-Ed25519%20%2B%20SHA256-16A34A" alt="Ed25519 Signed" />
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/License-MIT-indigo" alt="MIT License" />
+</p>
+
+---
+
+## Öne Çıkan Özellikler
+
+- **Kanal Listesi Düzenleme & Sürükle-Bırak:** Çalışma kopyaları üzerinde hızlı sıralama, filtreleme, toplu seçim ve düzenleme (`tkinterdnd2`).
+- **Otomatik Kanal Sınıflandırma:** Türksat 42°E kayıtları ve öncelik kurallarıyla kanal kategorileme ve ülke incelemesi ([CLASSIFICATION.md](CLASSIFICATION.md)).
+- **Çoklu Cihaz Formatı İçe Aktarma:** Dreamstar ve diğer desteklenen TV/uydu alıcı kanal listesi formatlarını okuma ([DESTEKLENEN-BICIMLER.md](DESTEKLENEN-BICIMLER.md)).
+- **Cihaz Güvenliği:** Yalnızca çalışma kopyaları üzerinde çalışır; orijinal cihaz yedeklerini değiştirmez.
+- **İmzalı Güncelleme Doğrulaması:** Ed25519 açık anahtar ve SHA-256 doğrulamalı güvenli sürüm kontrolü.
+
+---
+
+## Kurulum & Çalıştırma
 
 ```powershell
+git clone https://github.com/mburakharput/ZapSnap.git
+cd ZapSnap
 python -m pip install -r requirements.txt
 python zapsnap_app.py
 ```
 
-Ana giriş dosyası `zapsnap_app.py` olarak adlandırılmıştır. `zapsnap_legacy_v04.py` yalnızca v0.4 biçim uyumluluğunu doğrulayan regresyon testlerinde kullanılır; dağıtım EXE’sine dahil edilmez.
-
-## Windows uygulaması derleme
-
+### Windows Uygulama Derlemesi
 ```powershell
 .\build-windows.ps1 -Version 0.5.10
 ```
 
-Bu komut bağımlılıkları hazırlar, sabitlenmiş test örneklerini edinir, testleri çalıştırır ve kurulum yapılabilir **uygulama dosyalarını** `dist\` kökünde üretir. Inno Setup ve Setup EXE üretimi bu işlemde **yoktur**. Ana çalıştırılabilir dosya `windows-build.json` içindeki `executable` alanında belirtilmiştir. Derleme sürümü uygulama arayüzüne ve EXE Windows ürün sürümüne aktarılır.
+---
 
-Kurulum/yayın/güncelleme süreci: [RELEASE.md](RELEASE.md). Desteklenen dosya biçimleri: [DESTEKLENEN-BICIMLER.md](DESTEKLENEN-BICIMLER.md). Sınıflandırma kuralları: [CLASSIFICATION.md](CLASSIFICATION.md).
+## Proje Yapısı
 
-## Güvenlik ve doğrulama
+```text
+ZapSnap/
+├── device_import.py        # Cihaz kanal listesi içe aktarma motoru
+├── dreamstar_import.py     # Dreamstar uydu alıcı format desteği
+├── release_updater.py      # Ed25519/SHA-256 doğrulamalı güncelleyici
+├── CLASSIFICATION.md       # Kanal sınıflandırma kuralları
+├── DESTEKLENEN-BICIMLER.md # Desteklenen dosya biçimleri
+├── build-windows.ps1       # Windows derleme ve test betiği
+└── test_*.py               # Sınıflandırma, düzen ve içe aktarma testleri
+```
 
-Uygulama yalnızca önceden güvenilen Ed25519 açık anahtarıyla doğrulanmış yayın manifestindeki kurulum dosyasını indirir. Manifest ve kurulum dosyası için SHA-256, boyut, sürüm, etiket ve uygulama kimliği kontrolleri bulunur. Yerel cihaz yedekleri, veritabanları ve imza özel anahtarları derleme paketine alınmaz.
+---
 
-## Devam eden güvenlik ve düzenleme çalışmaları
+## İndirme
 
-Bu kaynak paketi yayımlanmamış geliştirme tabanıdır; yeni bir Windows sürümü değildir.
-Yapılanlar, tamamlanmayan özellikler ve Windows kabul gereksinimleri:
-[docs/GELISTIRME_DURUMU.md](docs/GELISTIRME_DURUMU.md).
+Hazır Windows sürümleri [Software Releases](https://github.com/mburakharput/Software-Releases) deposunda yayımlanmaktadır.
 
-## Geliştirme paketi: oturum kurtarma
+---
 
-Kaydedilmemiş kanal düzenlemeleri için yerel kurtarma dosyası (`~/.zapsnap/unfinished-session.json`) düzenlemelerden sonra otomatik hazırlanır. Program tekrar açıldığında kullanıcı **kurtar / sil / koru** arasında seçim yapar. Kurtarılan liste hiçbir zaman kaynak cihaz dosyasının üzerine yazılmaz; ayrı bir çalışma çıktısı olarak kaydedilmelidir. Kurtarma dosyası kişisel kanal bilgileri içerebilir ve dışarı gönderilmez. Kurtarma kaydını koruyup yeni çalışmaya devam ederseniz önceki kaydın üzerine yazmamak için yeni oturumun otomatik kurtarması devre dışı kalır. Ayrıntılı sınırlar: `docs/GELISTIRME_DURUMU.md`.
+## Lisans
 
-## Kanal yönetimi — geliştirme aşaması 3 (kaynak önizlemesi)
-
-- **Seçili Kanallar > Toplu Düzenle…**: Seçili kanallara kategori, ad öneki/soneki, favori durumu ve HTTP(S) logo adresi uygulanabilir. Boş alanlar korunur; değişiklikler önce onay ekranında gösterilir. Uygulama özgün kaynak dosyayı değiştirmez; tek Ctrl+Z adımıyla geri alınır.
-- **Sıralama > Akıllı Sıralama…**: TV, haber, aile/çocuk, favoriler önce, alfabetik ve yalnızca bu işlem için özel kategori sırası. Sıralama kararlıdır; kategorisi tanınmayan kanalların göreli sırası korunur.
-- **Alan bazlı arama**: `ad:TRT`, `kategori:Haber`, `kalite:HD`, `ülke:Türkiye`, `uydu:Türksat`, `şifre:Şifresiz`, `favori:evet`, `kapsam:Ulusal`, `id:...`, `url:...`, `frekans:...` alanları kullanılabilir. Birden fazla koşul birlikte aranır; başına `-` eklemek koşulu dışlar, çok sözcüklü değerleri tırnak içine alın: `ad:"TRT Haber" -kategori:Spor`. Bilinmeyen alanlar açık hata verir. Arama yalnızca görünümü filtreler.
-
-Bu özellikler **0.5.10 geliştirme kaynağına** eklenmiştir; henüz gerçek Windows arayüz/kurulum kabulü yapılmamıştır. Favori **grupları** yöneticisi, çakışma çözüm ekranı ve cihaz bazlı dışa aktarma bu teslimatın kapsamı dışındadır.
-
-## Çoklu favoriler ve yeni listeyle karşılaştırma
-
-Seçili kanalların özel favori listelerine alınması **Seçili Kanallar > Çoklu Favori Listeleri** menüsünden yapılır. Bu listeler mevcut ★ Favoriler işaretini değiştirmez. Özel liste etiketleri ZapSnap JSON/CSV ve genişletilmiş M3U ile taşınır; başka cihazların bunları işlemesi garanti edilmez.
-
-**Dosya İşlemleri > Yeni Listeyle Karşılaştır** artık yinelenen/belirsiz kanal kimliklerini inceleme penceresinde gösterir. Her çakışmada 'mevcut kayıtları koru' veya 'yenileri ayrı ekle' kararı verilir. Özgün kaynak dosya değiştirilmez, değişiklikler önce bellekte uygulanır ve geri alınabilir.
+Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.

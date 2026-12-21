@@ -16,7 +16,7 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: '1'
-      BUILD_BUNDLE_URL: ${{ vars.BUILD_BUNDLE_URL }}
+      ZAPSNAP_REQUIRE_DEVICE_FIXTURES: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -28,20 +28,59 @@ jobs:
         run: python -m pip install -r requirements-build.txt
       - name: Isolated updater security tests
         run: python -m unittest discover -s update_tests -v
+      - name: Audit candidate fixture pins (no downloads; not active readers)
+        run: python packaging/fixture_candidates.py
       - name: Obtain pinned public device test fixtures
         run: python packaging/test_fixtures.py
+      - name: Verify pinned device fixtures without network
+        run: python packaging/fixture_audit.py
+      - name: Obtain pinned Philips and Panasonic research samples
+        run: python packaging/fixture_candidates.py --download
+      - name: Verify all 21 public samples against reader behavior (read-only)
+        run: python -m zapsnap_real_fixture_regression --root format-research
       - name: Application regression tests
         run: python -m unittest discover -p "test_*.py" -v
-      - name: Build candidate installer
-        run: python packaging/build_windows.py
+      - name: Build Windows application payload (no installer)
+        shell: pwsh
+        run: .\build-windows.ps1 -Version 0.5.10
       - name: Verify frozen startup with isolated data
         run: python packaging/smoke_windows.py
-      - name: Verify installer and preserve synthetic user data on reinstall
+      # Separate, legacy CI packaging stage. The build-windows.ps1 script never invokes Inno Setup.
+      - name: Package legacy installer in isolated CI
+        shell: pwsh
+        run: |
+          $paths = @(
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          )
+          $compiler = $paths | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $compiler) { throw 'Inno Setup compiler not available on CI runner.' }
+          & $compiler '/DAppVersion=0.5.10' 'packaging/setup.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'CI packaging failed.' }
+      - name: Record installer checksum and provenance
+        shell: pwsh
+        run: |
+          $path = 'release/ZapSnap-0.5.10-Setup-x64.exe'
+          if (-not (Test-Path $path)) { throw 'Installer not found.' }
+          $sha = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  $(Split-Path $path -Leaf)" | Set-Content -Encoding ascii "$path.sha256"
+          $data = [ordered]@{app='ZapSnap';version='0.5.10';commit=$env:GITHUB_SHA;sha256=$sha;signed=$false;publication='blocked pending signature and explicit review'}
+          $data | ConvertTo-Json | Set-Content -Encoding utf8 'release/build-provenance.json'
+      - name: Verify installer preservation on disposable runner
         run: python packaging/upgrade_windows.py
-      - name: Save candidate, checksums and provenance for review
+      - name: Save candidate installer for existing draft workflow
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Kanal-i-zasyon-windows-candidate
+          name: ZapSnap-windows-candidate
           path: release/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save application payload for external packaging
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ZapSnap-windows-payload
+          path: dist/
           if-no-files-found: error
           retention-days: 14

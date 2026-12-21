@@ -1,4 +1,27 @@
+# Local environments and compiled output
+.venv/
+venv/
+dist/
+build/
+release/
 __pycache__/
+.pytest_cache/
 *.py[cod]
+*.spec.bak
 *.bak
 *.tmp
+*.log
+# Signing keys and private/runtime files
+*.key
+*.pem
+*.pfx
+*.p12
+credentials.json
+token.json
+*.sqlite
+*.sqlite3
+*.db
+*-wal
+*-shm
+# Downloaded third-party device samples are review-only, never commit automatically
+format-research/candidate-fixtures/
