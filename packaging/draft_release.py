@@ -13,8 +13,8 @@ def download():
     if not re.fullmatch(r'[0-9]+',run_id):raise SystemExit('Invalid build run ID')
     repo=os.environ['GITHUB_REPOSITORY']
     run=json.loads(gh('api',f'repos/{repo}/actions/runs/{run_id}').stdout)
-    if run.get('status')!='completed' or run.get('conclusion')!='success' or run.get('head_sha')!=os.environ['GITHUB_SHA'] or run.get('event')!='push' or run.get('head_branch')!='main':
-        raise SystemExit('Use a successful main-branch push build of this exact commit')
+    if run.get('status')!='completed' or run.get('conclusion')!='success' or run.get('head_sha')!=os.environ['GITHUB_SHA'] or run.get('event')!='workflow_dispatch' or run.get('head_branch')!='main' or run.get('path')!='.github/workflows/windows.yml':
+        raise SystemExit('Use a successful main-branch manual Windows build of this exact commit')
     config=json.loads((ROOT/'release-config.json').read_text())
     application=config['tag_prefix'].removesuffix('-v')
     gh('run','download',run_id,'--repo',repo,'--name',application+'-windows-candidate','--dir','review-artifact')
@@ -23,7 +23,7 @@ def create_draft():
     config=json.loads((ROOT/'release-config.json').read_text())
     version=config['version'];prefix=config['asset_prefix'];tag=config['tag_prefix']+version
     if not re.fullmatch(r'\d+(?:\.\d+){1,3}',version):raise SystemExit('Invalid version')
-    destination='mburakharput/uygulama-guncellemeleri'
+    destination=config['repository']
     artifact=ROOT/'review-artifact';name=f'{prefix}-{version}-Setup-x64.exe';installer=artifact/name
     provenance=artifact/'build-provenance.json';checksum=artifact/(name+'.sha256')
     data=json.loads(provenance.read_text());digest=hashlib.sha256(installer.read_bytes()).hexdigest()

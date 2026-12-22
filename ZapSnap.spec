@@ -3,7 +3,18 @@ from PyInstaller.utils.hooks import collect_all
 
 datas = [('assets', 'assets')]
 binaries = []
-hiddenimports = []
+hiddenimports = ['src.ui.zapsnap_theme', 'src.ui.zapsnap_layout', 'src.ui.zapsnap_columns',
+    'src.ui.zapsnap_workspace', 'src.ui.zapsnap_ui_settings',
+    'src.channels.zapsnap_analysis', 'src.channels.zapsnap_channel_tools',
+    'src.devices.device_import', 'src.devices.dreamstar_import', 'src.devices.zapsnap_philips_readers',
+    'src.devices.zapsnap_device_readers', 'src.devices.zapsnap_device_matrix', 'src.devices.zapsnap_device_report',
+    'src.devices.zapsnap_schema_probe',
+    'src.favorites.zapsnap_favorites', 'src.favorites.zapsnap_merge',
+    'src.storage.zapsnap_preferences', 'src.storage.zapsnap_data_migration', 'src.storage.zapsnap_file_lock',
+    'src.recovery.zapsnap_recovery', 'src.recovery.zapsnap_history', 'src.recovery.zapsnap_unified_history',
+    'src.updates.release_updater', 'src.updates.update_config', 'src.updates.update_signature',
+    'src.updates.update_ui',
+    'zapsnap_real_fixture_regression']
 tmp_ret = collect_all('tkinterdnd2')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 

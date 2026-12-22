@@ -42,7 +42,7 @@ def main(argv=None):
     # Runtime and release versions are synchronized before tests and compilation.
     config['version'] = value
     config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    (ROOT / 'update_config.py').write_text('CONFIG = ' + repr(config) + '\n', encoding='utf-8')
+    (ROOT / 'src/updates/update_config.py').write_text('CONFIG = ' + repr(config) + '\n', encoding='utf-8')
     resource_dir = ROOT / 'build' / 'version-info'
     resource_dir.mkdir(parents=True, exist_ok=True)
     resource = resource_dir / 'version_info.txt'
@@ -50,8 +50,7 @@ def main(argv=None):
     # Prepare the pinned public regression fixtures, as in the existing CI pipeline.
     run(sys.executable, ROOT / 'packaging' / 'test_fixtures.py')
     # Tests run before deleting a previous successful payload.
-    run(sys.executable, '-m', 'unittest', 'discover', '-s', 'update_tests', '-v')
-    run(sys.executable, '-m', 'unittest', 'discover', '-p', 'test_*.py', '-v')
+    run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v')
     dist = ROOT / 'dist'
     if dist.exists():
         shutil.rmtree(dist)

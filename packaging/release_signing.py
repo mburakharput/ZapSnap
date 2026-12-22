@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ''))
-import update_signature as ed
+from src.updates import update_signature as ed
 
 try:
     from nacl.signing import SigningKey as _SigningKey
@@ -23,7 +23,7 @@ except Exception:
     serialization = None
     Ed25519PrivateKey = None
 
-from release_updater import safe_executable_name, UpdateError
+from src.updates.release_updater import safe_executable_name, UpdateError
 
 
 def _public_key_from_seed(seed):

@@ -9,14 +9,14 @@ import json
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST = ROOT / 'real-device-regression.json'
+MANIFEST = ROOT / 'data' / 'real-device-regression.json'
 
 
 def check(root, manifest=None, loader=None):
     if manifest is None:
         manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
     if loader is None:
-        from device_import import load_device_file
+        from src.devices.device_import import load_device_file
         loader = load_device_file
     root = Path(root)
     if root.is_symlink() or not root.is_dir():

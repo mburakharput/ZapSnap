@@ -25,3 +25,4 @@ token.json
 *-shm
 # Downloaded third-party device samples are review-only, never commit automatically
 format-research/candidate-fixtures/
+format-research/upstream/source/

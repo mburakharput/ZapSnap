@@ -84,7 +84,7 @@ def download_fixture(item, commit, base=BASE, opener=None):
 
 
 def main():
-    manifest = json.loads((ROOT / 'test-fixtures.json').read_text(encoding='utf-8'))
+    manifest = json.loads((ROOT / 'data' / 'test-fixtures.json').read_text(encoding='utf-8'))
     items, commit = manifest['fixtures'], manifest['upstream_commit']
     if not isinstance(items, list) or not items:
         raise ValueError('Empty fixture manifest.')

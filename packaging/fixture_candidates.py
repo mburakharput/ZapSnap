@@ -15,7 +15,7 @@ import urllib.request
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / 'device-fixture-candidates.json'
+CATALOG = ROOT / 'data' / 'device-fixture-candidates.json'
 DEST = ROOT / 'format-research' / 'candidate-fixtures'
 UPSTREAM = 'PredatH0r/ChanSort'
 COMMIT = re.compile(r'^[0-9a-f]{40}$')
@@ -158,7 +158,7 @@ def probe_candidates(catalog, root=DEST, loader=None):
     if loader is None:
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
-        from device_import import load_device_file
+        from src.devices.device_import import load_device_file
         loader = load_device_file
     _, items = validate_catalog(catalog)
     audited = audit_candidates(catalog, root)

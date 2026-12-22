@@ -11,7 +11,7 @@ SPEC.loader.exec_module(FETCHER)
 
 
 def audit(manifest_path=None, base=None):
-    manifest = json.loads(Path(manifest_path or ROOT / 'test-fixtures.json').read_text(encoding='utf-8'))
+    manifest = json.loads(Path(manifest_path or ROOT / 'data' / 'test-fixtures.json').read_text(encoding='utf-8'))
     results = []
     seen = set()
     for item in manifest['fixtures']:

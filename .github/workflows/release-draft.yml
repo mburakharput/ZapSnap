@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: Successful main push build run ID for this exact commit
+        description: Successful main manual Windows build run ID for this exact commit
         required: true
         type: string
 permissions:

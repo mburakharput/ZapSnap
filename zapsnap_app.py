@@ -1,4 +1,4 @@
-import zapsnap_theme
+from src.ui import zapsnap_theme
 """TV Kanal Düzenleyici v0.4.6 — güvenli kanal düzenleme prototipi."""
 import csv
 import json
@@ -21,21 +21,21 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from tkinterdnd2 import DND_FILES, COPY, REFUSE_DROP, TkinterDnD
 
-from update_config import CONFIG
-from zapsnap_favorites import available_groups, groups_for, edit_membership, rename_group
-from zapsnap_workspace import sidebar_entries, visible_in_view, sort_named_favorites
-from zapsnap_merge import plan_merge, resolve_merge
-from zapsnap_history import EditHistory
-from zapsnap_unified_history import UnifiedHistory
-from zapsnap_preferences import PreferenceStore
-from zapsnap_analysis import duplicate_candidates, list_changes
-from zapsnap_channel_tools import parse_search, matches_query, bulk_preview, sort_preview
-import zapsnap_recovery
-import zapsnap_data_migration
-import zapsnap_ui_settings
-from zapsnap_columns import COLUMNS, display_columns, shift_column
-from zapsnap_layout import initial_geometry, table_row_height
-from zapsnap_favorites import validate_name
+from src.updates.update_config import CONFIG
+from src.favorites.zapsnap_favorites import available_groups, groups_for, edit_membership, rename_group
+from src.ui.zapsnap_workspace import sidebar_entries, visible_in_view, sort_named_favorites
+from src.favorites.zapsnap_merge import plan_merge, resolve_merge
+from src.recovery.zapsnap_history import EditHistory
+from src.recovery.zapsnap_unified_history import UnifiedHistory
+from src.storage.zapsnap_preferences import PreferenceStore
+from src.channels.zapsnap_analysis import duplicate_candidates, list_changes
+from src.channels.zapsnap_channel_tools import parse_search, matches_query, bulk_preview, sort_preview
+from src.recovery import zapsnap_recovery
+from src.storage import zapsnap_data_migration
+from src.ui import zapsnap_ui_settings
+from src.ui.zapsnap_columns import COLUMNS, display_columns, shift_column
+from src.ui.zapsnap_layout import initial_geometry, table_row_height
+from src.favorites.zapsnap_favorites import validate_name
 APP_TITLE = 'ZapSnap • TV Kanal Düzenleyici v'+CONFIG['version']
 ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
@@ -94,7 +94,7 @@ def detect_file_format(path):
         text = ''
     if text.startswith('#EXTM3U'):
         return 'm3u'
-    from zapsnap_schema_probe import enigma_version
+    from src.devices.zapsnap_schema_probe import enigma_version
     if enigma_version(head) is not None:
         return 'lamedb'
     if text.startswith(('[', '{')):
@@ -109,11 +109,11 @@ def load_file(path):
     p = Path(path)
     kind = detect_file_format(p)
     if kind == 'device':
-        from device_import import load_device_file
+        from src.devices.device_import import load_device_file
         rows, _ = load_device_file(p)
         return [Channel(**row) for row in rows]
     if kind == 'lamedb':
-        from dreamstar_import import parse_enigma_lamedb
+        from src.devices.dreamstar_import import parse_enigma_lamedb
         return [Channel(**row) for row in parse_enigma_lamedb(p.read_bytes())[0]]
     if kind == 'm3u':
         return load_m3u(p)
@@ -982,7 +982,7 @@ class App(TkinterDnD.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_TITLE)
-        self.brand_icon = tk.PhotoImage(file=str(Path(__file__).parent / 'assets' / 'zapsnap-48.png'))
+        self.brand_icon = tk.PhotoImage(master=self, file=str(Path(__file__).parent / 'assets' / 'zapsnap-48.png'))
         self.iconphoto(True, self.brand_icon)
         window=initial_geometry(self.winfo_screenwidth(),self.winfo_screenheight())
         self.geometry(f'{window[0]}x{window[1]}+{window[2]}+{window[3]}')
@@ -2089,7 +2089,7 @@ class App(TkinterDnD.Tk):
         return self.export() is True
 
     def show_device_matrix(self):
-        from zapsnap_device_matrix import matrix_text
+        from src.devices.zapsnap_device_matrix import matrix_text
         self._show_readonly_report('ZapSnap — Cihaz Uyumluluk Matrisi', matrix_text())
 
     def inspect_device_compatibility(self):
@@ -2098,7 +2098,7 @@ class App(TkinterDnD.Tk):
                                            filetypes=[('Tüm dosyalar', '*.*')])
         if not path:
             return
-        from zapsnap_device_report import inspect_channel_source, format_report
+        from src.devices.zapsnap_device_report import inspect_channel_source, format_report
         try:
             report = inspect_channel_source(path)
         except (ValueError, OSError) as exc:
@@ -2112,7 +2112,7 @@ class App(TkinterDnD.Tk):
                                            filetypes=[('Tüm dosyalar', '*.*')])
         if not path:
             return
-        from zapsnap_device_report import inspect_channel_source, format_report
+        from src.devices.zapsnap_device_report import inspect_channel_source, format_report
         try:
             report = inspect_channel_source(path, include_preview=True)
         except (ValueError, OSError) as exc:
@@ -2739,9 +2739,9 @@ class App(TkinterDnD.Tk):
 
 if __name__=='__main__':
     app=App()
-    from update_ui import install_tk
-    from update_config import CONFIG
-    import release_updater
+    from src.updates.update_ui import install_tk
+    from src.updates.update_config import CONFIG
+    from src.updates import release_updater
     import sys
     app.update_button=install_tk(app,CONFIG,release_updater,close_for_update=app.close_app,auto_check=getattr(sys,'frozen',False))
     if '--smoke-test' in sys.argv:

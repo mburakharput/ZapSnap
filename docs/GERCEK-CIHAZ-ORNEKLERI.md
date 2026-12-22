@@ -30,7 +30,7 @@ GitHub kaynak metadata'sı doğrulanmıştır; gerçek baytların indirildiği v
 - `--download`: sabit committen mevcut adayları indirme seçeneğidir. İndirilen içerik hedefe ancak doğrulamadan sonra geçici dosyada `fsync` uygulanarak, var olan dosyaların üzerine yazmadan atomik yayımlanır.
 - Sembolik bağlantılı klasörler, hedef çakışmaları, kısa/bozuk dosyalar reddedilir. Testler sentetik byte dizileriyle yapılmıştır; gerçek cihaz içeriği veya kişisel bilgiler kaynak paketine eklenmemiştir.
 - Bu çalışma ortamında `raw.githubusercontent.com` ağ adı çözümlenemediği için dosya byte'ları elde edilemedi. **0/6 yeni aday gerçekte indirilip doğrulanmıştır.** Yeni okuyucu desteği, başarılı ayrıştırma ya da cihaz geri yazma iddiası yoktur.
-- Çalıştırılan test paketi: `python -m unittest discover -s update_tests -q` → 220 test, 8 atlanan, 0 başarısız. Gerçek cihaz entegrasyonu ve Windows GUI/kurulum testleri kapsam dışıdır.
+- Çalıştırılan test paketi (o tarihte): `python -m unittest discover -s update_tests -q` → 220 test, 8 atlanan, 0 başarısız. Güncel yapı için `python -m unittest discover -s tests -v` kullanın. Gerçek cihaz entegrasyonu ve Windows GUI/kurulum testleri kapsam dışıdır.
 
 ## 18 Kasım — Salt okunur okuyucu denetimi ve etkin fikstür koruması
 
