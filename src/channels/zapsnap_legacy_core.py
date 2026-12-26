@@ -100,7 +100,8 @@ def detect_file_format(path):
         return 'lamedb'
     from src.devices.satcodx import json_matches
     from src.devices.chmax import matches as chmax_matches
-    if json_matches(head) or chmax_matches(head):
+    from src.devices.dvbviewer_ini import matches as dvbviewer_matches
+    if json_matches(head) or chmax_matches(head) or dvbviewer_matches(head):
         return 'device'
     if text.startswith(('[', '{')):
         return 'json'

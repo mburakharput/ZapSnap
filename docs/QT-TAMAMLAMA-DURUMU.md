@@ -12,13 +12,20 @@ Bu paketin temeli `ZapSnap-PySide6-Asama6-Tam-Modern-Arayuz.zip` arşividir. Ön
 - Katalog verisi için otomatik yeniden yönlendirme engeli, en fazla 32 MiB, kaynak alanı ve frekans doğrulaması, CSV formül içeriği koruması eklendi.
 - Yeni altı katalog ve bir CSV testi eklendi; kaynak sözdizimi denetlendi.
 
+## Aşama 30 güncellemesi (27.12.2026)
+
+- Cihaz uyumluluk matrisi ([`src/devices/zapsnap_device_matrix.py`](../src/devices/zapsnap_device_matrix.py)) [CIHAZ-DESTEK-TABLOSU.md](CIHAZ-DESTEK-TABLOSU.md) ile eşitlendi (`Arçelik / Beko`, `Xiaomi` ve `Next/NextStar, Hiremco, Goldmaster, Redline` doğrulanmamış olarak eklendi) ve regresyon testi eklendi.
+- `src/devices/zapsnap_schema_probe.py` salt okunur başlık tanılamasına `SatcoDX 103/105`, `Philips ChannelMap 30` ikili manifest, `LG GlobalClone XML`, `Sony SdbXml` ve `Philips ChannelMap XML` imzaları eklendi (tümü `verified_reader=False`).
+- `src/ui/qt_app.py` içindeki `QSortFilterProxyModel.invalidateFilter()` deprecation uyarıları `beginFilterChange()` / `endFilterChange()` yardımcısıyla giderildi.
+- `DESTEKLENEN-BICIMLER.md` (v0.5.10 / Aşama 30) ve `ZapSnap.spec` (`hiddenimports`) güncellendi.
+
 ## Bitmiş gibi gösterilmeyen eksikler
 
 - Eski Tkinter ile Qt'nin tüm özellikleri arasında doğrulanmış tam eşdeğerlik yoktur.
-- Qt yerel pencere ve Windows/PackPilot kabul testleri bu çalıştırma ortamında gerçekleştirilemedi; PySide6 burada kurulu değil.
-- Dünya genelindeki TV frekansları için yeniden dağıtım izni ve güncellik güvencesi bulunan üretim veri akışı **tanımlı değil**.
-- ChanSort'un tüm cihaz formatları uygulanmadı; gerçek format örnekleri ve şema doğrulama testleri olmadan bunu destekleniyor ilan etmek güvenli değil.
-- Tkinter varsayılan uygulaması kaldırılmadı ve herhangi bir Github dağıtımı değiştirilmedi.
+- PySide6 kurulumu ve `tests/ui/test_qt_window_smoke.py` bu Windows ortamında geçti; etkileşimli masaüstü görsel kabul testi ve Windows installer derlemesi henüz yapılmadı.
+- Dünya genelindeki TV servis adları/kimlikleri için yeniden dağıtım izni ve güncellik güvencesi bulunan üretim veri akışı **tanımlı değil** (OpenPLi `satellites.xml` yalnızca RF/transponder kataloğudur).
+- ChanSort'un tüm cihaz formatları uygulanmadı; gerçek format örnekleri ve şema doğrulama testleri olmadan destekleniyor ilan edilmez.
+- Tkinter varsayılan uygulaması ve paketleme hedefi (`zapsnap_app.py`) korunmuştur; cihaza geri yazma tüm ailelerde kapalıdır.
 
 ## Çalıştırma
 

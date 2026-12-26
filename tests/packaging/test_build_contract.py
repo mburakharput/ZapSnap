@@ -34,6 +34,8 @@ class BuildContract(unittest.TestCase):
             self.assertNotIn(forbidden,ps)
         source = (ROOT/'packaging'/'build_windows.py').read_text(encoding='utf-8')
         self.assertIn("'--version-file'",source)
+        self.assertIn("choices=('tk', 'qt')", source)
+        self.assertIn("default='qt'", source)
         self.assertNotIn('ISCC',source)
         self.assertNotIn('INNO_COMPILER',source)
 

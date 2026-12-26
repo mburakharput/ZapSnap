@@ -19,6 +19,7 @@ CAPABILITIES = (
     Capability('Sony', 'SdbXml FormateVer 1.1.0, KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML', True, False, 'Bravia RF/favori verisi okunmaz; KDL polarizasyon ham kod; başka varyantlar doğrulanmadı'),
     Capability('Sharp / belirli Hisense', 'Channel Name başlıklı kanal CSV', True, False, 'Başlıksız ve ikili biçimler doğrulanmadı'),
     Capability('VDR', 'channels.conf, en az 13 alan', True, False, 'Frekans birimleri kaynağa göre değişebilir'),
+    Capability('DVBViewer', 'Channel0..N INI (DVB-T doğrulandı)', True, False, 'Yalnız iki gerçek DVB-T örneği; DVB-S/C ve geri yazma doğrulanmadı'),
     Capability('Enigma2/Dreamstar', 'lamedb v4 ve v5 DVB-S/S2 alt kümesi, belirli TAR ve standart DVB bouquet', True, False, 'v5 kablo/karasal desteklenmez; live_prog çözümlenmez; cihaza geri yazma yok'),
     Capability('Genel liste', 'M3U/M3U8, ZapSnap JSON/CSV', True, False, 'Cihaza yüklenebilir yedek değildir'),
     Capability('SatcoDX / Vestel, Regal, SEG (şema)', 'SATCODX103/105 sabit genişlikli SDX', True, False, 'Silva-Schneider/Telefunken gerçek örnekleri; Vestel marka/model örneği henüz yok'),
@@ -29,7 +30,10 @@ CAPABILITIES = (
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Android uydu alıcıları', 'CHMAX v1 .chl JSON nesne akışı', True, False, 'Diğer sürümler ve marka/model varyantları doğrulanmadı'),
     Capability('Toshiba', 'SL863G chmgt ZIP ve CLONE settingsDB SQLite DVB-S/analog', True, False, 'Dolu DVB-C/T ve settingsDB uydu bağlantısı/favori/şifreleme doğrulanmadı'),
-    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary ve bütün yedek DVB-S/C (favoriler dahil), 1.1 binary DVB-S/C ve eski Setup/Broadcast XML DVB-S/C/T', True, False, 'Tekil 30 ikili dosyada favori yok; 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok'),
+    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary ve bütün yedek DVB-S/C (favoriler dahil), 1.1 binary DVB-S/C, eski Setup/Broadcast XML DVB-S/C/T ve Repair XML (<ChannelMap>/<ECSM> DVB-S/C/analog)', True, False, 'Tekil 30 ikili dosyada favori yok; 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon, Repair XML favori/TV-radyo türü ve diğer varyantlar doğrulanmadı; geri yazma yok'),
+    Capability('Arçelik / Beko', 'Özel XML/BIN/DB', False, False, 'Doğrudan marka örneği doğrulanmadı; Grundig ile aynı şema varsayılamaz'),
+    Capability('Xiaomi', 'Model/firmware örnekleri', False, False, 'Henüz marka bazında doğrulanmış örnek yok'),
+    Capability('Next/NextStar, Hiremco, Goldmaster, Redline', 'BIN/UDF/DBM/SDX ve model/çipset yapıları', False, False, 'Henüz marka bazında doğrulanmış örnek yok'),
 )
 
 

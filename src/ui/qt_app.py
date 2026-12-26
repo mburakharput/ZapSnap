@@ -137,6 +137,15 @@ class SatelliteCatalogModel(ChannelModel):
         return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
 
+def _refresh_filter(proxy):
+    """Trigger row re-filtering without deprecated invalidateFilter() on Qt 6.9+."""
+    if hasattr(proxy, 'beginFilterChange') and hasattr(proxy, 'endFilterChange'):
+        proxy.beginFilterChange()
+        proxy.endFilterChange(QSortFilterProxyModel.Direction.Rows)
+    else:
+        proxy.invalidateFilter()
+
+
 class ChannelFilter(QSortFilterProxyModel):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -155,12 +164,12 @@ class ChannelFilter(QSortFilterProxyModel):
         self.term = term
         self.conditions = conditions
         self.error = ''
-        self.invalidateFilter()
+        _refresh_filter(self)
         return True
 
     def set_view(self, kind, value=''):
         self.view = (kind, value)
-        self.invalidateFilter()
+        _refresh_filter(self)
 
     def filterAcceptsRow(self, source_row, parent):
         model = self.sourceModel()
@@ -190,7 +199,7 @@ class CatalogFilter(ChannelFilter):
 
     def set_satellite(self, satellite):
         self.satellite = satellite or ''
-        self.invalidateFilter()
+        _refresh_filter(self)
 
     def filterAcceptsRow(self, source_row, parent):
         channel = self.sourceModel().state.channels[source_row]
@@ -245,11 +254,11 @@ class DeviceCapabilityFilter(QSortFilterProxyModel):
 
     def set_term(self, term):
         self.term = str(term or '').strip().casefold()
-        self.invalidateFilter()
+        _refresh_filter(self)
 
     def set_readable_only(self, enabled):
         self.readable_only = bool(enabled)
-        self.invalidateFilter()
+        _refresh_filter(self)
 
     def filterAcceptsRow(self, source_row, parent):
         entry = CAPABILITIES[source_row]

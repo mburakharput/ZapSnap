@@ -86,6 +86,15 @@ class DeviceImportTests(unittest.TestCase):
         for encoding in ('utf-8','utf-16'):
             with self.assertRaises(ValueError):xml_root(text.encode(encoding))
 
+    def test_sharp_csv_short_row_none_fields(self):
+        from src.devices.device_import import sharp_csv
+        text = 'Channel Name,Channel Number,Service Type,Free or Scramble\nOrnek TV,1\n'
+        rows = sharp_csv(text)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['name'], 'Ornek TV')
+        self.assertEqual(rows[0]['attrs']['device_program_number'], 1)
+        self.assertEqual(rows[0]['attrs']['encryption'], 'unknown')
+
     def test_sqlite_query_only(self):
         with memory_db(self.fixture('channel.db').read_bytes()) as conn:
             with self.assertRaises(Exception):conn.execute('CREATE TABLE changed(x)')

@@ -112,6 +112,10 @@ def inspect_channel_source(path, *, include_preview=False):
             result['schema_version'] = 'settingsDB DVB-S/analog'
         elif family == 'Grundig CONFIG XML':
             result['schema_version'] = 'CONFIG ' + ', '.join(sorted(sources))
+        elif family == 'DVBViewer INI':
+            result['schema_version'] = 'INI ' + ', '.join(sorted(sources))
+        elif family == 'Philips Repair XML':
+            result['schema_version'] = 'Repair XML ' + ', '.join(sorted(sources))
         if any(a.get('name_missing') for a in attrs):
             result['warnings'].append('Bazı etkin hizmetlerin ad alanı boş; adsız servis olarak işaretlendiler.')
         if include_preview:

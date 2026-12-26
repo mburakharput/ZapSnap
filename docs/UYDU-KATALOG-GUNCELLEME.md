@@ -50,7 +50,9 @@ Veri sınırları: 32 MiB JSON ve en çok 150.000 kayıt. Kaynak şeması, tarih
 **Uydu Kataloğu → Dünya uydu transponderleri…** ayrı bir salt okunur pencere açar.
 - Yerel Enigma2 `satellites.xml` içe aktarımı veya kullanıcı isteğiyle [OpenPLi/tuxbox-xml](https://github.com/OpenPLi/tuxbox-xml) kaynağından güncelleme.
 - Kaynak XML verisindeki uydu/bant adı, konum kodu, frekans, polarizasyon, sembol hızı, DVB sistemi, FEC ve modülasyon kodları korunur. Multistream gibi ek öznitelikler ayrıştırıcıda kaybolmaz.
-- 26 Aralık 2026 tarihinde alınan örnek: 209 uydu/bant kaydı, 3.293 transponder; SHA-256: `5a503e218e814cc6afb50758b0f15d1adf9cfd8a4f65e91a6378e1589f9cb0c9`. Katalog kaynak verileri paketle birlikte dağıtılmaz; ağ çağrısı kullanıcı tıkladığında veya aşağıdaki isteğe bağlı kontrol etkinse gerçekleşir.
+- 26 Aralık 2026 tarihinde alınan OpenPLi örneği: 209 uydu/bant kaydı, 3.293 transponder; SHA-256: `5a503e218e814cc6afb50758b0f15d1adf9cfd8a4f65e91a6378e1589f9cb0c9`.
+- İkinci doğrulanmış açık kaynak (27 Aralık 2026 kontrol edildi): [oe-alliance/oe-alliance-tuxbox-common](https://github.com/oe-alliance/oe-alliance-tuxbox-common) (`source='oe-alliance'`): 209 uydu/bant kaydı, 3.325 transponder; SHA-256 öneki: `67b2b17c77ac...` (XML yorumunda üretim tarihi bulunmaz).
+- Katalog kaynak verileri paketle birlikte dağıtılmaz; ağ çağrısı kullanıcı tıkladığında veya aşağıdaki isteğe bağlı kontrol etkinse gerçekleşir.
 - Uydu/bant, DVB-S/S2/S2X ve polarizasyon filtreleri ile çok sözcüklü RF araması birlikte uygulanır. Görünen transponderler kaynak kHz ve symbol/s birimlerini ve ek XML alanlarını koruyan CSV olarak dışa aktarılabilir; mevcut dosyaya yazılmaz.
 - XML üretim tarihi kaynak beyanıdır; saat dilimi ve saha doğruluğu garantisi değildir. SHA-256 ile bağlı yerel kaynak/kontrol metadatası uyuşmazsa kaynak bilinmiyor gösterilir.
 - Varsayılan kapalı **Bu pencere açıkken 24 saatte bir kontrol et** seçeneği yeniden açılışta ve açık kaldığında saatlik olarak süreyi kontrol eder; uygulama veya pencere kapalıyken ağ çağrısı yapmaz. Manuel güncelleme her zaman mümkündür. Başarısız girişimler de tekrar deneme aralığına dahildir.

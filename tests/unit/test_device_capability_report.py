@@ -30,5 +30,16 @@ class DeviceReportTests(unittest.TestCase):
     def test_readonly_matrix(self):
         self.assertTrue(all(not c.write_supported for c in CAPABILITIES))
 
+    def test_matrix_includes_support_table_families(self):
+        from pathlib import Path
+        doc = (Path(__file__).resolve().parents[2] / 'docs' / 'CIHAZ-DESTEK-TABLOSU.md').read_text(encoding='utf-8')
+        table_families = {
+            line.split('|')[1].strip()
+            for line in doc.splitlines()
+            if line.startswith('|') and not line.startswith('|---') and not line.startswith('| Aile |')
+        }
+        matrix_families = {c.family for c in CAPABILITIES}
+        self.assertEqual(table_families, matrix_families)
+
 if __name__ == '__main__':
     unittest.main()

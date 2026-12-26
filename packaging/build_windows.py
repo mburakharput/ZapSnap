@@ -33,6 +33,8 @@ def version_resource(value, parts):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Build application payload only (no Setup).')
     parser.add_argument('--version', required=True)
+    parser.add_argument('--ui', choices=('tk', 'qt'), default='qt',
+                        help='Select UI entrypoint: qt (default, PySide6) or tk (legacy Tkinter).')
     args = parser.parse_args(argv)
     value, numbers = validate_version(args.version)
     config_path = ROOT / 'release-config.json'
@@ -55,13 +57,19 @@ def main(argv=None):
     if dist.exists():
         shutil.rmtree(dist)
     dist.mkdir()
+    if args.ui == 'qt':
+        entry = ROOT / 'zapsnap_qt.py'
+        ui_args = ('--collect-submodules', 'src')
+    else:
+        entry = ROOT / 'zapsnap_app.py'
+        ui_args = ('--collect-all', 'tkinterdnd2')
     run(sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
         '--contents-directory', '.', '--windowed', '--name', APP,
         '--distpath', dist, '--workpath', ROOT / 'build' / 'pyinstaller',
         '--specpath', ROOT / 'build' / 'pyinstaller-spec',
         '--version-file', resource, '--icon', ROOT / 'assets' / 'zapsnap.ico',
         '--add-data', str(ROOT / 'assets') + os.pathsep + 'assets',
-        '--collect-all', 'tkinterdnd2', ROOT / 'zapsnap_app.py')
+        *ui_args, entry)
     payload = dist / APP
     if not (payload / (APP + '.exe')).is_file():
         raise RuntimeError('Ana EXE derleme çıktısında bulunamadı.')

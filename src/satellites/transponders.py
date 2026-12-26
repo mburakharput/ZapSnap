@@ -15,10 +15,13 @@ import xml.etree.ElementTree as ET
 from src.satellites.catalog import cache_path, CatalogError
 
 SOURCE = 'https://raw.githubusercontent.com/OpenPLi/tuxbox-xml/master/xml/satellites.xml'
+OE_ALLIANCE_SOURCE = 'https://raw.githubusercontent.com/oe-alliance/oe-alliance-tuxbox-common/master/src/satellites.xml'
+SOURCES = {'openpli': SOURCE, 'oe-alliance': OE_ALLIANCE_SOURCE}
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 100_000
 CHECK_INTERVAL = 24 * 60 * 60
-SOURCE_LABELS = {'local': 'Yerel XML', 'openpli': 'OpenPLi/tuxbox-xml', 'unknown': 'Kaynağı kaydedilmemiş XML'}
+SOURCE_LABELS = {'local': 'Yerel XML', 'openpli': 'OpenPLi/tuxbox-xml',
+                 'oe-alliance': 'OE-Alliance/tuxbox-common', 'unknown': 'Kaynağı kaydedilmemiş XML'}
 
 
 @dataclass(frozen=True)
@@ -138,21 +141,22 @@ def load_transponders(dest=None):
             return result
         source, checked = meta.get('source'), meta.get('checked_at')
         moment = datetime.fromisoformat(checked)
-        if source not in ('local', 'openpli') or moment.tzinfo is None or moment > datetime.now(timezone.utc):
+        if source not in ('local', *SOURCES) or moment.tzinfo is None or moment > datetime.now(timezone.utc):
             return result
         return replace(result, source=source, checked_at=checked)
     except (OSError, ValueError, TypeError, OverflowError):
         return result
 
 
-def guard_online_update(previous, candidate):
+def guard_online_update(previous, candidate, *, source='openpli'):
     """Prevent silent online rollback/large partial responses; local import is explicit."""
-    if previous is None or previous.source != 'openpli':
+    if previous is None or previous.source not in SOURCES:
         return
-    if previous.declared_date and not candidate.declared_date:
-        raise CatalogError('Çevrimiçi kaynak üretim tarihi kayboldu.')
-    if previous.declared_date and candidate.declared_date < previous.declared_date:
-        raise CatalogError('Çevrimiçi kaynak önceki katalogdan daha eski.')
+    if previous.source == source:
+        if previous.declared_date and not candidate.declared_date:
+            raise CatalogError('Çevrimiçi kaynak üretim tarihi kayboldu.')
+        if previous.declared_date and candidate.declared_date < previous.declared_date:
+            raise CatalogError('Çevrimiçi kaynak önceki katalogdan daha eski.')
     # A structurally valid but drastically reduced worldwide feed may be partial.
     if len(previous.rows) >= 100 and len(candidate.rows) * 10 < len(previous.rows) * 7:
         raise CatalogError('Çevrimiçi katalog kayıt sayısı olağan dışı azaldı; önceki katalog korundu.')
@@ -163,16 +167,16 @@ def guard_online_update(previous, candidate):
 
 
 def install_transponders(raw, dest=None, *, source='local'):
-    if source not in ('local', 'openpli'):
+    if source not in ('local', *SOURCES):
         raise ValueError('Bilinmeyen katalog kaynağı.')
     result = parse_transponders(raw)
     dest = Path(dest) if dest is not None else transponder_path()
-    if source == 'openpli':
+    if source in SOURCES:
         try:
             previous = load_transponders(dest)
         except (OSError, CatalogError):
             previous = None
-        guard_online_update(previous, result)
+        guard_online_update(previous, result, source=source)
     checked = datetime.now(timezone.utc).isoformat(timespec='seconds')
     atomic_write(dest, raw)
     meta = dict(source=source, checked_at=checked, sha256=result.checksum)
@@ -193,12 +197,14 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def download_transponders(dest=None, *, opener=None):
-    # Fixed HTTPS destination; no arbitrary URLs or redirects.
+def download_transponders(dest=None, *, source='openpli', opener=None):
+    # Fixed HTTPS destinations only; no arbitrary URLs or redirects.
+    if source not in SOURCES:
+        raise ValueError('Bilinmeyen katalog kaynağı.')
     if opener is None:
         opener = build_opener(NoRedirect()).open
-    with opener(Request(SOURCE, headers={'User-Agent': 'ZapSnap', 'Accept': 'application/xml,text/xml'}), timeout=20) as response:
-        return install_transponders(response.read(MAX_BYTES + 1), dest, source='openpli')
+    with opener(Request(SOURCES[source], headers={'User-Agent': 'ZapSnap', 'Accept': 'application/xml,text/xml'}), timeout=20) as response:
+        return install_transponders(response.read(MAX_BYTES + 1), dest, source=source)
 
 
 def check_due(last_attempt, now):

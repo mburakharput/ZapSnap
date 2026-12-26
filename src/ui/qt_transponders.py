@@ -51,13 +51,14 @@ class Result(QObject):
 
 
 class Update(QRunnable):
-    def __init__(self):
+    def __init__(self, source='openpli'):
         super().__init__()
+        self.source = source
         self.result = Result()
 
     def run(self):
         try:
-            value = download_transponders()
+            value = download_transponders(source=self.source)
             self.result.completed.emit(value, '')
         except Exception as exc:
             self.result.completed.emit(None, str(exc))
@@ -73,17 +74,30 @@ class TransponderDialog(QDialog):
         self.catalog = None
         self.settings = QSettings('ZapSnap', 'ZapSnap-Qt')
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(10)
         self.status = QLabel('Henüz transponder kataloğu yüklenmedi.')
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        hint = QLabel('Dünya RF verisi • TV/radyo kanal adı veya şifreleme listesi değildir. Çevrimiçi kaynak: OpenPLi/tuxbox-xml.')
+        hint = QLabel('Dünya RF verisi • TV/radyo kanal adı veya şifreleme listesi değildir. Çevrimiçi kaynak: OpenPLi / OE-Alliance.')
+        hint.setObjectName('muted')
         hint.setWordWrap(True)
         layout.addWidget(hint)
         bar = QHBoxLayout()
+        bar.setSpacing(8)
+        self.source_picker = QComboBox()
+        self.source_picker.setAccessibleName('Çevrimiçi uydu kaynağı')
+        self.source_picker.addItem('OpenPLi/tuxbox-xml', 'openpli')
+        self.source_picker.addItem('OE-Alliance/tuxbox-common', 'oe-alliance')
+        self.source_picker.setCurrentIndex(max(0, self.source_picker.findData(
+            self.settings.value('world_catalog_source', 'openpli', type=str))))
+        self.source_picker.currentIndexChanged.connect(
+            lambda _: self.settings.setValue('world_catalog_source', self.source_picker.currentData()))
         self.import_button = QPushButton('XML içe aktar')
         self.import_button.clicked.connect(self.import_xml)
-        self.download = QPushButton('OpenPLi’den güncelle')
+        self.download = QPushButton('Çevrimiçi güncelle')
+        self.download.setProperty('role', 'primary')
         self.download.clicked.connect(self.start_update)
         self.export = QPushButton('Görünenleri CSV’ye aktar')
         self.export.clicked.connect(self.export_csv)
@@ -94,7 +108,7 @@ class TransponderDialog(QDialog):
         self.auto = QCheckBox('Bu pencere açıkken 24 saatte bir kontrol et')
         self.auto.setChecked(self.settings.value('world_catalog_auto', False, type=bool))
         self.auto.toggled.connect(self.change_auto)
-        for control in (self.import_button,self.download,self.export,self.audit):
+        for control in (self.source_picker, self.download, self.import_button, self.export, self.audit):
             bar.addWidget(control)
         bar.addStretch()
         layout.addLayout(bar)
@@ -136,6 +150,7 @@ class TransponderDialog(QDialog):
         self.filter_timer.timeout.connect(self.refresh_filters)
         self.search.textChanged.connect(lambda _: self.filter_timer.start())
         self.count = QLabel('0 transponder')
+        self.count.setObjectName('muted')
         layout.addWidget(self.count)
         self.model = TransponderModel(self)
         self.proxy = QSortFilterProxyModel(self)
@@ -154,6 +169,7 @@ class TransponderDialog(QDialog):
         table.setColumnWidth(0, 245)
         layout.addWidget(table,1)
         note = QLabel('Yörünge kaynak adından alınır; konum kodu ayrı korunur. CSV: kHz ve symbol/s. MIS/PLS/T2-MI alanları varsa gösterilir.')
+        note.setObjectName('muted')
         note.setWordWrap(True)
         layout.addWidget(note)
         close = QPushButton('Kapat')
@@ -198,6 +214,7 @@ class TransponderDialog(QDialog):
         self.busy = False
         self.download.setEnabled(True)
         self.import_button.setEnabled(True)
+        self.source_picker.setEnabled(True)
         if error:
             self.status.setText('Katalog yüklenemedi; önceki kayıtlar korundu. ' + error)
             self.export.setEnabled(bool(self.model.rows))
@@ -276,10 +293,11 @@ class TransponderDialog(QDialog):
         self.busy = True
         self.download.setEnabled(False)
         self.import_button.setEnabled(False)
+        self.source_picker.setEnabled(False)
         self.export.setEnabled(False)
         self.audit.setEnabled(False)
         self.status.setText('Katalog indiriliyor ve doğrulanıyor…')
-        self.worker = Update()
+        self.worker = Update(self.source_picker.currentData() or 'openpli')
         self.worker.result.completed.connect(self.show_result)
         QThreadPool.globalInstance().start(self.worker)
 

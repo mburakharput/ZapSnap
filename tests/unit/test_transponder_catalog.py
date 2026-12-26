@@ -104,3 +104,21 @@ class WorldCatalogTests(unittest.TestCase):
         self.assertEqual(parse_transponders(b'<!-- File created on 2026-02-31T00:00:00 -->'+XML).declared_date,'')
         with self.assertRaises(CatalogError):
             parse_transponders(XML.replace(b'is_id="5"',b'is_id="'+b'X'*301+b'"'))
+
+    def test_multi_source_oe_alliance_and_unknown_source_rejection(self):
+        import io
+        from src.satellites.transponders import SOURCES, download_transponders, load_transponders
+        self.assertIn('openpli', SOURCES)
+        self.assertIn('oe-alliance', SOURCES)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / 'transponders.xml'
+            seen = []
+            def fake_open(req, timeout=20):
+                seen.append(req.full_url)
+                return io.BytesIO(XML)
+            cat = download_transponders(dest, source='oe-alliance', opener=fake_open)
+            self.assertEqual(seen, [SOURCES['oe-alliance']])
+            self.assertEqual(cat.source, 'oe-alliance')
+            self.assertEqual(load_transponders(dest).source, 'oe-alliance')
+            with self.assertRaises(ValueError):
+                download_transponders(dest, source='untrusted', opener=fake_open)

@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new, philips_binary, philips_legacy_binary, philips_map30_bundle
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new, philips_binary, philips_legacy_binary, philips_map30_bundle, dvbviewer_ini, philips_repair_xml
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -311,11 +311,11 @@ def sharp_csv(text):
     for i,r in enumerate(reader):
         if not r.get('channel name'): continue
         attrs={'device_program_number':number(r.get('channel number',r.get('lcn'))),'source_list':'satellite',
-               'service_type': {'radio':2,'dtv':1}.get(r.get('service type','').strip().casefold(),number(r.get('service type'))),'satellite':r.get('satname',''),
+               'service_type': {'radio':2,'dtv':1}.get((r.get('service type') or '').strip().casefold(),number(r.get('service type'))),'satellite':r.get('satname') or '',
                'favorite_state':'unknown'}
         for key,out in [('frequency','frequency_mhz'),('frequency(mhz)','frequency_mhz'),('symbol rate','symbol_rate'),('symbolrate(ks/s)','symbol_rate'),('serviceid','service_id'),('ts id','transport_stream_id'),('orig network id','original_network_id')]:
             if r.get(key): attrs[out]=number(r[key])
-        if 'free or scramble' in r: attrs['encryption']='scrambled' if r['free or scramble'].strip() in ('1','Scramble') else 'FTA'
+        if r.get('free or scramble') is not None: attrs['encryption']='scrambled' if r['free or scramble'].strip() in ('1','Scramble') else 'FTA'
         if r.get('polarity'):
             attrs['polarization']='H' if r['polarity'].strip() in ('0','H') else 'V'
         if r.get('transponder'):
@@ -428,6 +428,8 @@ def load_device_file(path):
         result=finish(chmax.read_chmax(blob),chmax.FAMILY)
     elif satcodx.json_matches(blob):
         result=finish(satcodx.read_json(blob),satcodx.JSON_FAMILY)
+    elif philips_repair_xml.looks_like_repair_xml(blob):
+        result=finish(philips_repair_xml.read_blob(blob),philips_repair_xml.FAMILY)
     elif blob.lstrip().startswith(b'<') or blob.startswith((b'\xff\xfe',b'\xfe\xff')) or blob.startswith(b'\xef\xbb\xbf<'):
         root=xml_root(blob)
         xml_readers = (
@@ -463,6 +465,9 @@ def load_device_file(path):
             text=blob.decode('cp1252')
         header = text.splitlines()[:30]
         text_readers = (
+            Reader('dvbviewer-ini', dvbviewer_ini.FAMILY,
+                   lambda lines: dvbviewer_ini.matches('\n'.join(lines)),
+                   dvbviewer_ini.read_ini),
             Reader('sharp-csv', 'Sharp/Hisense CSV',
                    lambda lines: any('channel name' in line.casefold() for line in lines[:12]),
                    sharp_csv),

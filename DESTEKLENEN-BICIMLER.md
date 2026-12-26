@@ -1,4 +1,4 @@
-# ZapSnap v0.5.0 — desteklenen cihaz biçimleri
+# ZapSnap v0.5.10 — desteklenen cihaz biçimleri (Aşama 30)
 
 Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahhüdü yoktur; dosyanın iç yapısı belirleyicidir. Cihazın özgün dosyasına yazılmaz. JSON/CSV çıktıları cihaza yüklenebilir yedek değildir.
 
@@ -19,7 +19,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Toshiba | SL863G chmgt üç veritabanlı ZIP ve CLONE settingsDB SQLite DVB-S/analog | 1 ZIP + 1 SQLite | Dolu DVB-C/T, settingsDB uydu bağlantısı, favori ve şifreleme doğrulanmadı |
 | Android uydu alıcıları | CHMAX v1 .chl | 1 CHL | Diğer sürüm/marka varyantları doğrulanmadı |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
-| Dreamstar Master 4K | enigma_db/lamedb v4 içeren TAR, bağımsız lamedb v4 | Kullanıcının yedeği | live_prog ve dolu favori grupları henüz desteklenmiyor |
+| Dreamstar Master 4K | enigma_db/lamedb v4 (ve v5 DVB-S/S2 alt kümesi) içeren TAR, bağımsız lamedb v4/v5 | Kullanıcının yedeği | v5 kablo/karasal, live_prog ve dolu favori grupları henüz desteklenmiyor |
 | Genel listeler | M3U/M3U8, uygulamanın kanal JSON/CSV yapısı | Mevcut kontroller | Her JSON/CSV dosyası kanal listesi sayılmaz |
 
 ## Korunan bilgiler
@@ -49,3 +49,8 @@ Salt okunur Dreamstar TAR yedeklerinde `enigma_db/bouquets.tv` ve `enigma_db/bou
 ### Panasonic SVL (Aşama 18)
 
 İki sabitlenmiş gerçek örnekle doğrulanan DVB-S/C alt kümesi salt okunur açılır; ayrıntı ve sınırlar için [Panasonic SVL rehberi](docs/PANASONIC-SVL.md).
+
+### Aşama 30 — Dünya uydu RF denetimi ve destek matrisi
+
+- Güncel marka/şema kapsamı ve açık maddeler: [docs/CIHAZ-DESTEK-TABLOSU.md](docs/CIHAZ-DESTEK-TABLOSU.md) (`src/devices/zapsnap_device_matrix.py` ile senkronize).
+- Açık kanal listesi, OpenPLi `satellites.xml` kataloğuna karşı salt okunur RF karşılaştırması ve CSV raporu üretilebilir; ayrıntılar: [QT-Gecis-Asama30.md](QT-Gecis-Asama30.md).

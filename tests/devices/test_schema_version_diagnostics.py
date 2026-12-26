@@ -58,6 +58,22 @@ class SchemaVersionDiagnosticTests(unittest.TestCase):
             self.assertFalse(result['supported'])
             self.assertEqual(result['diagnostic_code'], 'SCHEMA_NOT_VERIFIED')
 
+    def test_additional_header_hints_stay_unverified(self):
+        cases = (
+            (b'SATCODX103   rest', 'SatcoDX', 'SATCODX103'),
+            (b'SATCODX105   rest', 'SatcoDX', 'SATCODX105'),
+            (b'\x01\x00\x1e\x00rest', 'Philips', 'ChannelMap 30 ikili manifest'),
+            (b'<?xml version="1.0"?><TLLDATA>', 'LG', 'GlobalClone XML'),
+            (b'\xef\xbb\xbf<SdbRoot><SdbXml>', 'Sony', 'SdbXml'),
+            (b'<MtkChannelList>', 'Philips', 'ChannelMap XML'),
+        )
+        for prefix, family, version in cases:
+            with self.subTest(family=family, version=version):
+                info = schema_evidence(prefix)
+                self.assertEqual(info['family'], family)
+                self.assertEqual(info['version'], version)
+                self.assertFalse(info['verified_reader'])
+
 
 if __name__ == '__main__':
     unittest.main()

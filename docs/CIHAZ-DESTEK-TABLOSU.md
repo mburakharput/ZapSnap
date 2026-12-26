@@ -11,6 +11,7 @@ Tüm açılan biçimler salt okunurdur. Bir modelin tüm firmware sürümlerine 
 | Sony | SdbXml FormateVer 1.1.0, KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML | Bravia RF/favori verisi okunmaz; KDL polarizasyon ham kod; başka varyantlar doğrulanmadı |
 | Sharp / belirli Hisense | Channel Name başlıklı kanal CSV | Başlıksız ve ikili biçimler doğrulanmadı |
 | VDR | channels.conf, en az 13 alan | Frekans birimleri kaynağa göre değişebilir |
+| DVBViewer | Channel0..N INI (DVB-T doğrulandı) | Yalnız iki gerçek DVB-T örneği; DVB-S/C ve geri yazma doğrulanmadı |
 | Enigma2/Dreamstar | lamedb v4 ve v5 DVB-S/S2 alt kümesi, belirli TAR ve standart DVB bouquet | v5 kablo/karasal desteklenmez; live_prog çözümlenmez; cihaza geri yazma yok |
 | Genel liste | M3U/M3U8, ZapSnap JSON/CSV | Cihaza yüklenebilir yedek değildir |
 | SatcoDX / Vestel, Regal, SEG (şema) | SATCODX103/105 sabit genişlikli SDX | Silva-Schneider/Telefunken gerçek örnekleri; Vestel marka/model örneği henüz yok |
@@ -21,7 +22,7 @@ Tüm açılan biçimler salt okunurdur. Bir modelin tüm firmware sürümlerine 
 | Panasonic | SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C) | Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok |
 | Android uydu alıcıları | CHMAX v1 .chl JSON nesne akışı | Diğer sürümler ve marka/model varyantları doğrulanmadı |
 | Toshiba | SL863G chmgt ZIP ve CLONE settingsDB SQLite DVB-S/analog | Dolu DVB-C/T ve settingsDB uydu bağlantısı/favori/şifreleme doğrulanmadı |
-| Philips | ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary ve bütün yedek DVB-S/C (favoriler dahil), 1.1 binary DVB-S/C ve eski Setup/Broadcast XML DVB-S/C/T | Tekil 30 ikili dosyada favori yok; 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok |
+| Philips | ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary ve bütün yedek DVB-S/C (favoriler dahil), 1.1 binary DVB-S/C, eski Setup/Broadcast XML DVB-S/C/T ve Repair XML (<ChannelMap>/<ECSM> DVB-S/C/analog) | Tekil 30 ikili dosyada favori yok; 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon, Repair XML favori/TV-radyo türü ve diğer varyantlar doğrulanmadı; geri yazma yok |
 | Arçelik / Beko | Doğrudan marka örneği doğrulanmadı | Grundig ile aynı şema varsayılamaz; özel XML/BIN/DB |
 | Xiaomi | Henüz marka bazında yok | Model/firmware örnekleri |
 | Next/NextStar, Hiremco, Goldmaster, Redline | Henüz marka bazında yok | BIN/UDF/DBM/SDX ve model/çipset yapıları |
