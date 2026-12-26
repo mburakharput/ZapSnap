@@ -1,0 +1,53 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "note": "Deterministic ZIP subsets of original verified fixture bytes, no recompression, fixed ZIP timestamp; member hashes included.",
+  "samples": [
+    {
+      "path": "repair1.zip",
+      "size": 971245,
+      "sha256": "9c30d3630a82761dc3962da800f3d30bff7c66dcf4ec8b6e94e9c93c5ff74420",
+      "status": "read_only_verified",
+      "channels": 5154,
+      "favorite_channels": 3,
+      "source_list_counts": {
+        "DVB-S": 4975,
+        "DVB-C": 179
+      },
+      "members_sha256": {
+        "Repair/ChannelList/chanLst.bin": "2acb25a9636d6da2e75494d7777729bb0c01ff494ea5d1a667355fa203156fc5",
+        "Repair/ChannelList/channellib/CableDigSrvTable": "da4be6afd984f9ce01d3f3e8af96e12162c678294d9b4b20fa4f816185ac5986",
+        "Repair/ChannelList/channellib/CablePresetTable": "47f3de838b767f1b62f9b3e49929d1b3f3042d7e6151e3a9ff8aa47341f6f213",
+        "Repair/ChannelList/channellib/CableAnalogTable": "68cce60c8c98c29963643b8de58a7a77f6c25eaa73847704b408f95ef7ed1139",
+        "Repair/ChannelList/channellib/AntennaDigSrvTable": "33eae0960eddb3aa811da940b5a7a4031951242be75a5467732d6a96d0ee7e9c",
+        "Repair/ChannelList/channellib/AntennaAnalogTable": "68cce60c8c98c29963643b8de58a7a77f6c25eaa73847704b408f95ef7ed1139",
+        "Repair/ChannelList/s2channellib/service.dat": "894efc3c3fdf5989d0ca77834c511f439ac681707f301cd519eb112d11de0851",
+        "Repair/ChannelList/s2channellib/tuneinfo.dat": "2d4e93427cc3c164e552320f961d9dff668ae8907af320dedd0236b983683298",
+        "Repair/ChannelList/s2channellib/satellite.dat": "ff924325ebb3f3b7329f4febf168560e41a13690154228bb417aea2c06d7ac41",
+        "Repair/ChannelList/s2channellib/favorite.dat": "2cbb45956e9a05ec4d2e61f36dd8f600016e98fdaff50a701dafdcee6c305e8d"
+      }
+    },
+    {
+      "path": "repair2.zip",
+      "size": 895725,
+      "sha256": "1febe7def068b525169552f6bea4db19fe998ef7acb3a3c768ba503b634514a7",
+      "status": "read_only_verified",
+      "channels": 1326,
+      "favorite_channels": 3,
+      "source_list_counts": {
+        "DVB-S": 1326
+      },
+      "members_sha256": {
+        "Repair/ChannelList/chanLst.bin": "3429844ae37793e1db6ad46f99465d86f4e8ae5c99562846bdb2d6293356554d",
+        "Repair/ChannelList/channellib/CableDigSrvTable": "33eae0960eddb3aa811da940b5a7a4031951242be75a5467732d6a96d0ee7e9c",
+        "Repair/ChannelList/channellib/CablePresetTable": "acebbb23d9fa34e630f65e58b95f7206454213c4445bf1446210b68fc74f7350",
+        "Repair/ChannelList/channellib/CableAnalogTable": "f4dc0cb4f3f69a437122f96ae0f64d206f6f2f6e56772e7a63d61e22e062e2d5",
+        "Repair/ChannelList/channellib/AntennaDigSrvTable": "33eae0960eddb3aa811da940b5a7a4031951242be75a5467732d6a96d0ee7e9c",
+        "Repair/ChannelList/channellib/AntennaAnalogTable": "68cce60c8c98c29963643b8de58a7a77f6c25eaa73847704b408f95ef7ed1139",
+        "Repair/ChannelList/s2channellib/service.dat": "71b8d943968d30bd17cb9d8cfd56e6002edd015ec1124e07518b0e7c53fc38de",
+        "Repair/ChannelList/s2channellib/tuneinfo.dat": "80a8e2d7416767de3dda474ee1a5f1d7391e4a66d617692f33ef4c142e773f45",
+        "Repair/ChannelList/s2channellib/satellite.dat": "9489b32358567d6b6623cc945fc1265818f3a5c003826183ef2371753abafd6f",
+        "Repair/ChannelList/s2channellib/favorite.dat": "26d4ab68d731fcebe7bb8c4f790823cb9e7091d1e46ca6f4e394255dd480af9c"
+      }
+    }
+  ]
+}

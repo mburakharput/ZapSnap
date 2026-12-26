@@ -164,3 +164,7 @@ KDL CRC, MediaTek Sony/Philips ayrımı ve Toshiba salt okunur settingsDB; 4 yen
 ### Aşama 26 — Philips ChannelMap 30 ikili
 
 CableDb.bin (DVB-C) ve SatelliteDb.bin (DVB-S): 1.246 gerçek kayıt, 3 örnek regresyonu (biri boş karasal). [Ayrıntılar](QT-Gecis-Asama26.md).
+
+### Aşama 27 — Philips ChannelMap 1.1
+
+Repair/ChannelList ikili yedeklerinde DVB-S/C, CRC kontrolleri, uydu favori zinciri; 6.480 gerçek dijital servis. [Ayrıntılar](QT-Gecis-Asama27.md).

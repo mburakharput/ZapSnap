@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new, philips_binary
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new, philips_binary, philips_legacy_binary
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -367,7 +367,12 @@ def load_device_file(path):
         for name,b in candidates:
             with memory_db(b) as c: known={'SRV','SRV_DVB','CHNL'}<=tables(c)
             if known: rows.extend(samsung_db(b,name))
-        if toshiba_chmgt.matches(members):
+        philips_anchor=philips_legacy_binary.zip_anchor(members)
+        if philips_anchor:
+            if rows or samsung_scm.matches(members) or toshiba_chmgt.matches(members):
+                raise ValueError('Belirsiz karma Philips arşivi.')
+            result=finish(philips_legacy_binary.read_zip(members,philips_anchor),philips_legacy_binary.FAMILY)
+        elif toshiba_chmgt.matches(members):
             if rows or samsung_scm.matches(members):raise ValueError('Belirsiz karma Toshiba arşivi.')
             result=finish(toshiba_chmgt.read_zip(members),toshiba_chmgt.FAMILY)
         elif samsung_scm.matches(members):
@@ -410,6 +415,8 @@ def load_device_file(path):
         )
         rows, family = run_reader(sqlite_readers, names, blob)
         result = finish(rows, family)
+    elif p.name == philips_legacy_binary.ANCHOR and blob[:4] == b'\x01\0\x01\0':
+        result=finish(philips_legacy_binary.read_directory(p,blob),philips_legacy_binary.FAMILY)
     elif philips_binary.matches(p.name):
         result=finish(philips_binary.read_binary(blob,p.name),philips_binary.FAMILY)
     elif satcodx.text_matches(blob):

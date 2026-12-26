@@ -87,6 +87,12 @@ def inspect_channel_source(path, *, include_preview=False):
         elif family == 'Sony Bravia MediaTek XML (DVB-C)':
             result['schema_version'] = 'MediaTek DVB-C XML'
             result['warnings'].append('Serileştirilmiş RF/favori bölümü okunmadı; yalnızca açık servis alanları kullanıldı.')
+        elif family == 'Philips ChannelMap 1.1 binary backup':
+            result['schema_version'] = 'ChannelMap 1.1 binary ' + ', '.join(sorted(sources))
+            skipped=max((a.get('unsupported_record_count',0) for a in attrs),default=0)
+            if skipped:
+                result['warnings'].append(f'Analog/karasal {skipped} kayıt bu okuyucu tarafından alınmadı.')
+            result['warnings'].append('TV/radyo türü ve kesin yörünge derecesi doğrulanmadı; cihaz geri yazma kapalı.')
         elif family == 'Philips ChannelMap 30 binary':
             result['schema_version'] = 'ChannelMap 30 binary ' + ', '.join(sorted(sources))
             result['warnings'].append('Yalnız dijital ikili kayıtlar; eşlik eden veritabanları ve favoriler okunmadı.')
