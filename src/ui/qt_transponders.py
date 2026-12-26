@@ -1,5 +1,6 @@
 """Read-only worldwide RF catalog, separate from named TV/radio services."""
 import time
+from src.satellites.rf_audit import FEC, MODULATION, code_label, rf_orbit, orbit_label, rf_band, stream_label
 from pathlib import Path
 from PySide6.QtCore import (Qt, QAbstractTableModel, QModelIndex, QSortFilterProxyModel,
                             QObject, Signal, QRunnable, QThreadPool, QTimer, QSettings)
@@ -12,8 +13,8 @@ from src.satellites.transponders import (load_transponders, read_file, install_t
 
 
 class TransponderModel(QAbstractTableModel):
-    headers = ('Uydu / bant', 'Konum kodu', 'Frekans (MHz)', 'Polarizasyon',
-               'Sembol hızı (kSym/s)', 'Sistem', 'FEC kodu', 'Modülasyon kodu')
+    headers = ('Uydu / bant', 'Yörünge', 'Konum kodu', 'Frekans (MHz)', 'Polarizasyon',
+               'Sembol hızı (kSym/s)', 'Sistem', 'FEC', 'Modülasyon', 'MIS / PLS / T2-MI')
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -33,8 +34,11 @@ class TransponderModel(QAbstractTableModel):
         if not index.isValid() or role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.UserRole):
             return None
         r = self.rows[index.row()]
-        return (r.satellite, r.position, r.frequency_khz/1000, r.polarization,
-                r.symbol_rate/1000, r.system, r.fec_code, r.modulation_code)[index.column()]
+        orbit=rf_orbit(r)
+        position=orbit if role==Qt.ItemDataRole.UserRole and orbit is not None else orbit_label(orbit)
+        return (r.satellite, position, r.position, r.frequency_khz/1000, r.polarization,
+                r.symbol_rate/1000, r.system, code_label(r.fec_code,FEC),
+                code_label(r.modulation_code,MODULATION),stream_label(r))[index.column()]
 
     def replace(self, rows):
         self.beginResetModel()
@@ -60,8 +64,9 @@ class Update(QRunnable):
 
 
 class TransponderDialog(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, channels=()):
         super().__init__(parent)
+        self.channels=tuple(channels)
         self.setWindowTitle('Dünya uydu transponder kataloğu')
         self.resize(1080, 680)
         self.busy = False
@@ -83,13 +88,17 @@ class TransponderDialog(QDialog):
         self.export = QPushButton('Görünenleri CSV’ye aktar')
         self.export.clicked.connect(self.export_csv)
         self.export.setEnabled(False)
+        self.audit=QPushButton('Açık listeyi RF ile karşılaştır')
+        self.audit.setEnabled(False)
+        self.audit.clicked.connect(self.open_audit)
         self.auto = QCheckBox('Bu pencere açıkken 24 saatte bir kontrol et')
         self.auto.setChecked(self.settings.value('world_catalog_auto', False, type=bool))
         self.auto.toggled.connect(self.change_auto)
-        for control in (self.import_button,self.download,self.export,self.auto):
+        for control in (self.import_button,self.download,self.export,self.audit):
             bar.addWidget(control)
         bar.addStretch()
         layout.addLayout(bar)
+        layout.addWidget(self.auto)
         filters = QHBoxLayout()
         self.satellite = QComboBox()
         self.satellite.setAccessibleName('Uydu ve bant filtresi')
@@ -99,6 +108,11 @@ class TransponderDialog(QDialog):
         self.system.setAccessibleName('Yayın sistemi filtresi')
         for label, key in (('Bütün sistemler',''),('DVB-S','DVB-S'),('DVB-S2','DVB-S2'),('DVB-S2X','DVB-S2X')):
             self.system.addItem(label,key)
+        self.band=QComboBox()
+        self.band.setAccessibleName('Frekans bandı filtresi')
+        self.band.addItem('Tüm bantlar','')
+        for band in ('C','Ku','Ka'):self.band.addItem(band+' bandı',band)
+        self.band.addItem('Bant belirtilmemiş','unknown')
         self.polarization = QComboBox()
         self.polarization.setAccessibleName('Polarizasyon filtresi')
         self.polarization.addItem('Tüm polarizasyonlar','')
@@ -110,7 +124,7 @@ class TransponderDialog(QDialog):
         self.search.setClearButtonEnabled(True)
         reset = QPushButton('Temizle')
         reset.clicked.connect(self.reset_filters)
-        for control in (self.satellite,self.system,self.polarization):
+        for control in (self.satellite,self.system,self.polarization,self.band):
             filters.addWidget(control)
             control.currentIndexChanged.connect(self.refresh_filters)
         filters.addWidget(self.search,1)
@@ -139,7 +153,7 @@ class TransponderDialog(QDialog):
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         table.setColumnWidth(0, 245)
         layout.addWidget(table,1)
-        note = QLabel('Konum kodu kaynak değeridir; bitişik kodlar bant ayrımını gösterebilir. CSV: kHz ve symbol/s.')
+        note = QLabel('Yörünge kaynak adından alınır; konum kodu ayrı korunur. CSV: kHz ve symbol/s. MIS/PLS/T2-MI alanları varsa gösterilir.')
         note.setWordWrap(True)
         layout.addWidget(note)
         close = QPushButton('Kapat')
@@ -163,14 +177,16 @@ class TransponderDialog(QDialog):
         satellite = self.satellite.currentData()
         if satellite is not None:
             satellite = tuple(satellite)
-        self.model.replace(matching_rows(self.catalog.rows,satellite=satellite,
+        band=self.band.currentData()
+        self.model.replace(matching_rows((r for r in self.catalog.rows if not band or (rf_band(r) or 'unknown')==band),satellite=satellite,
                            system=self.system.currentData(),polarization=self.polarization.currentData(),
                            search=self.search.text()))
         self.count.setText(f'{len(self.model.rows):,} / {len(self.catalog.rows):,} transponder'.replace(',','.'))
         self.export.setEnabled(bool(self.model.rows) and not self.busy)
+        self.audit.setEnabled(bool(self.channels) and not self.busy and self.catalog is not None)
 
     def reset_filters(self):
-        for widget in (self.satellite,self.system,self.polarization):
+        for widget in (self.satellite,self.system,self.polarization,self.band):
             widget.blockSignals(True)
             widget.setCurrentIndex(0)
             widget.blockSignals(False)
@@ -185,6 +201,7 @@ class TransponderDialog(QDialog):
         if error:
             self.status.setText('Katalog yüklenemedi; önceki kayıtlar korundu. ' + error)
             self.export.setEnabled(bool(self.model.rows))
+            self.audit.setEnabled(bool(self.channels) and self.catalog is not None)
             return
         self.catalog = data
         current = self.satellite.currentData()
@@ -197,12 +214,18 @@ class TransponderDialog(QDialog):
         self.satellite.setCurrentIndex(max(0,index))
         self.satellite.blockSignals(False)
         count = len(satellite_options(data.rows))
+        orbit_count=len({rf_orbit(r) for r in data.rows if rf_orbit(r) is not None})
         source_date = data.declared_date.replace('T',' ') if data.declared_date else 'Belirtilmemiş'
         checked = data.checked_at.replace('T',' ') if data.checked_at else 'Bilinmiyor'
-        self.status.setText(f'{count} uydu/bant • {len(data.rows)} transponder • {SOURCE_LABELS[data.source]}\n'
+        self.status.setText(f'{count} uydu/bant • {orbit_count} tanımlı yörünge • {len(data.rows)} transponder • {SOURCE_LABELS[data.source]}\n'
                             f'XML üretim tarihi (kaynak beyanı, saat dilimi belirtilmemiş): {source_date} • '
                             f'Yerel son kayıt/kontrol: {checked} • SHA-256: {data.checksum[:16]}…')
         self.refresh_filters()
+
+    def open_audit(self):
+        if self.catalog is not None and self.channels and not self.busy:
+            from src.ui.qt_rf_audit import RfAuditDialog
+            RfAuditDialog(self.channels,self.catalog,self).exec()
 
     def import_xml(self):
         path, _ = QFileDialog.getOpenFileName(self, 'Enigma2 uydu kataloğu', '', 'XML (*.xml)')
@@ -254,6 +277,7 @@ class TransponderDialog(QDialog):
         self.download.setEnabled(False)
         self.import_button.setEnabled(False)
         self.export.setEnabled(False)
+        self.audit.setEnabled(False)
         self.status.setText('Katalog indiriliyor ve doğrulanıyor…')
         self.worker = Update()
         self.worker.result.completed.connect(self.show_result)

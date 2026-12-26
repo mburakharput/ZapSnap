@@ -13,5 +13,19 @@
     "V": 1312,
     "R": 292,
     "L": 274
+  },
+  "physical_orbit_count": 146,
+  "bands": {
+    "C": 1260,
+    "Ku": 982,
+    "unknown": 1023,
+    "Ka": 28
+  },
+  "stream_fields": {
+    "t2mi_plp_id": 172,
+    "t2mi_pid": 10,
+    "pls_mode": 58,
+    "pls_code": 58,
+    "is_id": 100
   }
 }

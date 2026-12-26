@@ -41,3 +41,23 @@ class WorldCatalogQtTests(unittest.TestCase):
                 dialog.show_result(None,'Test error')
                 self.assertEqual(dialog.model.rowCount(),2)
                 dialog.close()
+
+    def test_band_filter_and_audit_action(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            settings=QSettings(str(Path(tmp)/'scope.ini'),QSettings.Format.IniFormat)
+            xml=XML.replace(b'Example',b'42.0E Ku-band Example').replace(b'Other',b'13.0E C-band Other')
+            channel=SimpleNamespace(name='Test',attrs={'orbital_position':'42E','frequency_mhz':12000,'symbol_rate':27500,'polarization':'H'})
+            with patch('src.ui.qt_transponders.QSettings',return_value=settings), patch('src.ui.qt_transponders.load_transponders',return_value=parse_transponders(xml)):
+                dialog=TransponderDialog(channels=[channel])
+                self.assertTrue(dialog.audit.isEnabled())
+                dialog.band.setCurrentIndex(dialog.band.findData('C'))
+                self.assertEqual(dialog.model.rowCount(),1)
+                dialog.reset_filters()
+                self.assertEqual(dialog.model.rowCount(),2)
+                from src.ui.qt_rf_audit import RfAuditDialog
+                audit=RfAuditDialog([channel],dialog.catalog,dialog)
+                self.assertEqual(audit.model.rows[0].status,'exact')
+                audit.filter.setCurrentIndex(audit.filter.findData('missing'))
+                self.assertEqual(audit.model.rowCount(),0)
+                audit.close();dialog.close()

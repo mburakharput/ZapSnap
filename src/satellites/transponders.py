@@ -216,6 +216,7 @@ def satellite_options(rows):
 
 def matching_rows(rows, *, satellite=None, system='', polarization='', search=''):
     """AND filters; free text matches RF attributes, not invented service names."""
+    from src.satellites.rf_audit import FEC, MODULATION, code_label, orbit_label, rf_orbit, stream_label
     words = search.casefold().strip().split()
     for row in rows:
         if satellite is not None and (row.satellite,row.position) != satellite:
@@ -224,7 +225,7 @@ def matching_rows(rows, *, satellite=None, system='', polarization='', search=''
             continue
         if polarization and row.polarization != polarization:
             continue
-        haystack = f'{row.satellite} {row.position} {row.frequency_khz/1000:g} {row.frequency_khz} {row.symbol_rate/1000:g} {row.symbol_rate} {row.system} {row.polarization} {row.fec_code} {row.modulation_code}'.casefold()
+        haystack = f'{row.satellite} {row.position} {row.frequency_khz/1000:g} {row.frequency_khz} {row.symbol_rate/1000:g} {row.symbol_rate} {row.system} {row.polarization} {row.fec_code} {row.modulation_code} {code_label(row.fec_code,FEC)} {code_label(row.modulation_code,MODULATION)} {orbit_label(rf_orbit(row))} {stream_label(row)}'.casefold()
         if all(word in haystack for word in words):
             yield row
 

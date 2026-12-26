@@ -176,3 +176,7 @@ Repair/ChannelList ikili yedeklerinde DVB-S/C, CRC kontrolleri, uydu favori zinc
 ### Aşama 29 — LG eski ACT TLL
 
 Altı eski LG modelinde 2.262 gerçek kanal; bağımsız CSV kimlik, sıra, favori ve durum referansları. [Ayrıntılar](QT-Gecis-Asama29.md).
+
+### Aşama 30 — Dünya uydu frekans denetimi
+
+[Mevcut ve kalan cihaz destekleri](docs/CIHAZ-DESTEK-TABLOSU.md). Fiziksel yörünge, band, FEC/modülasyon, MIS/PLS/T2-MI ve açık kanal listesi için salt okunur RF karşılaştırması. [Ayrıntılar](QT-Gecis-Asama30.md).

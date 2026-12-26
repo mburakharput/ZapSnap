@@ -562,7 +562,7 @@ class ZapSnapWindow(QMainWindow):
         cl.addLayout(actions)
         from src.ui.qt_transponders import TransponderDialog
         world_catalog = QPushButton('Dünya uydu transponderleri…')
-        world_catalog.clicked.connect(lambda: TransponderDialog(self).exec())
+        world_catalog.clicked.connect(lambda: TransponderDialog(self, channels=self.state.channels).exec())
         cl.addWidget(world_catalog)
         catalog_controls = QHBoxLayout()
         self.catalog_satellite = QComboBox()
