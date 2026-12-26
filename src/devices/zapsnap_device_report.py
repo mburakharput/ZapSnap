@@ -68,6 +68,12 @@ def inspect_channel_source(path, *, include_preview=False):
                       schema_version=(('lamedb v' + str(enigma_diagnostics['schema_version'])) if enigma_diagnostics else evidence['version']),
                       channel_count=len(channels), family=family,
                       source_list_count=len(sources))
+        if family == 'Samsung SCM 1201':
+            result['schema_version'] = 'SCM 1201'
+        elif family == 'LG binary TLL (ACT)':
+            result['schema_version'] = 'ACT ' + ', '.join(sorted({name.split(':', 1)[0] for name in sources}))
+        if any(a.get('name_missing') for a in attrs):
+            result['warnings'].append('Bazı etkin hizmetlerin ad alanı boş; adsız servis olarak işaretlendiler.')
         if include_preview:
             # Explicit on-screen preview only; diagnostics remain privacy-minimised.
             result['preview_names'] = [safe_preview_name(

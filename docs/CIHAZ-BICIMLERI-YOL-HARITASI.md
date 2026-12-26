@@ -4,8 +4,8 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 
 | Öncelik | Aile | Kalan şema veya alt küme |
 |---|---|---|
-| 1 | Samsung | Eski SCM paketlerindeki map-* ikili kayıtları, firmware varyantları ve analog/IP |
-| 1 | LG | İkili TLL ailesi, model/nesil başına kayıt yapısı, favori ve checksum |
+| 1 | Samsung | SCM 1001/1101, diğer map-* türleri ve IP; 1201 analog/DVB-S/C/T tamamlandı |
+| 1 | LG | Diğer ikili TLL firmware, özellikle DVB-S blokları; LH3000/LH5000/DM/LD/LE ACT tamamlandı |
 | 1 | Vestel / Regal / SEG | BIN/DBM ve diğer platform-specific kanal dışa aktarımları |
 | 1 | Arçelik / Beko / Grundig | Mevcut başlıklı CSV dışındaki platform-specific ikili ve DB biçimleri |
 | 2 | Hisense / Loewe | ServiceList'in diğer yayın türleri ve firmware varyantları; HIS_DVB.BIN, SVL/TSL ikili |
@@ -32,3 +32,7 @@ Hisense / Loewe ServiceList 2017 (DVB-S: 2.946 kanal, 455 radyo) ve 2021 (DVB-T/
 ```text
 python -m zapsnap_real_fixture_regression --root /yerel/ornekler --extended
 ```
+
+## Aşama 20
+
+Samsung SCM 1201 (7 örnek) ve LG ikili TLL ACT (5 örnek) salt okunur desteklendi. Kalan öncelik Vestel grubu ve diğer LG uydu şemaları. Ayrıntılar: [Aşama 20](../QT-Gecis-Asama20.md).

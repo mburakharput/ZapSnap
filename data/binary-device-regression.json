@@ -1,0 +1,158 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "channel_list_UE32J5170_1201_orig.scm",
+      "sha256": "0d85cb56ae4db8994dd634a9803086706c1fa2353329c2c484fcd4b1312478bc",
+      "size": 44631,
+      "status": "read_only_verified",
+      "channels": 575,
+      "radio_channels": 159,
+      "favorite_channels": 539,
+      "source_list_counts": {
+        "map-AirA": 29,
+        "map-CableD": 546
+      }
+    },
+    {
+      "path": "channel_list_UE55H6470_1201.scm",
+      "sha256": "292a54b0749f1d392076a3e034a600d1ddd8e7a5ab903929b15d11476bdd9501",
+      "size": 30060,
+      "status": "read_only_verified",
+      "channels": 93,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-AirA": 30,
+        "map-CableD": 63
+      }
+    },
+    {
+      "path": "Samsung_upcmini_EF_12.scm",
+      "sha256": "4de3a580ea502c8dafe376d3ae17f439f63081e292ca7a8f13efbb5467656f80",
+      "size": 70518,
+      "status": "read_only_verified",
+      "channels": 471,
+      "radio_channels": 112,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-CableD": 471
+      }
+    },
+    {
+      "path": "E_format_with_B_model_name.scm",
+      "sha256": "a10c378ecb429cdf4d389a4d3cbbcf41b76f3b7834ca803c56e13afed3f1257d",
+      "size": 34696,
+      "status": "read_only_verified",
+      "channels": 444,
+      "radio_channels": 104,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-AirA": 32,
+        "map-AirD": 17,
+        "map-CableD": 395
+      }
+    },
+    {
+      "path": "E_format_with_C_model_name.scm",
+      "sha256": "6f0fdd6d606a413f74cbf8b738d39aed53ac80a4c8daea3378b7730f9bb2b583",
+      "size": 90953,
+      "status": "read_only_verified",
+      "channels": 3106,
+      "radio_channels": 427,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-AirD": 27,
+        "map-SateD": 3079
+      }
+    },
+    {
+      "path": "Channel_list_T_J_ohne_smart_12.scm",
+      "sha256": "44e8bea2283367aa6f4af76b2b21915216ce77429c421978491d61c7a1aa7b9d",
+      "size": 57186,
+      "status": "read_only_verified",
+      "channels": 1239,
+      "radio_channels": 181,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-SateD": 1239
+      }
+    },
+    {
+      "path": "channel_list_UE55H6470_1201-Suchlauf-2015-04-26.scm",
+      "sha256": "209ca3f9ca6368a7ad59506b549fca6913f0359572f7904333ef872859b3647f",
+      "size": 40429,
+      "status": "read_only_verified",
+      "channels": 447,
+      "radio_channels": 104,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "map-AirA": 31,
+        "map-CableD": 416
+      }
+    },
+    {
+      "path": "xx2350D-PZM00001.TLL.in",
+      "sha256": "6aac0ff6e9c6ad14f0b83cd91a720cf75c8fcbe3bc13ac66e08cdd9933bb2d75",
+      "size": 87288,
+      "status": "read_only_verified",
+      "channels": 453,
+      "radio_channels": 89,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DM:analog": 31,
+        "DM:DVB-C/T": 422
+      }
+    },
+    {
+      "path": "xxLD750-ZA00001.TLL.in",
+      "sha256": "a5f380b44401245bc5124b68e55ba5a3f4760ebcb06893f376b2b02b5e7245ce",
+      "size": 90357,
+      "status": "read_only_verified",
+      "channels": 382,
+      "radio_channels": 104,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LD:analog-cable": 30,
+        "LD:DVB-C": 352
+      }
+    },
+    {
+      "path": "xxLH5000-ZB00002.TLL.in",
+      "sha256": "2cd677144094763d4cb77e7cc8da3dfc9c0f2a67b4eabc061265d51133574c4e",
+      "size": 25004,
+      "status": "read_only_verified",
+      "channels": 110,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LH5000:analog-cable": 35,
+        "LH5000:DVB-C": 75
+      }
+    },
+    {
+      "path": "xxLH3000-ZA00002.TLL.in",
+      "sha256": "432c3ca4e560d2021b7e4a3a1350e1179314534cd9b38825b122050b34c29c11",
+      "size": 15648,
+      "status": "read_only_verified",
+      "channels": 53,
+      "radio_channels": 16,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LH3000:DVB-C": 53
+      }
+    },
+    {
+      "path": "xxLE5500-ZA00002.TLL.in",
+      "sha256": "d33c9af32087193ba8a438b7c26e18dcbb39ba55da9656ab86a05740c2e65e09",
+      "size": 29461,
+      "status": "read_only_verified",
+      "channels": 36,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LE:analog-antenna": 36
+      }
+    }
+  ]
+}

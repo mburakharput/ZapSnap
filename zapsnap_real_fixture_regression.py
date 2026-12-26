@@ -83,8 +83,16 @@ def main():
     parser=argparse.ArgumentParser(description='Read-only real-device fixture regression')
     parser.add_argument('--root',required=True,help='Local format-research folder')
     parser.add_argument('--extended', action='store_true', help='Two pinned Hisense ServiceList samples')
+    parser.add_argument('--binary', action='store_true', help='Twelve pinned SCM and TLL samples')
     args=parser.parse_args()
-    results=check(args.root, json.loads((ROOT / 'data' / 'extended-device-regression.json').read_text(encoding='utf-8')), expected_count=2) if args.extended else check(args.root)
+    if args.extended and args.binary:
+        parser.error('Select one fixture set.')
+    if args.binary:
+        results=check(args.root, json.loads((ROOT / 'data' / 'binary-device-regression.json').read_text(encoding='utf-8')), expected_count=12)
+    elif args.extended:
+        results=check(args.root, json.loads((ROOT / 'data' / 'extended-device-regression.json').read_text(encoding='utf-8')), expected_count=2)
+    else:
+        results=check(args.root)
     for result in results:
         print(f"{result['status']}: {result['path']}" +
               (f" ({result['channels']} channels)" if result.get('channels') else ''))

@@ -132,3 +132,8 @@ OpenPLi Enigma2 XML kataloğu ayrı bir salt okunur görünümde yüklenebilir;
 TV/radyo kanal adları için yetkili dünya verisi henüz bağlı değildir. Hisense/Loewe
 ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğrulandı.
 [Aşama 19](QT-Gecis-Asama19.md) · [Kalan cihaz biçimleri](docs/CIHAZ-BICIMLERI-YOL-HARITASI.md).
+
+### Aşama 20 — Samsung SCM ve LG ikili TLL
+
+7 gerçek SCM 1201 ve 5 gerçek LG ikili ACT örneği salt okunur doğrulandı.
+[Desteklenen alt kümeler ve sınırlar](QT-Gecis-Asama20.md).

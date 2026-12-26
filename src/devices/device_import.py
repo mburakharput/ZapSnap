@@ -13,6 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
+from src.devices import samsung_scm, lg_binary_tll
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -366,7 +367,12 @@ def load_device_file(path):
         for name,b in candidates:
             with memory_db(b) as c: known={'SRV','SRV_DVB','CHNL'}<=tables(c)
             if known: rows.extend(samsung_db(b,name))
-        result=finish(rows,'Samsung Tizen DVB ZIP')
+        if samsung_scm.matches(members):
+            if rows:
+                raise ValueError('Belirsiz karma SCM/Tizen arşivi.')
+            result=finish(samsung_scm.read_scm(members), samsung_scm.FAMILY)
+        else:
+            result=finish(rows,'Samsung Tizen DVB ZIP')
     elif tarfile.is_tarfile(p):
         members=safe_members(blob,'tar')
         if any(n.endswith(('-wal','-shm')) for n in members): raise ValueError('WAL/SHM içeren arşiv desteklenmiyor.')
@@ -417,6 +423,8 @@ def load_device_file(path):
         )
         rows, family = run_reader(xml_readers, root, root)
         result = finish(rows, family)
+    elif lg_binary_tll.matches(blob):
+        result=finish(lg_binary_tll.read_tll(blob), lg_binary_tll.FAMILY)
     else:
         try: text=blob.decode('utf-8-sig')
         except UnicodeDecodeError:
