@@ -142,3 +142,7 @@ ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğru
 
 5 dolu ve 1 boş gerçek SDX/CONFIG örneği; 2.539 etkin kanal kaydı.
 [Destek kapsamı](QT-Gecis-Asama21.md).
+
+### Aşama 22 — LG DVB-S TLL ve analog CMDB
+
+5 LG TLL ile 2 Grundig/ChangHong CMDB örneği salt okunur doğrulandı. [Ayrıntılar](QT-Gecis-Asama22.md).

@@ -1,0 +1,97 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "ChangHongDvbS_atv_cmdb_cable.bin",
+      "sha256": "423a0d966d6be242aa8b9ee2893c3dad4f0b497def12260ca0b0e49882602b1c",
+      "size": 13092,
+      "status": "read_only_verified",
+      "channels": 15,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "ChangHong:analog-cable": 15
+      }
+    },
+    {
+      "path": "GrundigAnalogCable_atv_cmdb_cable.bin",
+      "sha256": "4812789878bca15ade90615aa8effa75027e781dabc685d73c0cfd3735f0c148",
+      "size": 3148,
+      "status": "read_only_verified",
+      "channels": 20,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "Grundig:analog-cable": 20
+      }
+    },
+    {
+      "path": "LA_xxLA691S-ZA00004.TLL.in",
+      "sha256": "9bbd907d383e37afe9b05b26b6a7bec47783bd416b15702fd5582801cc47ef69",
+      "size": 1016388,
+      "status": "read_only_verified",
+      "channels": 267,
+      "radio_channels": 8,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LA691:analog-antenna": 69,
+        "LA691:analog-cable": 69,
+        "LA691:DVB-C": 129
+      }
+    },
+    {
+      "path": "LM_xxLM340S-ZA00001.TLL.in",
+      "sha256": "5dc672bb9fe4df38fc7ced230f3441ac0931c41e1a9142df42f9b6f2fd2419cc",
+      "size": 801885,
+      "status": "read_only_verified",
+      "channels": 1240,
+      "radio_channels": 216,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LM340/611:analog-cable": 30,
+        "LM340/611:DVB-C": 491,
+        "LM340/611:DVB-S": 719
+      }
+    },
+    {
+      "path": "LM_xxLM611S-ZA00001.TLL.in",
+      "sha256": "85826db3d59c0e67e9fbeeaefdebb844d3d8ffd1c930f955c16a5d21c3bcef98",
+      "size": 706381,
+      "status": "read_only_verified",
+      "channels": 1368,
+      "radio_channels": 191,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LM340/611:DVB-T": 13,
+        "LM340/611:DVB-S": 1355
+      }
+    },
+    {
+      "path": "LM_xxLM620S-ZE00001.TLL.in",
+      "sha256": "850fc7145ec6fb06c37893d02df9f429b863b69647af866ac06fe3e4e2bdcefb",
+      "size": 766576,
+      "status": "read_only_verified",
+      "channels": 3530,
+      "radio_channels": 496,
+      "favorite_channels": 50,
+      "source_list_counts": {
+        "LM620:analog-cable": 37,
+        "LM620:DVB-C": 24,
+        "LM620:DVB-S": 3469
+      }
+    },
+    {
+      "path": "LN_xxLN5406-ZA99999.TLL.in",
+      "sha256": "e42a4a516ea5445674365a6b9edf46e5062dc35aefcce5a540bbaa0d263e90f5",
+      "size": 663229,
+      "status": "read_only_verified",
+      "channels": 1521,
+      "radio_channels": 186,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "LN5406:DVB-T": 72,
+        "LN5406:DVB-S": 1449
+      }
+    }
+  ]
+}

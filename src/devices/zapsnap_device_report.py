@@ -72,6 +72,8 @@ def inspect_channel_source(path, *, include_preview=False):
             result['schema_version'] = 'SCM 1201'
         elif family == 'LG binary TLL (ACT)':
             result['schema_version'] = 'ACT ' + ', '.join(sorted({name.split(':', 1)[0] for name in sources}))
+        elif family in ('LG binary TLL (ACT/DVB-S)', 'CMDB analog cable'):
+            result['schema_version'] = ', '.join(sorted(sources))
         elif family == 'SatcoDX 103/105':
             result['schema_version'] = ', '.join(sorted(sources))
         elif family == 'SDX CDX JSON V100':

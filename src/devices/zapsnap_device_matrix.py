@@ -13,7 +13,7 @@ class Capability:
 
 CAPABILITIES = (
     Capability('Samsung', 'Tizen DVB SQLite/ZIP ve SCM 1201 (64/320/168 bayt)', True, False, 'SCM 1001/1101, diğer harita türleri ve IP doğrulanmadı'),
-    Capability('LG', 'GlobalClone XML/JSON ve ikili TLL ACT (LH3000/LH5000/DM/LD/LE)', True, False, 'Diğer ikili firmware ve DVB-S blokları doğrulanmadı'),
+    Capability('LG', 'GlobalClone XML/JSON; ikili ACT ve LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT', True, False, 'Diğer ikili firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı'),
     Capability('TCL/Thomson', 'DtvData SQLite veya TAR', True, False, 'Üreticiye özgü başka şemalar doğrulanmadı'),
     Capability('Hisense', 'svl_* channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2', True, False, 'Diğer ServiceList yayın türleri ve ikili BIN doğrulanmadı'),
     Capability('Sony', 'SdbXml FormateVer 1.1.0 dizi şeması', True, False, 'Diğer XML sürümleri doğrulanmadı'),
@@ -24,7 +24,8 @@ CAPABILITIES = (
     Capability('SatcoDX / Vestel, Regal, SEG (şema)', 'SATCODX103/105 sabit genişlikli SDX', True, False, 'Silva-Schneider/Telefunken gerçek örnekleri; Vestel marka/model örneği henüz yok'),
     Capability('Vestel/Regal/SEG', 'Cihaza özgü BIN/DBM ve diğer SDX şemaları', False, False, 'Marka/model bazında gerçek örnek gerekiyor'),
     Capability('SDX JSON / Izybox', 'CDX MSTDatabaseV1.00 nesne akışı', True, False, 'Etkin favori listeleri ve diğer sürümler doğrulanmadı'),
-    Capability('Grundig', 'My_Channellist CONFIG XML DVB-S/C ve analog C', True, False, 'Dolu DVB-T/analog T ve diğer model şemaları doğrulanmadı'),
+    Capability('Grundig', 'My_Channellist CONFIG XML DVB-S/C ve analog C; CMDB analog C', True, False, 'Dolu DVB-T/analog T, dijital CMDB ve diğer model şemaları doğrulanmadı'),
+    Capability('ChangHong', 'CMDB analog kablo (13092 bayt)', True, False, 'Dijital CMDB ve analog frekans eşlemesi doğrulanmadı'),
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Philips', 'ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 Android TV channels SQLite', True, False, 'Yalnızca bu iki örnek şema; Favorite.xml/list.db bağımsız kanal kaynağı değildir; geri yazma yok'),
 )

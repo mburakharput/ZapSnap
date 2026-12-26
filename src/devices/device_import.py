@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -428,6 +428,10 @@ def load_device_file(path):
         )
         rows, family = run_reader(xml_readers, root, root)
         result = finish(rows, family)
+    elif lg_satellite_tll.matches(blob):
+        result=finish(lg_satellite_tll.read_tll(blob),lg_satellite_tll.FAMILY)
+    elif cmdb_analog.matches(blob):
+        result=finish(cmdb_analog.read_cmdb(blob),cmdb_analog.FAMILY)
     elif lg_binary_tll.matches(blob):
         result=finish(lg_binary_tll.read_tll(blob), lg_binary_tll.FAMILY)
     else:
