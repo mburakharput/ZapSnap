@@ -29,7 +29,7 @@ CAPABILITIES = (
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Android uydu alıcıları', 'CHMAX v1 .chl JSON nesne akışı', True, False, 'Diğer sürümler ve marka/model varyantları doğrulanmadı'),
     Capability('Toshiba', 'SL863G chmgt ZIP ve CLONE settingsDB SQLite DVB-S/analog', True, False, 'Dolu DVB-C/T ve settingsDB uydu bağlantısı/favori/şifreleme doğrulanmadı'),
-    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary DVB-S/C, 1.1 binary DVB-S/C ve eski Setup/Broadcast XML DVB-S/C/T', True, False, '30 ikili favori, 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok'),
+    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite, 30 binary ve bütün yedek DVB-S/C (favoriler dahil), 1.1 binary DVB-S/C ve eski Setup/Broadcast XML DVB-S/C/T', True, False, 'Tekil 30 ikili dosyada favori yok; 1.1/30 karasal/analog, eski XML ayrı favori/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok'),
 )
 
 

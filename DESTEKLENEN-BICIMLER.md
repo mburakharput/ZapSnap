@@ -15,7 +15,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Grundig | CONFIG XML (DVB-S/C ve analog C); CMDB analog C | 2 dolu + 1 boş XML; 1 CMDB | Dolu DVB-T, analog T ve dijital CMDB doğrulanmadı |
 | ChangHong | CMDB analog kablo | 1 CMDB | Dijital CMDB ve analog frekans doğrulanmadı |
 | Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
-| Philips | ChannelMap 125 MtkChannelList XML, 30 Android TV SQLite, 30 binary (CableDb.bin/SatelliteDb.bin), 1.1 binary (chanLst.bin/ZIP DVB-S/C), eski Setup/Broadcast XML DVB-S/C/T | 9 dolu + 2 boş örnek | 30 ikili favori, 1.1/30 analog/karasal ve eski XML ayrı favori/polarizasyon doğrulanmadı; geri yazma yok |
+| Philips | ChannelMap 125 MtkChannelList XML, 30 Android TV SQLite, 30 binary (CableDb.bin/SatelliteDb.bin) ve bütün yedek (chanLst.bin/ZIP, favoriler), 1.1 binary (chanLst.bin/ZIP DVB-S/C), eski Setup/Broadcast XML DVB-S/C/T | 9 dolu + 2 boş örnek + 1 bütün yedek | Tekil 30 ikili dosyada favori yok; 1.1/30 analog/karasal ve eski XML ayrı favori/polarizasyon doğrulanmadı; geri yazma yok |
 | Toshiba | SL863G chmgt üç veritabanlı ZIP ve CLONE settingsDB SQLite DVB-S/analog | 1 ZIP + 1 SQLite | Dolu DVB-C/T, settingsDB uydu bağlantısı, favori ve şifreleme doğrulanmadı |
 | Android uydu alıcıları | CHMAX v1 .chl | 1 CHL | Diğer sürüm/marka varyantları doğrulanmadı |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |

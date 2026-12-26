@@ -93,6 +93,13 @@ def inspect_channel_source(path, *, include_preview=False):
             if skipped:
                 result['warnings'].append(f'Analog/karasal {skipped} kayıt bu okuyucu tarafından alınmadı.')
             result['warnings'].append('TV/radyo türü ve kesin yörünge derecesi doğrulanmadı; cihaz geri yazma kapalı.')
+        elif family == 'Philips ChannelMap 30 binary backup':
+            result['schema_version'] = 'ChannelMap 30 binary backup ' + ', '.join(sorted(sources))
+            if any(a.get('tv_manifest_crc_mismatch') for a in attrs):
+                result['warnings'].append('tv.db CRC manifestle uyuşmadı; tüm aktif servis kimlikleri, numaraları ve türleri ikili tablolarla eşleşti.')
+            for key,label in (('android_name_conflict_count','Android ad farkı'),('map_name_conflict_count','Kablo haritası ad farkı'),('map_only_record_count','Yalnız kablo haritasında bulunan, alınmayan kayıt')):
+                count=max((a.get(key,0) for a in attrs),default=0)
+                if count:result['warnings'].append(f'{label}: {count}')
         elif family == 'Philips ChannelMap 30 binary':
             result['schema_version'] = 'ChannelMap 30 binary ' + ', '.join(sorted(sources))
             result['warnings'].append('Yalnız dijital ikili kayıtlar; eşlik eden veritabanları ve favoriler okunmadı.')

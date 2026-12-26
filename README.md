@@ -168,3 +168,7 @@ CableDb.bin (DVB-C) ve SatelliteDb.bin (DVB-S): 1.246 gerçek kayıt, 3 örnek r
 ### Aşama 27 — Philips ChannelMap 1.1
 
 Repair/ChannelList ikili yedeklerinde DVB-S/C, CRC kontrolleri, uydu favori zinciri; 6.480 gerçek dijital servis. [Ayrıntılar](QT-Gecis-Asama27.md).
+
+### Aşama 28 — Philips ChannelMap 30 bütün yedek
+
+1.246 aktif servis ve 26 favori, ikili/Android/kablo haritası tutarlılık kontrolü. [Ayrıntılar](QT-Gecis-Asama28.md).

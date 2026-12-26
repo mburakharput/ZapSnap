@@ -60,3 +60,7 @@ Philips ChannelMap 30 ikili DVB-C/S okuyucusu; analog, karasal dolu örneği, fa
 ## Aşama 27
 
 Philips ChannelMap 1.1 ikili yedekleri, CRC16/CRC32, kablo preset ve uydu favori zinciri eklendi. Analog/karasal, 2.x ve diğer sürümler açık. [Ayrıntılar](../QT-Gecis-Asama27.md).
+
+## Aşama 28
+
+Philips ChannelMap 30 bütün yedek DVB-S/C ve favori eşlemesi, CRC ve dosyalar arası tutarlılık raporu. 2.x/11/25/45 için doğrulanmış dolu örnek bekleniyor. [Ayrıntılar](../QT-Gecis-Asama28.md).

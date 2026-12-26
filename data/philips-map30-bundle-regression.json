@@ -1,0 +1,29 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source/Test.Loader.Philips/TestFiles/ChannelMap_30/ChannelList",
+  "samples": [
+    {
+      "path": "channelmap30.zip",
+      "size": 2380831,
+      "sha256": "d2de03ea3885296a8d54d5f8178d6aa3936dd588e5bc1ea257b47ba17efac586",
+      "status": "read_only_verified",
+      "channels": 1246,
+      "radio_channels": 224,
+      "favorite_channels": 26,
+      "source_list_counts": {
+        "DVB-C": 449,
+        "DVB-S": 797
+      },
+      "members_sha256": {
+        "ChannelList/chanLst.bin": "2d0171d9d09a98bd570d9e9f602a1ec642a771f6d0f36cb9d2f7f339c396cdaa",
+        "ChannelList/channellib/CableDb.bin": "d4b87b318878b88e8621e7e52f7bb2f463a97d410f223d067dcde9873a8cd2c9",
+        "ChannelList/channellib/TerrestrialDb.bin": "6d73bb341d0ba53299dcfa167e61fccc1897088a9a2464d552066eb563d0f8c6",
+        "ChannelList/s2channellib/SatelliteDb.bin": "888eab3105da1c76718d74fa1e9d71f77c08a9c82a8b9af9bad0da4803deebc7",
+        "ChannelList/channellib/CableChannelMaps.db": "76a589aee4c3683eeac15374332ba6c22f9e29ae663d6d3aa3b0c32b4a413a86",
+        "ChannelList/channellib/TerrestrialChannelMaps.db": "2998712d96698930a951ed5eeef950be7b808001a850f8e61309c210a973efcf",
+        "ChannelList/s2channellib/SatelliteChannelMaps.db": "77cdf6accfe42192c553e71a50f42aa93438ecd41ec9197e271266c8b6b0cda8",
+        "ChannelList/tv.db": "3150e7696a2cd0ce7602c320c463f4c6c03679aa2385940dc2d825dbe5f8ee19",
+        "ChannelList/list.db": "ab32fe4f7579f1acb660b246179d718d8e8b45da9f8fb80737a4dac080158463"
+      }
+    }
+  ]
+}

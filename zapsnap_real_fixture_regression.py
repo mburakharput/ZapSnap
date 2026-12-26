@@ -90,10 +90,13 @@ def main():
     parser.add_argument('--sony-toshiba',action='store_true',help='Four pinned Sony and Toshiba exports')
     parser.add_argument('--philips-binary',action='store_true',help='Three pinned Philips binary exports')
     parser.add_argument('--philips-legacy',action='store_true',help='Two pinned Philips ChannelMap 1.1 backup subsets')
+    parser.add_argument('--philips-map30-bundle',action='store_true',help='Pinned complete Philips ChannelMap 30 backup subset')
     args=parser.parse_args()
-    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device,args.sony_toshiba,args.philips_binary,args.philips_legacy))>1:
+    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device,args.sony_toshiba,args.philips_binary,args.philips_legacy,args.philips_map30_bundle))>1:
         parser.error('Select one fixture set.')
-    if args.philips_legacy:
+    if args.philips_map30_bundle:
+        results=check(args.root,json.loads((ROOT / 'data' / 'philips-map30-bundle-regression.json').read_text(encoding='utf-8')),expected_count=1)
+    elif args.philips_legacy:
         results=check(args.root,json.loads((ROOT / 'data' / 'philips-legacy-regression.json').read_text(encoding='utf-8')),expected_count=2)
     elif args.philips_binary:
         results=check(args.root,json.loads((ROOT / 'data' / 'philips-binary-regression.json').read_text(encoding='utf-8')),expected_count=3)
