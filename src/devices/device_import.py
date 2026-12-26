@@ -13,6 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
+from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
 import xml.etree.ElementTree as ET
@@ -379,6 +380,7 @@ def load_device_file(path):
         if any(Path(str(p)+suffix).exists() for suffix in ('-wal', '-shm')): raise ValueError('WAL/SHM yan dosyası var; tamamlanmış bağımsız cihaz dışa aktarımı gerekli.')
         with memory_db(blob) as c: names=tables(c)
         sqlite_readers = (
+            Reader("hisense-servicelist", SERVICELIST_FAMILY, matches_servicelist, read_servicelist),
             Reader('panasonic-svl', PANASONIC_FAMILY,
                    lambda n: {'SVL', 'TSL'} <= n, read_svl),
             Reader('samsung-tizen', 'Samsung Tizen DVB SQLite',

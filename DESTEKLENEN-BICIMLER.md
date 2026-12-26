@@ -7,7 +7,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Samsung | Tizen ZIP içindeki veya bağımsız SRV/SRV_DVB/CHNL tablolu SQLite DVB | 2 ZIP | Eski SCM, analog/IP tabloları kapsam dışı |
 | LG | GlobalClone XML TLL, legacybroadcast içinde JSON içeren TLL | 4 TLL | Eski ikili TLL kapsam dışı; JSON favori eşlemesi henüz yok |
 | TCL / Thomson | PrograminfoTbl/MuxInfoTbl/AtrributeTbl içeren DtvData.db; bu dosyayı içeren TAR | 1 TAR | Firmware başına şema değişebilir; cihaz CRC geri yazımı yok |
-| Hisense | svl_1..6 tablolu channel.db | 1 DB | servicelist.db, HIS_DVB.BIN ve SVL/TSL BIN farklı yapılardır |
+| Hisense / Loewe | svl_1..6 channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2 SQLite | 3 DB | Diğer ServiceList şemaları, HIS_DVB.BIN ve ikili SVL/TSL doğrulanmadı |
 | Sony | SdbRoot / FormateVer 1.1.0, dizi biçimli sdb.xml | 3 XML | Diğer FormatVer sürümleri ve yeni MediaTek yapısı kapsam dışı |
 | Sharp / bazı Hisense, Grundig vb. | Channel Name ve Channel Number/LCN başlıklı DVB-S CSV | 3 CSV | LCN adlı alan bazı 3 sütunlu dosyalarda fiziksel indekstir; sıralama numarası varsayılmaz |
 | Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
@@ -30,7 +30,7 @@ Dosyayı pencereye bırakın veya Aç düğmesine basın. Uzantıdan bağımsız
 
 ## Henüz desteklenmeyen önemli aileler
 
-Samsung SCM; LG ikili TLL; Hisense servicelist.db/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
+Samsung SCM; LG ikili TLL; Hisense diğer ServiceList şemaları/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
 
 ## Salt okunur uyumluluk incelemesi (Aşama 5)
 

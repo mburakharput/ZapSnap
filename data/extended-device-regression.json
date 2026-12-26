@@ -1,0 +1,30 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source/Test.Loader.Hisense/ServicelistDb/TestFiles",
+  "samples": [
+    {
+      "path": "servicelist_2017.db",
+      "size": 957440,
+      "sha256": "2b5c6fc4acb38cb780e68e77c04476e5dedc41ea4b41c78d59331a8beb82ab1a",
+      "status": "read_only_verified",
+      "channels": 2946,
+      "radio_channels": 455,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "ASTRA1 19.2°E": 1214,
+        "Hot Bird 13°E": 1732
+      }
+    },
+    {
+      "path": "servicelist_2021.db",
+      "size": 44032,
+      "sha256": "d7ab50498fa8fc86a10cd4c4b36b35dba96732f58dfeb88153d48a81fbbc2190",
+      "status": "read_only_verified",
+      "channels": 33,
+      "radio_channels": 9,
+      "favorite_channels": 33,
+      "source_list_counts": {
+        "Antenna": 33
+      }
+    }
+  ]
+}

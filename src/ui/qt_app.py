@@ -539,7 +539,7 @@ class ZapSnapWindow(QMainWindow):
         self.build_classification_page()
 
         catalog_page, cl = self._page('Uydu Kataloğu',
-            'Türksat başlangıç verileri ve doğrulanmış isteğe bağlı katalog güncellemeleri. Liste salt okunurdur.')
+            'TV/radyo kanal kataloğu ve ayrı dünya transponder kataloğu. Listeler salt okunurdur.')
         self.catalog_summary = QLabel('Yerel katalog yükleniyor…')
         self.catalog_summary.setObjectName('sectionHint')
         self.catalog_summary.setWordWrap(True)
@@ -560,6 +560,10 @@ class ZapSnapWindow(QMainWindow):
         actions.addWidget(catalog_export)
         actions.addStretch()
         cl.addLayout(actions)
+        from src.ui.qt_transponders import TransponderDialog
+        world_catalog = QPushButton('Dünya uydu transponderleri…')
+        world_catalog.clicked.connect(lambda: TransponderDialog(self).exec())
+        cl.addWidget(world_catalog)
         catalog_controls = QHBoxLayout()
         self.catalog_satellite = QComboBox()
         self.catalog_satellite.setAccessibleName('Uyduya göre filtrele')

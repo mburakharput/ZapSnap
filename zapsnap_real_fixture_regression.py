@@ -7,12 +7,13 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / 'data' / 'real-device-regression.json'
 
 
-def check(root, manifest=None, loader=None):
+def check(root, manifest=None, loader=None, *, expected_count=21):
     if manifest is None:
         manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
     if loader is None:
@@ -22,8 +23,8 @@ def check(root, manifest=None, loader=None):
     if root.is_symlink() or not root.is_dir():
         raise ValueError('Güvenli örnek klasörü gerekli.')
     samples = manifest.get('samples', [])
-    if len(samples) != 21 or len({item['path'] for item in samples}) != 21:
-        raise ValueError('21 sabit örnek bekleniyor.')
+    if len(samples) != expected_count or len({item['path'] for item in samples}) != expected_count:
+        raise ValueError(f'{expected_count} sabit örnek bekleniyor.')
     results=[]
     for item in samples:
         name=item['path']
@@ -50,16 +51,18 @@ def check(root, manifest=None, loader=None):
             # the two explicitly verified Philips exports.
             favorite_count=sum(bool(row.get('favorite')) for row in rows)
             radio_count=sum(row.get('attrs', {}).get('service_type') == 2 for row in rows)
-            source_lists={row.get('attrs', {}).get('source_list') for row in rows}
+            list_counts=Counter(row.get('attrs', {}).get('source_list') for row in rows)
+            source_lists=set(list_counts)
         except ValueError:
-            actual='unsupported_or_companion';count=0;favorite_count=0;radio_count=0;source_lists=set()
+            actual='unsupported_or_companion';count=0;favorite_count=0;radio_count=0;source_lists=set();list_counts={}
         except Exception:
             # Unexpected parser crashes are not classed as expected unsupported formats.
-            actual='parser_error';count=0;favorite_count=0;radio_count=0;source_lists=set()
+            actual='parser_error';count=0;favorite_count=0;radio_count=0;source_lists=set();list_counts={}
         status='pass' if (actual==item['status'] and count==item['channels']
                           and ('favorite_channels' not in item or favorite_count==item['favorite_channels'])
                           and ('radio_channels' not in item or radio_count==item['radio_channels'])
-                          and ('source_list' not in item or source_lists=={item['source_list']})) else 'parser_regression'
+                          and ('source_list' not in item or source_lists=={item['source_list']})
+                          and ('source_list_counts' not in item or list_counts==item['source_list_counts'])) else 'parser_regression'
         results.append({'path':name,'status':status,'channels':count})
     # Verify all passed sources again after the entire run, including companion
     # files that may have been read by a later import.
@@ -79,8 +82,9 @@ def check(root, manifest=None, loader=None):
 def main():
     parser=argparse.ArgumentParser(description='Read-only real-device fixture regression')
     parser.add_argument('--root',required=True,help='Local format-research folder')
+    parser.add_argument('--extended', action='store_true', help='Two pinned Hisense ServiceList samples')
     args=parser.parse_args()
-    results=check(args.root)
+    results=check(args.root, json.loads((ROOT / 'data' / 'extended-device-regression.json').read_text(encoding='utf-8')), expected_count=2) if args.extended else check(args.root)
     for result in results:
         print(f"{result['status']}: {result['path']}" +
               (f" ({result['channels']} channels)" if result.get('channels') else ''))

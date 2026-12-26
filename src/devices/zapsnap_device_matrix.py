@@ -15,7 +15,7 @@ CAPABILITIES = (
     Capability('Samsung', 'Tizen DVB SRV/SRV_DVB/CHNL SQLite veya ZIP', True, False, 'SCM desteklenmez'),
     Capability('LG', 'GlobalClone XML / legacybroadcast JSON-in-XML', True, False, 'İkili TLL desteklenmez'),
     Capability('TCL/Thomson', 'DtvData SQLite veya TAR', True, False, 'Üreticiye özgü başka şemalar doğrulanmadı'),
-    Capability('Hisense', 'svl_* tablolu channel.db', True, False, 'servicelist.db ve ikili BIN doğrulanmadı'),
+    Capability('Hisense', 'svl_* channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2', True, False, 'Diğer ServiceList yayın türleri ve ikili BIN doğrulanmadı'),
     Capability('Sony', 'SdbXml FormateVer 1.1.0 dizi şeması', True, False, 'Diğer XML sürümleri doğrulanmadı'),
     Capability('Sharp / belirli Hisense', 'Channel Name başlıklı kanal CSV', True, False, 'Başlıksız ve ikili biçimler doğrulanmadı'),
     Capability('VDR', 'channels.conf, en az 13 alan', True, False, 'Frekans birimleri kaynağa göre değişebilir'),

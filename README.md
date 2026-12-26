@@ -125,3 +125,10 @@ Dışa aktarımda etkin özgün dosyanın üzerine yazma engellenir.
 İki gerçek Panasonic DVB-S/C SVL örneği doğrulandı. Qt Cihaz Formatları
 sayfasında dosya içeriğinin salt okunur ön incelemesi bulunur; kanal adı önizlemesi
 isteğe bağlıdır. [Biçim desteği ve sınırlar](docs/PANASONIC-SVL.md).
+
+### Aşama 19 — Dünya uydu transponderleri ve Hisense ServiceList
+
+OpenPLi Enigma2 XML kataloğu ayrı bir salt okunur görünümde yüklenebilir;
+TV/radyo kanal adları için yetkili dünya verisi henüz bağlı değildir. Hisense/Loewe
+ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğrulandı.
+[Aşama 19](QT-Gecis-Asama19.md) · [Kalan cihaz biçimleri](docs/CIHAZ-BICIMLERI-YOL-HARITASI.md).

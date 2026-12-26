@@ -45,6 +45,16 @@ Yukarıdaki kayıt **yalnızca şema örneğidir**, herhangi bir gerçek uydu ya
 
 Veri sınırları: 32 MiB JSON ve en çok 150.000 kayıt. Kaynak şeması, tarih, zorunlu alanlar ve sayısal frekans doğrulanır. İndirme esnasında yönlendirmeler reddedilir; indirme yetkisi kod çalıştırma veya cihaz dosyası yazma yetkisine dönüşmez. Yerel önbellek atomik değiştirilir, kişisel uygulama veri dizinindedir.
 
+## Dünya transponder kataloğu (Aşama 19)
+
+**Uydu Kataloğu → Dünya uydu transponderleri…** ayrı bir salt okunur pencere açar.
+- Yerel Enigma2 `satellites.xml` içe aktarımı veya kullanıcı isteğiyle [OpenPLi/tuxbox-xml](https://github.com/OpenPLi/tuxbox-xml) kaynağından güncelleme.
+- Kaynak XML verisindeki uydu/bant adı, konum kodu, frekans, polarizasyon, sembol hızı, DVB sistemi, FEC ve modülasyon kodları korunur. Multistream gibi ek öznitelikler ayrıştırıcıda kaybolmaz.
+- 26 Aralık 2026 tarihinde alınan örnek: 209 uydu/bant kaydı, 3.293 transponder; SHA-256: `5a503e218e814cc6afb50758b0f15d1adf9cfd8a4f65e91a6378e1589f9cb0c9`. Katalog kaynak verileri paketle birlikte dağıtılmaz; ağ çağrısı yalnız kullanıcı tıkladığında gerçekleşir.
+- En çok 16 MiB ve 100.000 kayıt; DTD/entity ve yönlendirme kabul edilmez. Hatalı güncelleme önceki önbelleği korur. Kanal JSON önbelleğinden ayrı tutulur.
+- Konum kodları kaynakta bant ayrımı için bitişik değerler içerebilir; kesin orbital konum iddiası değildir. Frekanslar kaynakta kHz, tabloda MHz; sembol hızı kaynakta symbol/s, tabloda kSym/s.
+- Transponder bir taşıyıcıdır; TV/radyo kanal adı, SID veya şifreleme bilgisi bu XML’den çıkarılamaz. Bu pencere kanal kataloğu yerine geçmez.
+
 ## Henüz tamamlanmayanlar
 
 - Dünyadaki **bütün** TV/radyo frekansları için lisanslı, yetkili, doğrulanmış üretim veri kaynağı mevcut değildir. Akış URL'si bilerek boş bırakılmıştır.
