@@ -95,3 +95,27 @@ Hazır Windows sürümleri [Software Releases](https://github.com/mburakharput/S
 ## Lisans
 
 Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
+### PySide6 önizleme — son kaynakla uyumlu
+
+Qt önizlemesi güncel `ZapSnap-Son.zip` kaynak yapısına entegre edildi. Gelişmiş arama, kategori ve favori görünümü filtreleri, onaylı toplu düzenleme ve sıralama ile yerel Türksat frekans sütunları eklendi. Varsayılan Windows sürümü hâlâ Tk arayüzünü kullanıyor; ayrıntılar için [Qt geçiş notları](docs/QT-GECIS-ASAMA-1.md).
+
+### Qt geçişi — kanal analizi önizlemesi
+
+Deneysel `py zapsnap_qt.py` başlatıcısında **Kanal Analizi**, olası mükerrerleri salt okunur inceleme, `Ctrl+I` / `Ctrl+F`, pencere konumu kaydı ve eşzamanlı tema seçimleri eklendi. Windows GUI doğrulaması ve tam Tk özellik eşdeğerliği tamamlanmadığından varsayılan başlatıcı değiştirilmedi. Ayrıntılar: [Qt geçiş notları](docs/QT-GECIS-ASAMA-1.md).
+
+
+## Deneysel PySide6 arayüzü ve uydu kataloğu
+
+`Başlat.bat` yeni Qt arayüzünü açar (gereksinimler: `requirements-qt.txt`).
+Katalog JSON biçimi, periyodik güncelleme ayarları, veri güvenliği ve açık eksikler için
+[Uydu kataloğu güncelleme rehberine](docs/UYDU-KATALOG-GUNCELLEME.md)
+ve [Qt geçiş durumuna](docs/QT-TAMAMLAMA-DURUMU.md) bakınız.
+Kullanıcının kanal dosyası güncellemede otomatik değiştirilmez; dünya frekanslarının
+tamamını kapsayan üretim kaynağı henüz bağlı değildir.
+
+### Aşama 17 — Güvenli oturum kurtarma
+
+Qt önizlemesi, düzenlenmiş kanal listesini ve boyut sınırına sığan geri/ileri
+alma adımlarını ayrı bir yerel kurtarma kaydında korur. Eski Tk kaydı değiştirilmez.
+Dışa aktarımda etkin özgün dosyanın üzerine yazma engellenir.
+[Değişiklikler ve test kapsamı](QT-Gecis-Asama17.md).

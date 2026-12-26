@@ -95,3 +95,13 @@ Ready Windows builds are published in the [Software Releases](https://github.com
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+### PySide6 preview — rebased on latest source
+
+The optional Qt preview is integrated with the uploaded latest ZapSnap sources and now includes field-aware search, category/favorite filters, confirmed bulk edits and sorting, and a read-only local satellite frequency table. The default Windows build still uses Tk. See [migration details (Turkish)](docs/QT-GECIS-ASAMA-1.md).
+
+### Stage 17 — Safe session recovery
+
+Run the optional Qt preview using `Başlat.bat` on Windows. Recovery stores
+unsaved channels and bounded undo/redo history separately from legacy Tk data.
+Exporting over the active source file is refused. See [stage 17 notes (Turkish)](QT-Gecis-Asama17.md).
+The default packaged build remains Tk until Windows Qt acceptance testing is complete.
