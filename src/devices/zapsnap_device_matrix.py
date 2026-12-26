@@ -16,7 +16,7 @@ CAPABILITIES = (
     Capability('LG', 'GlobalClone XML/JSON; ikili ACT ve LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT', True, False, 'Diğer ikili firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı'),
     Capability('TCL/Thomson', 'DtvData SQLite veya TAR', True, False, 'Üreticiye özgü başka şemalar doğrulanmadı'),
     Capability('Hisense', 'svl_* channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2', True, False, 'Diğer ServiceList yayın türleri ve ikili BIN doğrulanmadı'),
-    Capability('Sony', 'SdbXml FormateVer 1.1.0 dizi şeması', True, False, 'Diğer XML sürümleri doğrulanmadı'),
+    Capability('Sony', 'SdbXml FormateVer 1.1.0, KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML', True, False, 'Bravia RF/favori verisi okunmaz; KDL polarizasyon ham kod; başka varyantlar doğrulanmadı'),
     Capability('Sharp / belirli Hisense', 'Channel Name başlıklı kanal CSV', True, False, 'Başlıksız ve ikili biçimler doğrulanmadı'),
     Capability('VDR', 'channels.conf, en az 13 alan', True, False, 'Frekans birimleri kaynağa göre değişebilir'),
     Capability('Enigma2/Dreamstar', 'lamedb v4 ve v5 DVB-S/S2 alt kümesi, belirli TAR ve standart DVB bouquet', True, False, 'v5 kablo/karasal desteklenmez; live_prog çözümlenmez; cihaza geri yazma yok'),
@@ -28,7 +28,7 @@ CAPABILITIES = (
     Capability('ChangHong', 'CMDB analog kablo (13092 bayt)', True, False, 'Dijital CMDB ve analog frekans eşlemesi doğrulanmadı'),
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Android uydu alıcıları', 'CHMAX v1 .chl JSON nesne akışı', True, False, 'Diğer sürümler ve marka/model varyantları doğrulanmadı'),
-    Capability('Toshiba', 'SL863G chmgt çok veritabanlı ZIP DVB-S/analog', True, False, 'Dolu DVB-C/T ve settingsDB doğrulanmadı'),
+    Capability('Toshiba', 'SL863G chmgt ZIP ve CLONE settingsDB SQLite DVB-S/analog', True, False, 'Dolu DVB-C/T ve settingsDB uydu bağlantısı/favori/şifreleme doğrulanmadı'),
     Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite ve eski Setup/Broadcast XML DVB-S/C/T', True, False, 'Eski XML ayrı favori eşlemesi/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok'),
 )
 

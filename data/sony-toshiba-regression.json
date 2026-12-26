@@ -1,0 +1,55 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "TestFiles_mediatek_sdb-cable.xml",
+      "size": 266958,
+      "sha256": "9946454a6bddbca7acf53ad884555486c720cbe43b7ec4d15f0fc56dac055f07",
+      "status": "read_only_verified",
+      "channels": 397,
+      "radio_channels": 150,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-C": 397
+      }
+    },
+    {
+      "path": "TestFiles_mediatek-sdb.xml",
+      "size": 262627,
+      "sha256": "8849df2a113c8137592f568775a34669458052e9224c73aea6d33e27b6dab98a",
+      "status": "read_only_verified",
+      "channels": 375,
+      "radio_channels": 138,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-C": 375
+      }
+    },
+    {
+      "path": "TestFiles_kdl_sdb-cable-sat.xml",
+      "size": 210995,
+      "sha256": "05e7ef548270214b8291c8325b5a63fc1546ee208da37d56997c9b2f6b110cc7",
+      "status": "read_only_verified",
+      "channels": 1399,
+      "radio_channels": 178,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-C": 38,
+        "DVB-S": 1361
+      }
+    },
+    {
+      "path": "TestFiles_settingsDB.db",
+      "size": 815104,
+      "sha256": "527cf07fb0600bdc31ad2cb548be636eb1350755ff3594ca40fe59316a92494a",
+      "status": "read_only_verified",
+      "channels": 496,
+      "radio_channels": 174,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-S": 480,
+        "analog": 16
+      }
+    }
+  ]
+}

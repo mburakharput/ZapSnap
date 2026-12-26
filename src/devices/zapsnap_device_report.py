@@ -82,6 +82,13 @@ def inspect_channel_source(path, *, include_preview=False):
             result['schema_version'] = 'CHMAX v1'
         elif family in ('Toshiba chmgt ZIP','Philips ChannelMap Setup/Broadcast XML'):
             result['schema_version'] = ', '.join(sorted(sources))
+        elif family == 'Sony KDL SdbXml 1.2.0':
+            result['schema_version'] = 'FormatVer 1.2.0 (CRC)'
+        elif family == 'Sony Bravia MediaTek XML (DVB-C)':
+            result['schema_version'] = 'MediaTek DVB-C XML'
+            result['warnings'].append('Serileştirilmiş RF/favori bölümü okunmadı; yalnızca açık servis alanları kullanıldı.')
+        elif family == 'Toshiba settingsDB SQLite':
+            result['schema_version'] = 'settingsDB DVB-S/analog'
         elif family == 'Grundig CONFIG XML':
             result['schema_version'] = 'CONFIG ' + ', '.join(sorted(sources))
         if any(a.get('name_missing') for a in attrs):

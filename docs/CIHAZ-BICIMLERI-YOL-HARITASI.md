@@ -11,9 +11,9 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 | 2 | Hisense / Loewe | ServiceList'in diğer yayın türleri ve firmware varyantları; HIS_DVB.BIN, SVL/TSL ikili |
 | 2 | Philips | ChannelMap 125/30 ve eski Setup/Broadcast XML dışında kalan sürümler ve ikili aileler |
 | 2 | Panasonic | PSDB ve diğer SVL firmware, DVB-T, analog, IP, Freesat |
-| 2 | Sony | SdbXml 1.1.0 dışında kalan sürümler ve MediaTek yapıları |
+| 2 | Sony | KDL 1.2.0 ve Bravia MediaTek DVB-C XML eklendi; diğer sürümler, MediaTek RF/favori ve DVB-S/T |
 | 2 | Enigma2 | lamedb v5 DVB-C/T, doğrulanmamış bouquet referansları |
-| 3 | Toshiba, Sharp, TCL/Thomson, Xiaomi | Toshiba chmgt DVB-S/analog eklendi; settingsDB ve diğer model biçimleri bekliyor |
+| 3 | Toshiba, Sharp, TCL/Thomson, Xiaomi | Toshiba chmgt ve settingsDB DVB-S/analog eklendi; diğer model biçimleri ve settingsDB bağlı uydu/favori bilgileri bekliyor |
 | 3 | Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcılar | BIN/UDF/DBM/SDX ve model/çipset bazlı dışa aktarımlar |
 
 ## Kabul koşulları (her şema için)
@@ -48,3 +48,7 @@ CRC doğrulamalı LG ACT/DVB-S TLL ve Grundig/ChangHong analog CMDB (7 gerçek d
 ## Aşama 24
 
 CHMAX v1, Philips eski Setup/Broadcast XML (DVB-S/C/T) ve Toshiba SL863G chmgt ZIP (DVB-S/analog) eklendi. [Aşama 24](../QT-Gecis-Asama24.md).
+
+## Aşama 25
+
+Sony KDL FormatVer 1.2.0 (CRC), Bravia MediaTek DVB-C açık XML ve Toshiba CLONE settingsDB SQLite DVB-S/analog eklendi. [Aşama 25](../QT-Gecis-Asama25.md).

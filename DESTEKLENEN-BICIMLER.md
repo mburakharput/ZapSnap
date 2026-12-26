@@ -8,7 +8,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | LG | GlobalClone XML/JSON; ikili ACT TLL; LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT | 4 XML/JSON + 10 ikili TLL | Diğer firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı; JSON favori eşlemesi henüz yok |
 | TCL / Thomson | PrograminfoTbl/MuxInfoTbl/AtrributeTbl içeren DtvData.db; bu dosyayı içeren TAR | 1 TAR | Firmware başına şema değişebilir; cihaz CRC geri yazımı yok |
 | Hisense / Loewe | svl_1..6 channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2 SQLite | 3 DB | Diğer ServiceList şemaları, HIS_DVB.BIN ve ikili SVL/TSL doğrulanmadı |
-| Sony | SdbRoot / FormateVer 1.1.0, dizi biçimli sdb.xml | 3 XML | Diğer FormatVer sürümleri ve yeni MediaTek yapısı kapsam dışı |
+| Sony | FormateVer 1.1.0, CRC doğrulamalı KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML | 6 XML | MediaTek iç RF/favori verisi ve diğer sürümler kapsam dışı; KDL polarizasyon ham kod |
 | Sharp / bazı Hisense, Grundig vb. | Channel Name ve Channel Number/LCN başlıklı DVB-S CSV | 3 CSV | LCN adlı alan bazı 3 sütunlu dosyalarda fiziksel indekstir; sıralama numarası varsayılmaz |
 | SatcoDX (Vestel/Regal/SEG dahil uygun şemalar) | SATCODX103/105 sabit genişlikli SDX | 2 SDX | Silva-Schneider ve Telefunken gerçek örneği; Vestel marka/model testi henüz yok |
 | SDX JSON / Izybox | CDX MSTDatabaseV1.00 nesne akışı | 1 SDX | Etkin favoriler ve diğer CDX sürümleri doğrulanmadı |
@@ -16,7 +16,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | ChangHong | CMDB analog kablo | 1 CMDB | Dijital CMDB ve analog frekans doğrulanmadı |
 | Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
 | Philips | ChannelMap 125 MtkChannelList XML, 30 Android TV SQLite, eski Setup/Broadcast XML DVB-S/C/T | 5 dolu + 1 boş örnek | Eski XML ayrı favori eşlemesi/polarizasyon doğrulanmadı; geri yazma yok |
-| Toshiba | SL863G chmgt üç veritabanlı ZIP DVB-S/analog | 1 ZIP | Dolu DVB-C/T ve settingsDB doğrulanmadı |
+| Toshiba | SL863G chmgt üç veritabanlı ZIP ve CLONE settingsDB SQLite DVB-S/analog | 1 ZIP + 1 SQLite | Dolu DVB-C/T, settingsDB uydu bağlantısı, favori ve şifreleme doğrulanmadı |
 | Android uydu alıcıları | CHMAX v1 .chl | 1 CHL | Diğer sürüm/marka varyantları doğrulanmadı |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
 | Dreamstar Master 4K | enigma_db/lamedb v4 içeren TAR, bağımsız lamedb v4 | Kullanıcının yedeği | live_prog ve dolu favori grupları henüz desteklenmiyor |

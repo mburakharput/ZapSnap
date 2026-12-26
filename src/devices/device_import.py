@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -389,6 +389,7 @@ def load_device_file(path):
         if any(Path(str(p)+suffix).exists() for suffix in ('-wal', '-shm')): raise ValueError('WAL/SHM yan dosyası var; tamamlanmış bağımsız cihaz dışa aktarımı gerekli.')
         with memory_db(blob) as c: names=tables(c)
         sqlite_readers = (
+            Reader('toshiba-settingsdb',toshiba_settings.FAMILY,toshiba_settings.matches,toshiba_settings.read_settings),
             Reader("hisense-servicelist", SERVICELIST_FAMILY, matches_servicelist, read_servicelist),
             Reader('panasonic-svl', PANASONIC_FAMILY,
                    lambda n: {'SVL', 'TSL'} <= n, read_svl),
@@ -418,6 +419,8 @@ def load_device_file(path):
     elif blob.lstrip().startswith(b'<') or blob.startswith((b'\xff\xfe',b'\xfe\xff')) or blob.startswith(b'\xef\xbb\xbf<'):
         root=xml_root(blob)
         xml_readers = (
+            Reader('sony-kdl-120',sony_new.KDL_FAMILY,sony_new.kdl_matches,lambda r:sony_new.read_kdl(r,blob)),
+            Reader('sony-bravia-mtk',sony_new.MTK_FAMILY,sony_new.mtk_matches,sony_new.read_mtk),
             Reader('philips-legacy-channelmap',philips_channelmap.FAMILY,philips_channelmap.matches,philips_channelmap.read_map),
             Reader('grundig-config',grundig_config.FAMILY,grundig_config.matches,grundig_config.read_config),
             Reader('lg-legacybroadcast', 'LG GlobalClone JSON-in-XML TLL',
@@ -430,7 +433,8 @@ def load_device_file(path):
                    lambda r: r.tag == 'SdbRoot' and r.findtext('./SdbXml/FormateVer') == '1.1.0',
                    sony_xml),
             Reader('philips-mtk-125', 'Philips ChannelMap 125 MtkChannelList XML',
-                   matches_mtk, lambda r: read_mtk(r, channel)),
+                   lambda r: matches_mtk(r) and (r.find('internal') is None or
+                       sony_new.java_header(r).startswith(sony_new.JAVA_MAGIC+b'sr\x00Vcom.mediatek.dtv.')), lambda r: read_mtk(r, channel)),
         )
         rows, family = run_reader(xml_readers, root, root)
         result = finish(rows, family)

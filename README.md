@@ -156,3 +156,7 @@ filtrelenmiş CSV, isteğe bağlı 24 saatlik kontrol ve eski/eksik çevrimiçi 
 ### Aşama 24 — CHMAX, Philips ve Toshiba
 
 CHMAX v1, Philips Setup/Broadcast XML ve Toshiba chmgt ZIP okuyucuları: 6 gerçek örnek regresyonu. [Ayrıntılar](QT-Gecis-Asama24.md).
+
+### Aşama 25 — Sony KDL, Bravia ve Toshiba settingsDB
+
+KDL CRC, MediaTek Sony/Philips ayrımı ve Toshiba salt okunur settingsDB; 4 yeni gerçek örnek. [Ayrıntılar](QT-Gecis-Asama25.md).

@@ -87,10 +87,13 @@ def main():
     parser.add_argument('--sdx-config', action='store_true', help='Six pinned SDX and Grundig CONFIG samples')
     parser.add_argument('--lg-sat-cmdb', action='store_true', help='Seven pinned LG satellite TLL and CMDB analog samples')
     parser.add_argument('--legacy-device',action='store_true',help='Six pinned CHMAX, Philips and Toshiba examples')
+    parser.add_argument('--sony-toshiba',action='store_true',help='Four pinned Sony and Toshiba exports')
     args=parser.parse_args()
-    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device))>1:
+    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device,args.sony_toshiba))>1:
         parser.error('Select one fixture set.')
-    if args.legacy_device:
+    if args.sony_toshiba:
+        results=check(args.root,json.loads((ROOT / 'data' / 'sony-toshiba-regression.json').read_text(encoding='utf-8')),expected_count=4)
+    elif args.legacy_device:
         results=check(args.root,json.loads((ROOT / 'data' / 'legacy-device-regression.json').read_text(encoding='utf-8')),expected_count=6)
     elif args.lg_sat_cmdb:
         results=check(args.root, json.loads((ROOT / 'data' / 'lg-sat-cmdb-regression.json').read_text(encoding='utf-8')), expected_count=7)
