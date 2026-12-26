@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/OpenPLi/tuxbox-xml/blob/177431b55402f597bc735967667390b199a9d3e1/xml/satellites.xml",
+  "sha256": "5a503e218e814cc6afb50758b0f15d1adf9cfd8a4f65e91a6378e1589f9cb0c9",
+  "declared_date": "2026-12-26T08:34:03",
+  "satellite_band_count": 209,
+  "transponder_count": 3293,
+  "systems": {
+    "DVB-S": 628,
+    "DVB-S2": 2665
+  },
+  "polarizations": {
+    "H": 1415,
+    "V": 1312,
+    "R": 292,
+    "L": 274
+  }
+}

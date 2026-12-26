@@ -1,9 +1,14 @@
-"""Independent Enigma2 worldwide transponder catalog; never invents services."""
-from dataclasses import dataclass
+"""Independent Enigma2 RF catalog; no channel names are inferred from RF data."""
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+import csv
 import hashlib
+import io
+import json
 import os
+import re
 import tempfile
 import xml.etree.ElementTree as ET
 
@@ -12,6 +17,8 @@ from src.satellites.catalog import cache_path, CatalogError
 SOURCE = 'https://raw.githubusercontent.com/OpenPLi/tuxbox-xml/master/xml/satellites.xml'
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 100_000
+CHECK_INTERVAL = 24 * 60 * 60
+SOURCE_LABELS = {'local': 'Yerel XML', 'openpli': 'OpenPLi/tuxbox-xml', 'unknown': 'Kaynağı kaydedilmemiş XML'}
 
 
 @dataclass(frozen=True)
@@ -31,6 +38,22 @@ class Transponder:
 class TransponderCatalog:
     rows: tuple
     checksum: str
+    declared_date: str = ''
+    source: str = 'unknown'
+    checked_at: str = ''
+
+
+def declared_date(xml):
+    # Upstream timestamp is a declaration in an XML comment, not a signed
+    # creation time or timezone-qualified broadcast measurement.
+    head = xml.split('<satellites', 1)[0][:8192]
+    match = re.search(r'File created on (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?=\s|-->)', head)
+    if match:
+        try:
+            return datetime.fromisoformat(match.group(1)).isoformat(timespec='seconds')
+        except ValueError:
+            pass
+    return ''
 
 
 def parse_transponders(raw: bytes) -> TransponderCatalog:
@@ -47,8 +70,7 @@ def parse_transponders(raw: bytes) -> TransponderCatalog:
         for sat in root:
             name = sat.attrib['name'].strip()
             position = int(sat.attrib['position'])
-            # OpenPLi uses tenths of a degree with adjacent band slots
-            # (e.g. 1801); preserve these source values without rounding.
+            # Source may use adjacent band slots, e.g. 1801.
             if sat.tag != 'sat' or not name or len(name) > 250 or not -1801 <= position <= 1801:
                 raise CatalogError('Geçersiz uydu kaydı.')
             for tp in sat:
@@ -60,6 +82,8 @@ def parse_transponders(raw: bytes) -> TransponderCatalog:
                 system = int(tp.attrib.get('system', '0'))
                 if not 100_000 <= freq <= 100_000_000 or not 1 <= rate <= 200_000_000 or pol not in range(4) or system not in range(3):
                     raise CatalogError('Geçersiz transponder parametresi.')
+                if len(tp.attrib) > 64 or any(len(k)>80 or len(v)>300 for k,v in tp.attrib.items()):
+                    raise CatalogError('Transponder öznitelik sınırı aşıldı.')
                 rows.append(Transponder(name, position, freq, rate, ('H','V','L','R')[pol],
                                         ('DVB-S','DVB-S2','DVB-S2X')[system],
                                         tp.attrib.get('fec_inner', ''), tp.attrib.get('modulation', ''),
@@ -68,7 +92,7 @@ def parse_transponders(raw: bytes) -> TransponderCatalog:
                     raise CatalogError('Transponder kayıt sınırı aşıldı.')
         if not rows:
             raise CatalogError('XML kataloğunda transponder bulunamadı.')
-        return TransponderCatalog(tuple(rows), hashlib.sha256(raw).hexdigest())
+        return TransponderCatalog(tuple(rows), hashlib.sha256(raw).hexdigest(), declared_date(xml))
     except (ET.ParseError, UnicodeError, KeyError, ValueError) as exc:
         if isinstance(exc, CatalogError):
             raise
@@ -84,26 +108,84 @@ def read_file(path):
         return file.read(MAX_BYTES + 1)
 
 
-def install_transponders(raw, dest=None):
-    result = parse_transponders(raw)
-    dest = Path(dest) if dest is not None else transponder_path()
+def metadata_path(dest):
+    return Path(dest).with_name(Path(dest).name + '.meta.json')
+
+
+def atomic_write(dest, data):
     dest.parent.mkdir(parents=True, exist_ok=True)
     temp = None
     try:
         with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as file:
             temp = Path(file.name)
-            file.write(raw)
+            file.write(data)
             file.flush()
             os.fsync(file.fileno())
         os.replace(temp, dest)
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
-    return result
 
 
-def load_transponders():
-    return parse_transponders(read_file(transponder_path()))
+def load_transponders(dest=None):
+    dest = Path(dest) if dest is not None else transponder_path()
+    result = parse_transponders(read_file(dest))
+    # Ignore missing, stale, corrupt or mismatched metadata. XML remains usable.
+    try:
+        with metadata_path(dest).open('rb') as stream:
+            meta = json.loads(stream.read(4097))
+        if not isinstance(meta, dict) or meta.get('sha256') != result.checksum:
+            return result
+        source, checked = meta.get('source'), meta.get('checked_at')
+        moment = datetime.fromisoformat(checked)
+        if source not in ('local', 'openpli') or moment.tzinfo is None or moment > datetime.now(timezone.utc):
+            return result
+        return replace(result, source=source, checked_at=checked)
+    except (OSError, ValueError, TypeError, OverflowError):
+        return result
+
+
+def guard_online_update(previous, candidate):
+    """Prevent silent online rollback/large partial responses; local import is explicit."""
+    if previous is None or previous.source != 'openpli':
+        return
+    if previous.declared_date and not candidate.declared_date:
+        raise CatalogError('Çevrimiçi kaynak üretim tarihi kayboldu.')
+    if previous.declared_date and candidate.declared_date < previous.declared_date:
+        raise CatalogError('Çevrimiçi kaynak önceki katalogdan daha eski.')
+    # A structurally valid but drastically reduced worldwide feed may be partial.
+    if len(previous.rows) >= 100 and len(candidate.rows) * 10 < len(previous.rows) * 7:
+        raise CatalogError('Çevrimiçi katalog kayıt sayısı olağan dışı azaldı; önceki katalog korundu.')
+    old_slots = {(r.satellite, r.position) for r in previous.rows}
+    new_slots = {(r.satellite, r.position) for r in candidate.rows}
+    if len(old_slots) >= 20 and len(new_slots) * 10 < len(old_slots) * 7:
+        raise CatalogError('Çevrimiçi katalog uydu/bant kapsamı olağan dışı azaldı.')
+
+
+def install_transponders(raw, dest=None, *, source='local'):
+    if source not in ('local', 'openpli'):
+        raise ValueError('Bilinmeyen katalog kaynağı.')
+    result = parse_transponders(raw)
+    dest = Path(dest) if dest is not None else transponder_path()
+    if source == 'openpli':
+        try:
+            previous = load_transponders(dest)
+        except (OSError, CatalogError):
+            previous = None
+        guard_online_update(previous, result)
+    checked = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    atomic_write(dest, raw)
+    meta = dict(source=source, checked_at=checked, sha256=result.checksum)
+    try:
+        atomic_write(metadata_path(dest), json.dumps(meta, ensure_ascii=True).encode('utf-8'))
+    except OSError:
+        # The catalog was already committed; do not claim durable provenance.
+        try:
+            metadata_path(dest).unlink(missing_ok=True)
+        except OSError:
+            pass
+        return result
+    return replace(result, source=source, checked_at=checked)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -111,7 +193,53 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def download_transponders():
-    # Explicit button only. Fixed HTTPS destination; no arbitrary URLs or redirects.
-    with build_opener(NoRedirect()).open(Request(SOURCE, headers={'User-Agent': 'ZapSnap'}), timeout=20) as response:
-        return install_transponders(response.read(MAX_BYTES + 1))
+def download_transponders(dest=None, *, opener=None):
+    # Fixed HTTPS destination; no arbitrary URLs or redirects.
+    if opener is None:
+        opener = build_opener(NoRedirect()).open
+    with opener(Request(SOURCE, headers={'User-Agent': 'ZapSnap', 'Accept': 'application/xml,text/xml'}), timeout=20) as response:
+        return install_transponders(response.read(MAX_BYTES + 1), dest, source='openpli')
+
+
+def check_due(last_attempt, now):
+    """Persist an attempt time so closing/reopening doesn't hammer the source."""
+    try:
+        last = int(last_attempt)
+    except (TypeError, ValueError, OverflowError):
+        return True
+    return last > now or now - last >= CHECK_INTERVAL
+
+
+def satellite_options(rows):
+    return sorted({(r.satellite, r.position) for r in rows}, key=lambda item:(item[1],item[0].casefold()))
+
+
+def matching_rows(rows, *, satellite=None, system='', polarization='', search=''):
+    """AND filters; free text matches RF attributes, not invented service names."""
+    words = search.casefold().strip().split()
+    for row in rows:
+        if satellite is not None and (row.satellite,row.position) != satellite:
+            continue
+        if system and row.system != system:
+            continue
+        if polarization and row.polarization != polarization:
+            continue
+        haystack = f'{row.satellite} {row.position} {row.frequency_khz/1000:g} {row.frequency_khz} {row.symbol_rate/1000:g} {row.symbol_rate} {row.system} {row.polarization} {row.fec_code} {row.modulation_code}'.casefold()
+        if all(word in haystack for word in words):
+            yield row
+
+
+def csv_value(value):
+    text = str(value)
+    return "'" + text if text.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')) else text
+
+
+def export_transponders_csv(rows):
+    """Preserve raw RF values and extra XML fields in a spreadsheet-safe file."""
+    output = io.StringIO(newline='')
+    writer = csv.writer(output)
+    writer.writerow(('satellite','position_code','frequency_khz','symbol_rate','polarization','system','fec_code','modulation_code','xml_attributes_json'))
+    for r in rows:
+        writer.writerow((csv_value(r.satellite),r.position,r.frequency_khz,r.symbol_rate,r.polarization,r.system,
+                         csv_value(r.fec_code),csv_value(r.modulation_code),json.dumps(dict(r.attributes),ensure_ascii=False,sort_keys=True)))
+    return output.getvalue()

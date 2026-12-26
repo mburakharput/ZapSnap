@@ -110,8 +110,8 @@ Deneysel `py zapsnap_qt.py` başlatıcısında **Kanal Analizi**, olası mükerr
 Katalog JSON biçimi, periyodik güncelleme ayarları, veri güvenliği ve açık eksikler için
 [Uydu kataloğu güncelleme rehberine](docs/UYDU-KATALOG-GUNCELLEME.md)
 ve [Qt geçiş durumuna](docs/QT-TAMAMLAMA-DURUMU.md) bakınız.
-Kullanıcının kanal dosyası güncellemede otomatik değiştirilmez; dünya frekanslarının
-tamamını kapsayan üretim kaynağı henüz bağlı değildir.
+Kullanıcının kanal dosyası güncellemede otomatik değiştirilmez. Dünya RF transponderleri
+OpenPLi üzerinden ayrı görüntülenir; küresel TV/radyo hizmet adları için yetkili üretim kaynağı henüz bağlı değildir.
 
 ### Aşama 17 — Güvenli oturum kurtarma
 
@@ -146,3 +146,9 @@ ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğru
 ### Aşama 22 — LG DVB-S TLL ve analog CMDB
 
 5 LG TLL ile 2 Grundig/ChangHong CMDB örneği salt okunur doğrulandı. [Ayrıntılar](QT-Gecis-Asama22.md).
+
+### Aşama 23 — Dünya uydu kataloğu
+
+Kaynak ve tarih bilgisi, uydu/bant, sistem, polarizasyon ve metin filtreleri,
+filtrelenmiş CSV, isteğe bağlı 24 saatlik kontrol ve eski/eksik çevrimiçi katalog koruması.
+[Doğrulama ve sınırlar](QT-Gecis-Asama23.md).

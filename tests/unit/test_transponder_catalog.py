@@ -27,3 +27,80 @@ class TransponderTests(unittest.TestCase):
             with self.assertRaises(CatalogError):
                 install_transponders(b'<invalid/>', dest)
             self.assertEqual(dest.read_bytes(), XML)
+
+
+class WorldCatalogTests(unittest.TestCase):
+    def test_source_metadata_and_digest_binding(self):
+        from src.satellites.transponders import load_transponders, metadata_path
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=Path(tmp)/'catalog.xml'
+            parsed=install_transponders(XML,dest)
+            self.assertEqual(parsed.source,'local')
+            self.assertTrue(parsed.checked_at)
+            self.assertEqual(load_transponders(dest),parsed)
+            dest.write_bytes(XML.replace(b'Example',b'Changed'))
+            self.assertEqual(load_transponders(dest).source,'unknown')
+            metadata_path(dest).write_text('[]')
+            self.assertEqual(load_transponders(dest).source,'unknown')
+
+    def test_online_download_fixed_destination_and_rollback(self):
+        import io
+        from src.satellites.transponders import download_transponders, SOURCE
+        first=b'<!-- File created on 2026-12-26T08:34:03 -->'+XML
+        older=first.replace(b'2026-12-26',b'2026-12-25')
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=Path(tmp)/'catalog.xml'
+            def open_fixture(req,timeout):
+                self.assertEqual(req.full_url,SOURCE)
+                self.assertEqual(timeout,20)
+                return io.BytesIO(first)
+            result=download_transponders(dest,opener=open_fixture)
+            self.assertEqual(result.source,'openpli')
+            self.assertEqual(result.declared_date,'2026-12-26T08:34:03')
+            with self.assertRaises(CatalogError):
+                download_transponders(dest,opener=lambda *_args,**_kw:io.BytesIO(older))
+            with self.assertRaises(CatalogError):
+                download_transponders(dest,opener=lambda *_args,**_kw:io.BytesIO(XML))
+            self.assertEqual(dest.read_bytes(),first)
+            # An explicit local import need not be newer than the online cache.
+            install_transponders(older,dest)
+            self.assertEqual(dest.read_bytes(),older)
+
+    def test_partial_online_catalog_rejected(self):
+        from src.satellites.transponders import load_transponders
+        first=XML.replace(b'</sat>',(b'<transponder frequency="12010000" symbol_rate="27500000" polarization="1"/>'*110)+b'</sat>')
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=Path(tmp)/'catalog.xml'
+            install_transponders(first,dest,source='openpli')
+            with self.assertRaises(CatalogError):
+                install_transponders(XML,dest,source='openpli')
+            self.assertEqual(load_transponders(dest).checksum,parse_transponders(first).checksum)
+
+    def test_filter_and_preserve_csv_units_and_multistream(self):
+        import csv
+        import io
+        from src.satellites.transponders import matching_rows, satellite_options, export_transponders_csv
+        xml=XML.replace(b'</satellites>',b'<sat name="=Other" position="-130"><transponder frequency="11000000" symbol_rate="30000000" polarization="1" /></sat></satellites>')
+        rows=parse_transponders(xml).rows
+        self.assertEqual(satellite_options(rows),[('=Other',-130),('Example',420)])
+        filtered=tuple(matching_rows(rows,satellite=('Example',420),system='DVB-S2',polarization='H',search='example 12000'))
+        self.assertEqual(len(filtered),1)
+        self.assertEqual(tuple(matching_rows(rows,system='DVB-S2',polarization='V')),())
+        exported=list(csv.DictReader(io.StringIO(export_transponders_csv(rows))))
+        self.assertEqual(exported[0]['frequency_khz'],'12000000')
+        self.assertEqual(exported[0]['symbol_rate'],'27500000')
+        self.assertIn('"is_id": "5"',exported[0]['xml_attributes_json'])
+        self.assertEqual(exported[1]['satellite'],"'=Other")
+        self.assertEqual(exported[1]['position_code'],'-130')
+
+    def test_check_interval_and_missing_or_future_timestamp(self):
+        from src.satellites.transponders import check_due, CHECK_INTERVAL
+        self.assertTrue(check_due(None,100000))
+        self.assertFalse(check_due(100000,100000+CHECK_INTERVAL-1))
+        self.assertTrue(check_due(100000,100000+CHECK_INTERVAL))
+        self.assertTrue(check_due(100001,100000))
+
+    def test_untrusted_xml_date_and_attribute_limits(self):
+        self.assertEqual(parse_transponders(b'<!-- File created on 2026-02-31T00:00:00 -->'+XML).declared_date,'')
+        with self.assertRaises(CatalogError):
+            parse_transponders(XML.replace(b'is_id="5"',b'is_id="'+b'X'*301+b'"'))
