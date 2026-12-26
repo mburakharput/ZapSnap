@@ -2156,7 +2156,7 @@ class App(TkinterDnD.Tk):
         return COPY
 
     def open_file(self):
-        path=filedialog.askopenfilename(filetypes=[('Kanal listeleri','*.m3u *.m3u8 *.csv *.json *.tar *.db *.dat *.zip *.scm *.tll *.xml *.conf *.bin *.sdx *.dbm'),('Tüm dosyalar','*.*')])
+        path=filedialog.askopenfilename(filetypes=[('Kanal listeleri','*.m3u *.m3u8 *.csv *.json *.tar *.db *.dat *.zip *.scm *.tll *.xml *.conf *.bin *.sdx *.dbm *.chl'),('Tüm dosyalar','*.*')])
         if path:
             self._open_path(path)
 

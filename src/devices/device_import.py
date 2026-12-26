@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -367,7 +367,10 @@ def load_device_file(path):
         for name,b in candidates:
             with memory_db(b) as c: known={'SRV','SRV_DVB','CHNL'}<=tables(c)
             if known: rows.extend(samsung_db(b,name))
-        if samsung_scm.matches(members):
+        if toshiba_chmgt.matches(members):
+            if rows or samsung_scm.matches(members):raise ValueError('Belirsiz karma Toshiba arşivi.')
+            result=finish(toshiba_chmgt.read_zip(members),toshiba_chmgt.FAMILY)
+        elif samsung_scm.matches(members):
             if rows:
                 raise ValueError('Belirsiz karma SCM/Tizen arşivi.')
             result=finish(samsung_scm.read_scm(members), samsung_scm.FAMILY)
@@ -408,11 +411,14 @@ def load_device_file(path):
         result = finish(rows, family)
     elif satcodx.text_matches(blob):
         result=finish(satcodx.read_text(blob),satcodx.TEXT_FAMILY)
+    elif chmax.matches(blob):
+        result=finish(chmax.read_chmax(blob),chmax.FAMILY)
     elif satcodx.json_matches(blob):
         result=finish(satcodx.read_json(blob),satcodx.JSON_FAMILY)
     elif blob.lstrip().startswith(b'<') or blob.startswith((b'\xff\xfe',b'\xfe\xff')) or blob.startswith(b'\xef\xbb\xbf<'):
         root=xml_root(blob)
         xml_readers = (
+            Reader('philips-legacy-channelmap',philips_channelmap.FAMILY,philips_channelmap.matches,philips_channelmap.read_map),
             Reader('grundig-config',grundig_config.FAMILY,grundig_config.matches,grundig_config.read_config),
             Reader('lg-legacybroadcast', 'LG GlobalClone JSON-in-XML TLL',
                    lambda r: r.tag == 'TLLDATA' and r.find('./CHANNEL/legacybroadcast') is not None,

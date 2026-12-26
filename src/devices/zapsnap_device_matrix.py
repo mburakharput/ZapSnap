@@ -27,7 +27,9 @@ CAPABILITIES = (
     Capability('Grundig', 'My_Channellist CONFIG XML DVB-S/C ve analog C; CMDB analog C', True, False, 'Dolu DVB-T/analog T, dijital CMDB ve diğer model şemaları doğrulanmadı'),
     Capability('ChangHong', 'CMDB analog kablo (13092 bayt)', True, False, 'Dijital CMDB ve analog frekans eşlemesi doğrulanmadı'),
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
-    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 Android TV channels SQLite', True, False, 'Yalnızca bu iki örnek şema; Favorite.xml/list.db bağımsız kanal kaynağı değildir; geri yazma yok'),
+    Capability('Android uydu alıcıları', 'CHMAX v1 .chl JSON nesne akışı', True, False, 'Diğer sürümler ve marka/model varyantları doğrulanmadı'),
+    Capability('Toshiba', 'SL863G chmgt çok veritabanlı ZIP DVB-S/analog', True, False, 'Dolu DVB-C/T ve settingsDB doğrulanmadı'),
+    Capability('Philips', 'ChannelMap 125 MtkChannelList.xml, 30 Android TV SQLite ve eski Setup/Broadcast XML DVB-S/C/T', True, False, 'Eski XML ayrı favori eşlemesi/polarizasyon ve diğer varyantlar doğrulanmadı; geri yazma yok'),
 )
 
 

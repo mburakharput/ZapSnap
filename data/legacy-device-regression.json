@@ -1,0 +1,78 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "TestFiles_musa.chl",
+      "size": 48692,
+      "sha256": "a6576ca74988f8e4473f82e36b61f60e7a43480fb148fd5d0ac55d6d4f226a9b",
+      "status": "read_only_verified",
+      "channels": 80,
+      "radio_channels": 20,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "TV": 60,
+        "Radio": 20
+      }
+    },
+    {
+      "path": "TestFiles_Toshiba-SL863G.zip",
+      "size": 69686,
+      "sha256": "bb81258bb204a4f88f78825f2a4548baeb86fb95f6efa485bbfc61444380fcd7",
+      "status": "read_only_verified",
+      "channels": 511,
+      "radio_channels": 172,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-S:TV": 338,
+        "DVB-S:Radio": 172,
+        "analog": 1
+      }
+    },
+    {
+      "path": "channellib_DVBC.xml",
+      "size": 354447,
+      "sha256": "3f25bd95325cd234db2b52f61172c17d9529cce83f109908e4eef40179ea51db",
+      "status": "read_only_verified",
+      "channels": 459,
+      "radio_channels": 101,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-C": 459
+      }
+    },
+    {
+      "path": "channellib_DVBT.xml",
+      "size": 35964,
+      "sha256": "bfb04c86ee89bac0b5ca27fedaff00fedd2a9b0ad07579b2f9da32759632731e",
+      "status": "read_only_verified",
+      "channels": 46,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-T": 46
+      }
+    },
+    {
+      "path": "s2channellib_DVBS.xml",
+      "size": 293772,
+      "sha256": "b9be7a257f01accd0536aecf61bcf38f290e6d9b35be63a8c170491a893cf82f",
+      "status": "read_only_verified",
+      "channels": 502,
+      "radio_channels": 152,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-S": 502
+      }
+    },
+    {
+      "path": "s2channellib_DVBSall.xml",
+      "size": 112,
+      "sha256": "4ecf1168e31592d1e46d039ef95db448bc9032855daea4ea2df80dc86e8d48e3",
+      "status": "unsupported_or_companion",
+      "channels": 0,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {}
+    }
+  ]
+}

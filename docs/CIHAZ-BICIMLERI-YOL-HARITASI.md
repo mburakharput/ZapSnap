@@ -9,11 +9,11 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 | 1 | Vestel / Regal / SEG | Özgün BIN/DBM, diğer SDX biçimleri ve doğrudan Vestel örneği; SATCODX103/105 şeması eklendi |
 | 1 | Arçelik / Beko / Grundig | İkili ve DB biçimleri, diğer XML; Grundig CONFIG DVB-S/C ve analog C ile Grundig/ChangHong analog CMDB eklendi |
 | 2 | Hisense / Loewe | ServiceList'in diğer yayın türleri ve firmware varyantları; HIS_DVB.BIN, SVL/TSL ikili |
-| 2 | Philips | ChannelMap 125/30 dışında kalan ChannelMap sürümleri ve ikili aileler |
+| 2 | Philips | ChannelMap 125/30 ve eski Setup/Broadcast XML dışında kalan sürümler ve ikili aileler |
 | 2 | Panasonic | PSDB ve diğer SVL firmware, DVB-T, analog, IP, Freesat |
 | 2 | Sony | SdbXml 1.1.0 dışında kalan sürümler ve MediaTek yapıları |
 | 2 | Enigma2 | lamedb v5 DVB-C/T, doğrulanmamış bouquet referansları |
-| 3 | Toshiba, Sharp, TCL/Thomson, Xiaomi | Mevcut tanınan şemalar dışındaki model bazlı biçimler |
+| 3 | Toshiba, Sharp, TCL/Thomson, Xiaomi | Toshiba chmgt DVB-S/analog eklendi; settingsDB ve diğer model biçimleri bekliyor |
 | 3 | Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcılar | BIN/UDF/DBM/SDX ve model/çipset bazlı dışa aktarımlar |
 
 ## Kabul koşulları (her şema için)
@@ -44,3 +44,7 @@ SATCODX103/105, CDX JSON V100 ve Grundig CONFIG XML DVB-S/C + analog C okuyucula
 ## Aşama 22
 
 CRC doğrulamalı LG ACT/DVB-S TLL ve Grundig/ChangHong analog CMDB (7 gerçek dosya). [Aşama 22](../QT-Gecis-Asama22.md). Dijital CMDB ve diğer firmware örnekleri bekleniyor.
+
+## Aşama 24
+
+CHMAX v1, Philips eski Setup/Broadcast XML (DVB-S/C/T) ve Toshiba SL863G chmgt ZIP (DVB-S/analog) eklendi. [Aşama 24](../QT-Gecis-Asama24.md).

@@ -152,3 +152,7 @@ ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğru
 Kaynak ve tarih bilgisi, uydu/bant, sistem, polarizasyon ve metin filtreleri,
 filtrelenmiş CSV, isteğe bağlı 24 saatlik kontrol ve eski/eksik çevrimiçi katalog koruması.
 [Doğrulama ve sınırlar](QT-Gecis-Asama23.md).
+
+### Aşama 24 — CHMAX, Philips ve Toshiba
+
+CHMAX v1, Philips Setup/Broadcast XML ve Toshiba chmgt ZIP okuyucuları: 6 gerçek örnek regresyonu. [Ayrıntılar](QT-Gecis-Asama24.md).

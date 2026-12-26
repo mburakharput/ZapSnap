@@ -78,6 +78,10 @@ def inspect_channel_source(path, *, include_preview=False):
             result['schema_version'] = ', '.join(sorted(sources))
         elif family == 'SDX CDX JSON V100':
             result['schema_version'] = 'CDX V100'
+        elif family == 'CHMAX v1 JSON':
+            result['schema_version'] = 'CHMAX v1'
+        elif family in ('Toshiba chmgt ZIP','Philips ChannelMap Setup/Broadcast XML'):
+            result['schema_version'] = ', '.join(sorted(sources))
         elif family == 'Grundig CONFIG XML':
             result['schema_version'] = 'CONFIG ' + ', '.join(sorted(sources))
         if any(a.get('name_missing') for a in attrs):

@@ -15,7 +15,9 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Grundig | CONFIG XML (DVB-S/C ve analog C); CMDB analog C | 2 dolu + 1 boş XML; 1 CMDB | Dolu DVB-T, analog T ve dijital CMDB doğrulanmadı |
 | ChangHong | CMDB analog kablo | 1 CMDB | Dijital CMDB ve analog frekans doğrulanmadı |
 | Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
-| Philips | ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 tv.db Android TV channels şeması | 2 gerçek dosya | Favorite.xml/list.db tek başına kanal verisi değil; geri yazma yok |
+| Philips | ChannelMap 125 MtkChannelList XML, 30 Android TV SQLite, eski Setup/Broadcast XML DVB-S/C/T | 5 dolu + 1 boş örnek | Eski XML ayrı favori eşlemesi/polarizasyon doğrulanmadı; geri yazma yok |
+| Toshiba | SL863G chmgt üç veritabanlı ZIP DVB-S/analog | 1 ZIP | Dolu DVB-C/T ve settingsDB doğrulanmadı |
+| Android uydu alıcıları | CHMAX v1 .chl | 1 CHL | Diğer sürüm/marka varyantları doğrulanmadı |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
 | Dreamstar Master 4K | enigma_db/lamedb v4 içeren TAR, bağımsız lamedb v4 | Kullanıcının yedeği | live_prog ve dolu favori grupları henüz desteklenmiyor |
 | Genel listeler | M3U/M3U8, uygulamanın kanal JSON/CSV yapısı | Mevcut kontroller | Her JSON/CSV dosyası kanal listesi sayılmaz |
@@ -34,7 +36,7 @@ Dosyayı pencereye bırakın veya Aç düğmesine basın. Uzantıdan bağımsız
 
 ## Henüz desteklenmeyen önemli aileler
 
-Samsung SCM 1001/1101 ve diğer haritalar; LG diğer ikili TLL firmware şemaları; Hisense diğer ServiceList şemaları/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan özel model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
+Samsung SCM 1001/1101 ve diğer haritalar; LG diğer ikili TLL firmware şemaları; Hisense diğer ServiceList şemaları/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen ChannelMap şemaları dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan özel model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
 
 ## Salt okunur uyumluluk incelemesi (Aşama 5)
 

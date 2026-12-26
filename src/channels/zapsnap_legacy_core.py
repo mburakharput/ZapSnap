@@ -99,7 +99,8 @@ def detect_file_format(path):
     if enigma_version(head) is not None:
         return 'lamedb'
     from src.devices.satcodx import json_matches
-    if json_matches(head):
+    from src.devices.chmax import matches as chmax_matches
+    if json_matches(head) or chmax_matches(head):
         return 'device'
     if text.startswith(('[', '{')):
         return 'json'
