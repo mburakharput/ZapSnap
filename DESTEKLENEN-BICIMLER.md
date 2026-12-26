@@ -10,6 +10,9 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Hisense / Loewe | svl_1..6 channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2 SQLite | 3 DB | Diğer ServiceList şemaları, HIS_DVB.BIN ve ikili SVL/TSL doğrulanmadı |
 | Sony | SdbRoot / FormateVer 1.1.0, dizi biçimli sdb.xml | 3 XML | Diğer FormatVer sürümleri ve yeni MediaTek yapısı kapsam dışı |
 | Sharp / bazı Hisense, Grundig vb. | Channel Name ve Channel Number/LCN başlıklı DVB-S CSV | 3 CSV | LCN adlı alan bazı 3 sütunlu dosyalarda fiziksel indekstir; sıralama numarası varsayılmaz |
+| SatcoDX (Vestel/Regal/SEG dahil uygun şemalar) | SATCODX103/105 sabit genişlikli SDX | 2 SDX | Silva-Schneider ve Telefunken gerçek örneği; Vestel marka/model testi henüz yok |
+| SDX JSON / Izybox | CDX MSTDatabaseV1.00 nesne akışı | 1 SDX | Etkin favoriler ve diğer CDX sürümleri doğrulanmadı |
+| Grundig | CONFIG XML (DVB-S/C ve analog C) | 2 dolu + 1 boş XML | Dolu DVB-T ve analog T doğrulanmadı |
 | Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
 | Philips | ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 tv.db Android TV channels şeması | 2 gerçek dosya | Favorite.xml/list.db tek başına kanal verisi değil; geri yazma yok |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
@@ -30,7 +33,7 @@ Dosyayı pencereye bırakın veya Aç düğmesine basın. Uzantıdan bağımsız
 
 ## Henüz desteklenmeyen önemli aileler
 
-Samsung SCM 1001/1101 ve diğer haritalar; LG diğer ikili TLL şemaları (özellikle DVB-S); Hisense diğer ServiceList şemaları/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
+Samsung SCM 1001/1101 ve diğer haritalar; LG diğer ikili TLL şemaları (özellikle DVB-S); Hisense diğer ServiceList şemaları/HIS*.BIN; Panasonic/Toshiba’nın doğrulanmamış veritabanı ve ikili aileleri; Philips’in desteklenen iki ChannelMap şeması dışındaki biçimleri; Vestel/Regal/SEG ve Arçelik/Beko/Grundig'in bu tabloda olmayan özel model biçimleri; Xiaomi'nin model başına dışa aktarım yapıları; Next/NextStar, Hiremco, Goldmaster, Redline ve diğer alıcıların çeşitli BIN/UDF/DBM/SDX yazılım aileleri. Bu uzantılara bakarak marka veya uyumluluk kararı verilemez.
 
 ## Salt okunur uyumluluk incelemesi (Aşama 5)
 

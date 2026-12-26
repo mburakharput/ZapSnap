@@ -98,6 +98,9 @@ def detect_file_format(path):
     from src.devices.zapsnap_schema_probe import enigma_version
     if enigma_version(head) is not None:
         return 'lamedb'
+    from src.devices.satcodx import json_matches
+    if json_matches(head):
+        return 'device'
     if text.startswith(('[', '{')):
         return 'json'
     first = text.splitlines()[0] if text.splitlines() else ''

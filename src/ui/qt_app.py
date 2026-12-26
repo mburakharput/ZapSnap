@@ -1223,7 +1223,7 @@ class ZapSnapWindow(QMainWindow):
 
     def open_dialog(self):
         selected, _ = QFileDialog.getOpenFileName(self, 'Kanal listesi aç', '',
-            'Kanal ve cihaz listeleri (*.m3u *.m3u8 *.csv *.json *.scm *.tll *.xml *.db *.bin *.zip);;Tüm dosyalar (*)')
+            'Kanal ve cihaz listeleri (*.m3u *.m3u8 *.csv *.json *.scm *.tll *.xml *.db *.bin *.zip *.sdx);;Tüm dosyalar (*)')
         if selected:
             self.open_path(Path(selected))
 

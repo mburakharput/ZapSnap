@@ -21,7 +21,10 @@ CAPABILITIES = (
     Capability('VDR', 'channels.conf, en az 13 alan', True, False, 'Frekans birimleri kaynağa göre değişebilir'),
     Capability('Enigma2/Dreamstar', 'lamedb v4 ve v5 DVB-S/S2 alt kümesi, belirli TAR ve standart DVB bouquet', True, False, 'v5 kablo/karasal desteklenmez; live_prog çözümlenmez; cihaza geri yazma yok'),
     Capability('Genel liste', 'M3U/M3U8, ZapSnap JSON/CSV', True, False, 'Cihaza yüklenebilir yedek değildir'),
-    Capability('Vestel/Regal/SEG', 'Cihaza özgü BIN/DBM/TLL aileleri', False, False, 'Doğrulanmış örnek ve güvenli şema okuyucusu gerekiyor'),
+    Capability('SatcoDX / Vestel, Regal, SEG (şema)', 'SATCODX103/105 sabit genişlikli SDX', True, False, 'Silva-Schneider/Telefunken gerçek örnekleri; Vestel marka/model örneği henüz yok'),
+    Capability('Vestel/Regal/SEG', 'Cihaza özgü BIN/DBM ve diğer SDX şemaları', False, False, 'Marka/model bazında gerçek örnek gerekiyor'),
+    Capability('SDX JSON / Izybox', 'CDX MSTDatabaseV1.00 nesne akışı', True, False, 'Etkin favori listeleri ve diğer sürümler doğrulanmadı'),
+    Capability('Grundig', 'My_Channellist CONFIG XML DVB-S/C ve analog C', True, False, 'Dolu DVB-T/analog T ve diğer model şemaları doğrulanmadı'),
     Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Philips', 'ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 Android TV channels SQLite', True, False, 'Yalnızca bu iki örnek şema; Favorite.xml/list.db bağımsız kanal kaynağı değildir; geri yazma yok'),
 )

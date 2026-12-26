@@ -72,6 +72,12 @@ def inspect_channel_source(path, *, include_preview=False):
             result['schema_version'] = 'SCM 1201'
         elif family == 'LG binary TLL (ACT)':
             result['schema_version'] = 'ACT ' + ', '.join(sorted({name.split(':', 1)[0] for name in sources}))
+        elif family == 'SatcoDX 103/105':
+            result['schema_version'] = ', '.join(sorted(sources))
+        elif family == 'SDX CDX JSON V100':
+            result['schema_version'] = 'CDX V100'
+        elif family == 'Grundig CONFIG XML':
+            result['schema_version'] = 'CONFIG ' + ', '.join(sorted(sources))
         if any(a.get('name_missing') for a in attrs):
             result['warnings'].append('Bazı etkin hizmetlerin ad alanı boş; adsız servis olarak işaretlendiler.')
         if include_preview:

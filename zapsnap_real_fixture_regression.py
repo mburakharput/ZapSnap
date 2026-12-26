@@ -84,10 +84,13 @@ def main():
     parser.add_argument('--root',required=True,help='Local format-research folder')
     parser.add_argument('--extended', action='store_true', help='Two pinned Hisense ServiceList samples')
     parser.add_argument('--binary', action='store_true', help='Twelve pinned SCM and TLL samples')
+    parser.add_argument('--sdx-config', action='store_true', help='Six pinned SDX and Grundig CONFIG samples')
     args=parser.parse_args()
-    if args.extended and args.binary:
+    if sum((args.extended,args.binary,args.sdx_config))>1:
         parser.error('Select one fixture set.')
-    if args.binary:
+    if args.sdx_config:
+        results=check(args.root, json.loads((ROOT / 'data' / 'sdx-config-regression.json').read_text(encoding='utf-8')), expected_count=6)
+    elif args.binary:
         results=check(args.root, json.loads((ROOT / 'data' / 'binary-device-regression.json').read_text(encoding='utf-8')), expected_count=12)
     elif args.extended:
         results=check(args.root, json.loads((ROOT / 'data' / 'extended-device-regression.json').read_text(encoding='utf-8')), expected_count=2)

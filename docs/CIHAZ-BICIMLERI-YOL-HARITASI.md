@@ -6,8 +6,8 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 |---|---|---|
 | 1 | Samsung | SCM 1001/1101, diğer map-* türleri ve IP; 1201 analog/DVB-S/C/T tamamlandı |
 | 1 | LG | Diğer ikili TLL firmware, özellikle DVB-S blokları; LH3000/LH5000/DM/LD/LE ACT tamamlandı |
-| 1 | Vestel / Regal / SEG | BIN/DBM ve diğer platform-specific kanal dışa aktarımları |
-| 1 | Arçelik / Beko / Grundig | Mevcut başlıklı CSV dışındaki platform-specific ikili ve DB biçimleri |
+| 1 | Vestel / Regal / SEG | Özgün BIN/DBM, diğer SDX biçimleri ve doğrudan Vestel örneği; SATCODX103/105 şeması eklendi |
+| 1 | Arçelik / Beko / Grundig | İkili ve DB biçimleri, diğer XML; Grundig CONFIG DVB-S/C ve analog C eklendi |
 | 2 | Hisense / Loewe | ServiceList'in diğer yayın türleri ve firmware varyantları; HIS_DVB.BIN, SVL/TSL ikili |
 | 2 | Philips | ChannelMap 125/30 dışında kalan ChannelMap sürümleri ve ikili aileler |
 | 2 | Panasonic | PSDB ve diğer SVL firmware, DVB-T, analog, IP, Freesat |
@@ -36,3 +36,7 @@ python -m zapsnap_real_fixture_regression --root /yerel/ornekler --extended
 ## Aşama 20
 
 Samsung SCM 1201 (7 örnek) ve LG ikili TLL ACT (5 örnek) salt okunur desteklendi. Kalan öncelik Vestel grubu ve diğer LG uydu şemaları. Ayrıntılar: [Aşama 20](../QT-Gecis-Asama20.md).
+
+## Aşama 21
+
+SATCODX103/105, CDX JSON V100 ve Grundig CONFIG XML DVB-S/C + analog C okuyucuları tamamlandı. [Aşama 21](../QT-Gecis-Asama21.md). Marka bazında eksik örnekler ve özel ikili biçimler devam ediyor.

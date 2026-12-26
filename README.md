@@ -137,3 +137,8 @@ ServiceList 2017 DVB-S ve 2021 DVB-T/T2 okuyucuları iki gerçek örnekle doğru
 
 7 gerçek SCM 1201 ve 5 gerçek LG ikili ACT örneği salt okunur doğrulandı.
 [Desteklenen alt kümeler ve sınırlar](QT-Gecis-Asama20.md).
+
+### Aşama 21 — SatcoDX, CDX JSON ve Grundig CONFIG
+
+5 dolu ve 1 boş gerçek SDX/CONFIG örneği; 2.539 etkin kanal kaydı.
+[Destek kapsamı](QT-Gecis-Asama21.md).

@@ -1,0 +1,77 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "TestFiles_silva_schneider.sdx",
+      "sha256": "034d62f98ffb355cc59bd7aa656c8a3c655e9bea55bf89cbf03dde2612e7ba7c",
+      "size": 141824,
+      "status": "read_only_verified",
+      "channels": 1108,
+      "radio_channels": 160,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "SATCODX103": 1108
+      }
+    },
+    {
+      "path": "TestFiles_telefunken105.sdx",
+      "sha256": "ba375897068b5ca4abe02876479afb63604a6fefc18b6dcf71fa0d834b1b920d",
+      "size": 98952,
+      "status": "read_only_verified",
+      "channels": 737,
+      "radio_channels": 87,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "SATCODX105": 737
+      }
+    },
+    {
+      "path": "TestFiles_izybox.sdx",
+      "sha256": "af1e2291c921f1abe9cb02ce362c5bca3c71dd67741ed101eae9a45ebede098e",
+      "size": 390454,
+      "status": "read_only_verified",
+      "channels": 27,
+      "radio_channels": 8,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "tv": 19,
+        "radio": 8
+      }
+    },
+    {
+      "path": "TestFiles_dvbc_config.xml",
+      "sha256": "871c1b7be6c74485de2a2ac3ebdcd60ea841a8f35b32cbcf0c1569b69addc9cc",
+      "size": 338308,
+      "status": "read_only_verified",
+      "channels": 458,
+      "radio_channels": 104,
+      "favorite_channels": 3,
+      "source_list_counts": {
+        "DVB-C": 426,
+        "analog-cable": 32
+      }
+    },
+    {
+      "path": "TestFiles_dvbs_config.xml",
+      "sha256": "ca2d5942be1d352841e861c9480c40400bbcf95556438533d93f272bed69bb5e",
+      "size": 1120557,
+      "status": "read_only_verified",
+      "channels": 209,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-S": 209
+      }
+    },
+    {
+      "path": "TestFiles_dvbt_config.xml",
+      "sha256": "38e13abc1d2da4b9a827372f9316874d6741a786a98acf960d398d1fa08fcf70",
+      "size": 214,
+      "status": "unsupported_or_companion",
+      "channels": 0,
+      "radio_channels": 0,
+      "favorite_channels": 0,
+      "source_list_counts": {}
+    }
+  ]
+}
