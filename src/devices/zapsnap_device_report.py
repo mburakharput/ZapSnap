@@ -29,7 +29,7 @@ def inspect_channel_source(path, *, include_preview=False):
     from src.devices.zapsnap_schema_probe import schema_evidence
     with source.open('rb') as stream:
         evidence = schema_evidence(stream.read(128))
-    from zapsnap_app import detect_file_format, load_file
+    from src.channels.zapsnap_legacy_core import detect_file_format, load_file
     kind = detect_file_format(source)
     result = {'supported': False, 'source_name': source.name, 'size_bytes': size,
               'sha256': digest, 'detected_kind': kind, 'device_export_supported': False,
@@ -97,6 +97,11 @@ def inspect_channel_source(path, *, include_preview=False):
             csv.Error, ET.ParseError) as exc:
         # Avoid embedding vendor field values or arbitrary source bytes in error text.
         from src.devices.dreamstar_import import UnsupportedV5Variant
+        from src.devices.panasonic_svl import SvlChecksumError
+        if isinstance(exc, SvlChecksumError):
+            result.update(family='Panasonic SVL', diagnostic_code='INVALID_SVL_CRC',
+                          error='Panasonic SVL: dosya CRC-32 doğrulamasından geçmedi.')
+            return result
         result['diagnostic_code'] = ('UNSUPPORTED_SCHEMA_VARIANT' if isinstance(exc, UnsupportedV5Variant)
                                      else 'INVALID_ARCHIVE' if isinstance(exc, (zipfile.BadZipFile, tarfile.TarError))
                                      else 'SCHEMA_NOT_VERIFIED')

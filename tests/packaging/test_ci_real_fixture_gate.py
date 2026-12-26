@@ -17,12 +17,18 @@ class WindowsFixtureGateTests(unittest.TestCase):
         self.assertLess(regression, build)
         self.assertNotIn('continue-on-error: true', text)
 
-    def test_panasonic_stays_explicitly_unsupported(self):
+    def test_panasonic_audit_is_not_a_reader_but_real_gate_requires_reading(self):
         from importlib.util import spec_from_file_location, module_from_spec
         spec = spec_from_file_location('panasonic_audit', ROOT/'packaging/panasonic_svl_audit.py')
         mod = module_from_spec(spec)
         spec.loader.exec_module(mod)
         self.assertFalse(mod.audit('/nonexistent/cable', '/nonexistent/sat')['channel_reader'])
+        import json
+        samples = json.loads((ROOT / 'data/real-device-regression.json').read_text())['samples']
+        panasonic = [item for item in samples if '/Test.Loader.Panasonic/' in item['path']]
+        self.assertEqual(len(panasonic), 2)
+        self.assertTrue(all(item['status'] == 'read_only_verified' for item in panasonic))
+        self.assertEqual({item['channels'] for item in panasonic}, {465, 1187})
 
 if __name__ == '__main__':
     unittest.main()

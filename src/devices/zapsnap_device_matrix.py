@@ -22,7 +22,7 @@ CAPABILITIES = (
     Capability('Enigma2/Dreamstar', 'lamedb v4 ve v5 DVB-S/S2 alt kümesi, belirli TAR ve standart DVB bouquet', True, False, 'v5 kablo/karasal desteklenmez; live_prog çözümlenmez; cihaza geri yazma yok'),
     Capability('Genel liste', 'M3U/M3U8, ZapSnap JSON/CSV', True, False, 'Cihaza yüklenebilir yedek değildir'),
     Capability('Vestel/Regal/SEG', 'Cihaza özgü BIN/DBM/TLL aileleri', False, False, 'Doğrulanmış örnek ve güvenli şema okuyucusu gerekiyor'),
-    Capability('Panasonic', 'Model/firmware temelli yerel yedekler', False, False, 'Doğrulanmış örnek ve şema okuyucusu gerekiyor'),
+    Capability('Panasonic', 'SVL/TSL SQLite ve CRC doğrulamalı SVL zarfı (DVB-S/C)', True, False, 'Yalnız iki gerçek SVL şeması; PSDB, gerçek analog, IP, karasal ve geri yazma yok'),
     Capability('Philips', 'ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 Android TV channels SQLite', True, False, 'Yalnızca bu iki örnek şema; Favorite.xml/list.db bağımsız kanal kaynağı değildir; geri yazma yok'),
 )
 

@@ -86,7 +86,8 @@ def detect_file_format(path):
         raise ValueError('Bir kanal listesi dosyası seçin; klasör açılamaz.')
     with p.open('rb') as source:
         head = source.read(8192)
-    if tarfile.is_tarfile(p) or head.startswith((b'PK', b'SQLite format 3\0')):
+    from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC
+    if head.startswith((PANASONIC_MAGIC, b'PK', b'SQLite format 3\0')) or tarfile.is_tarfile(p):
         return 'device'
     try:
         text = head.decode('utf-8-sig', errors='replace').lstrip()

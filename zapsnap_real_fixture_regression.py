@@ -49,13 +49,30 @@ def check(root, manifest=None, loader=None):
             # Optional real-schema oracle: companion list membership only for
             # the two explicitly verified Philips exports.
             favorite_count=sum(bool(row.get('favorite')) for row in rows)
+            radio_count=sum(row.get('attrs', {}).get('service_type') == 2 for row in rows)
+            source_lists={row.get('attrs', {}).get('source_list') for row in rows}
         except ValueError:
-            actual='unsupported_or_companion';count=0;favorite_count=0
+            actual='unsupported_or_companion';count=0;favorite_count=0;radio_count=0;source_lists=set()
         except Exception:
             # Unexpected parser crashes are not classed as expected unsupported formats.
-            actual='parser_error';count=0;favorite_count=0
-        status='pass' if (actual==item['status'] and count==item['channels'] and ('favorite_channels' not in item or favorite_count==item['favorite_channels'])) else 'parser_regression'
+            actual='parser_error';count=0;favorite_count=0;radio_count=0;source_lists=set()
+        status='pass' if (actual==item['status'] and count==item['channels']
+                          and ('favorite_channels' not in item or favorite_count==item['favorite_channels'])
+                          and ('radio_channels' not in item or radio_count==item['radio_channels'])
+                          and ('source_list' not in item or source_lists=={item['source_list']})) else 'parser_regression'
         results.append({'path':name,'status':status,'channels':count})
+    # Verify all passed sources again after the entire run, including companion
+    # files that may have been read by a later import.
+    for item, result in zip(samples, results):
+        if result['status'] != 'pass':
+            continue
+        target = root.joinpath(*PurePosixPath(item['path']).parts)
+        if (target.is_symlink() or not target.is_file() or target.stat().st_size != item['size']):
+            result['status'] = 'source_changed'
+            continue
+        with target.open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != item['sha256']:
+                result['status'] = 'source_changed'
     return results
 
 

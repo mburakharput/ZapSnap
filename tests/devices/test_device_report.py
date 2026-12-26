@@ -79,7 +79,8 @@ class CapabilityMatrixTests(unittest.TestCase):
         from src.devices.zapsnap_device_matrix import CAPABILITIES, matrix_text
         self.assertGreaterEqual(len(CAPABILITIES), 11)
         self.assertTrue(all(not item.write_supported for item in CAPABILITIES))
-        self.assertFalse(next(x for x in CAPABILITIES if x.family == 'Panasonic').read_supported)
+        self.assertTrue(next(x for x in CAPABILITIES if x.family == 'Panasonic').read_supported)
+        self.assertFalse(next(x for x in CAPABILITIES if x.family == 'Panasonic').write_supported)
         self.assertTrue(next(x for x in CAPABILITIES if x.family == 'Philips').read_supported)
         self.assertFalse(next(x for x in CAPABILITIES if x.family == 'Philips').write_supported)
         self.assertIn('Cihaza geri yazma: TÜM BİÇİMLERDE KAPALI', matrix_text())

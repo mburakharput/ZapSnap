@@ -21,7 +21,7 @@ class DeviceReportTests(unittest.TestCase):
         output = list(csv.reader(io.StringIO(device_report_csv(r))))
         self.assertEqual(len(output), 2)
         self.assertEqual(output[1][0], 'Panasonic')
-        self.assertEqual(output[1][2], 'Hayır')
+        self.assertEqual(output[1][2], 'Evet')
         self.assertEqual(output[1][3], 'Hayır')
     def test_formula_cells_are_escaped(self):
         from src.devices.zapsnap_device_matrix import Capability

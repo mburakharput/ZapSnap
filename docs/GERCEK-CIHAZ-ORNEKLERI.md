@@ -1,3 +1,7 @@
+# Aşama 18 güncellemesi
+
+Aşağıdaki ilk aday incelemesi tarihsel nottur. Güncel doğrulama kaynağı `data/real-device-regression.json`: 21 sabit SHA-256 örnek, Panasonic SVL kablo/uydu dahil 19 okunabilir ana dosya ve 2 bağımsız açılamayan Philips yardımcı dosyası. Örnekler kaynak depoya eklenmez. Ayrıntı: [Panasonic SVL](PANASONIC-SVL.md).
+
 # Kamuya açık cihaz örnekleri — inceleme ve test durumu
 
 Güncelleme: 18 Kasım 2026. Kaynak: https://github.com/PredatH0r/ChanSort .

@@ -6,15 +6,21 @@
       "path": "candidate-fixtures/Test.Loader.Panasonic/TestFiles/svl-cable.db",
       "size": 222212,
       "sha256": "fad7bc288fb902e1452dfbfce4a59f240a60475f9a0446a8f3612f69ffdaf2a4",
-      "status": "unsupported_or_companion",
-      "channels": 0
+      "status": "read_only_verified",
+      "channels": 465,
+      "radio_channels": 161,
+      "favorite_channels": 0,
+      "source_list": "DVB-C"
     },
     {
       "path": "candidate-fixtures/Test.Loader.Panasonic/TestFiles/svl-sat.db",
       "size": 441348,
       "sha256": "aea880768feb29da22395cabee8812d709f658c62ca5ae24ed6a914617be903e",
-      "status": "unsupported_or_companion",
-      "channels": 0
+      "status": "read_only_verified",
+      "channels": 1187,
+      "radio_channels": 159,
+      "favorite_channels": 0,
+      "source_list": "DVB-S"
     },
     {
       "path": "candidate-fixtures/Test.Loader.Philips/TestFiles/ChannelMap_125/ChannelList/Favorite.xml",

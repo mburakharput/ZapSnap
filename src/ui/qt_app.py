@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSplitter, QStackedWidget, QTableView, QVBoxLayout, QWidget,
     QInputDialog, QTextEdit, QCheckBox, QFormLayout, QGroupBox, QSpinBox, QProgressBar,
     QFrame, QGridLayout, QSizePolicy, QStyle, QListWidgetItem, QScrollArea,
-    QDockWidget, QTreeWidget, QTreeWidgetItem, QMenu,
+    QDockWidget, QTreeWidget, QTreeWidgetItem, QMenu, QDialog, QDialogButtonBox,
 )
 
 from src.ui.qt_design import apply_theme, stat_card
@@ -29,6 +29,7 @@ from src.ui.zapsnap_workspace import visible_in_view
 from src.favorites.zapsnap_favorites import available_groups, edit_membership, rename_group, groups_for
 from src.devices.zapsnap_device_matrix import CAPABILITIES
 from src.devices.capability_report import filtered_capability_rows, device_report_csv
+from src.devices.zapsnap_device_report import inspect_channel_source, format_report
 from src.recovery.zapsnap_recovery import load_session as load_legacy_session
 from src.recovery.qt_session import QtRecoveryStore
 from src.ui.qt_compare import compare_channels
@@ -304,6 +305,23 @@ class CatalogWorker(QRunnable):
             self.signals.failed.emit(str(exc))
 
 
+class DeviceInspectionWorker(QRunnable):
+    """Inspect a selected file off the GUI thread, without opening it for editing."""
+    def __init__(self, path, include_preview):
+        super().__init__()
+        self.path = path
+        self.include_preview = include_preview
+        self.signals = CatalogSignals()
+
+    def run(self):
+        try:
+            report = inspect_channel_source(self.path, include_preview=self.include_preview)
+            self.signals.finished.emit(report)
+        except Exception as exc:
+            # Do not display untrusted values or private paths from parser exceptions.
+            self.signals.failed.emit(type(exc).__name__ + ': Dosya incelemesi tamamlanamadı.')
+
+
 class ZapSnapWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -324,6 +342,7 @@ class ZapSnapWindow(QMainWindow):
         self.update_item = None
         self.catalog_busy = False
         self.catalog_worker = None
+        self.device_worker = None
         self.prepared_update = None
         self.model = ChannelModel(self.state, self)
         self.model.changed.connect(self.update_status)
@@ -583,6 +602,16 @@ class ZapSnapWindow(QMainWindow):
         safety.setObjectName('sectionHint')
         safety.setWordWrap(True)
         dl.addWidget(safety)
+        inspection_controls = QHBoxLayout()
+        self.device_inspect = QPushButton('Dosya Uyumluluğunu İncele…')
+        self.device_inspect.setProperty('role', 'primary')
+        self.device_inspect.clicked.connect(self.inspect_device_file)
+        inspection_controls.addWidget(self.device_inspect)
+        self.device_preview = QCheckBox('İlk 12 kanal adını göster')
+        self.device_preview.setToolTip('Yalnızca rapor penceresinde gösterilir; varsayılan kapalıdır.')
+        inspection_controls.addWidget(self.device_preview)
+        inspection_controls.addStretch()
+        dl.addLayout(inspection_controls)
         capability_controls = QHBoxLayout()
         self.device_search = QLineEdit()
         self.device_search.setPlaceholderText('Üretici, şema veya dosya biçimi ara…')
@@ -765,6 +794,49 @@ class ZapSnapWindow(QMainWindow):
             f'{self.device_proxy.rowCount()} görünür şema · '
             f'{supported} doğrulanmış okunabilir şema / {len(CAPABILITIES)} tanımlı şema · '
             'Cihaza geri yazma kapalıdır.')
+
+    def inspect_device_file(self):
+        if self.device_worker is not None:
+            return
+        path, _ = QFileDialog.getOpenFileName(self, 'İncelenecek kanal dosyası', '',
+                                              'Tüm dosyalar (*)')
+        if not path:
+            return
+        self.device_inspect.setEnabled(False)
+        self.device_inspect.setText('Dosya inceleniyor…')
+        self.device_preview.setEnabled(False)
+        self.device_worker = DeviceInspectionWorker(Path(path), self.device_preview.isChecked())
+        self.device_worker.signals.finished.connect(self.device_inspection_finished)
+        self.device_worker.signals.failed.connect(self.device_inspection_failed)
+        self.update_pool.start(self.device_worker)
+
+    def _reset_device_inspection(self):
+        self.device_worker = None
+        self.device_inspect.setEnabled(True)
+        self.device_inspect.setText('Dosya Uyumluluğunu İncele…')
+        self.device_preview.setEnabled(True)
+
+    @Slot(object)
+    def device_inspection_finished(self, report):
+        preview = self.device_worker.include_preview
+        self._reset_device_inspection()
+        dialog = QDialog(self)
+        dialog.setWindowTitle('Dosya Uyumluluk Raporu')
+        dialog.resize(780, 550)
+        layout = QVBoxLayout(dialog)
+        text = QTextEdit(dialog)
+        text.setReadOnly(True)
+        text.setPlainText(format_report(report, show_preview=preview))
+        layout.addWidget(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=dialog)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.exec()
+
+    @Slot(str)
+    def device_inspection_failed(self, message):
+        self._reset_device_inspection()
+        QMessageBox.warning(self, 'Dosya Uyumluluğu', message)
 
     def export_device_report(self):
         rows = filtered_capability_rows(self.device_search.text(),
@@ -1961,6 +2033,10 @@ class ZapSnapWindow(QMainWindow):
         return super().eventFilter(source, event)
 
     def closeEvent(self, event):
+        if self.device_worker is not None:
+            self.statusBar().showMessage('Dosya incelemesinin tamamlanmasını bekleyin.', 5000)
+            event.ignore()
+            return
         if self.approve_discard():
             self.clear_owned_recovery()
             self.remember_table_layout()

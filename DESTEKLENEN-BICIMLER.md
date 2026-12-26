@@ -10,6 +10,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Hisense | svl_1..6 tablolu channel.db | 1 DB | servicelist.db, HIS_DVB.BIN ve SVL/TSL BIN farklı yapılardır |
 | Sony | SdbRoot / FormateVer 1.1.0, dizi biçimli sdb.xml | 3 XML | Diğer FormatVer sürümleri ve yeni MediaTek yapısı kapsam dışı |
 | Sharp / bazı Hisense, Grundig vb. | Channel Name ve Channel Number/LCN başlıklı DVB-S CSV | 3 CSV | LCN adlı alan bazı 3 sütunlu dosyalarda fiziksel indekstir; sıralama numarası varsayılmaz |
+| Panasonic | CRC-32 doğrulamalı SVL zarfı; SVL/TSL SQLite DVB-S/C | 2 SVL DB (465 + 1.187 dijital kanal) | PSDB zarfı, DVB-T, IP, Freesat ve gerçek analog kayıtlar kapsam dışı; geri yazma yok |
 | Philips | ChannelMap 125 MtkChannelList.xml ve ChannelMap 30 tv.db Android TV channels şeması | 2 gerçek dosya | Favorite.xml/list.db tek başına kanal verisi değil; geri yazma yok |
 | Linux VDR | channels.conf, en az 13 alanlı satırlar | 1 CONF | Frekans birimleri kaynağa göre değişebilir; ham frekans korunur |
 | Dreamstar Master 4K | enigma_db/lamedb v4 içeren TAR, bağımsız lamedb v4 | Kullanıcının yedeği | live_prog ve dolu favori grupları henüz desteklenmiyor |
@@ -33,8 +34,12 @@ Samsung SCM; LG ikili TLL; Hisense servicelist.db/HIS*.BIN; Panasonic/Toshiba’
 
 ## Salt okunur uyumluluk incelemesi (Aşama 5)
 
-Uygulamada `Dosya İşlemleri > Dosya Uyumluluğunu İncele…` seçeneği bir dosyayı mevcut okuyucuyla doğrulamayı dener; yalnızca başarılı ayrıştırma destek göstergesidir. `Cihaz Uyumluluk Matrisi` yalnızca şeması bilinen biçimleri listeler. Bu raporlar kanal isimlerini ve yayın adreslerini dışa aktarmaz. Kaynak dosyası değiştirilmez; **cihaza geri yazma bütün ailelerde kapalıdır**. Doğrulanmamış SCM, ikili TLL, Vestel/Regal/SEG, diğer Philips sürümleri, Panasonic ve diğer bilinmeyen formatları değiştirmeye veya açılıyormuş gibi göstermeye çalışmayın.
+Uygulamada `Dosya İşlemleri > Dosya Uyumluluğunu İncele…` seçeneği bir dosyayı mevcut okuyucuyla doğrulamayı dener; yalnızca başarılı ayrıştırma destek göstergesidir. `Cihaz Uyumluluk Matrisi` yalnızca şeması bilinen biçimleri listeler. Bu raporlar kanal isimlerini ve yayın adreslerini dışa aktarmaz. Kaynak dosyası değiştirilmez; **cihaza geri yazma bütün ailelerde kapalıdır**. Doğrulanmamış SCM, ikili TLL, Vestel/Regal/SEG, diğer Philips sürümleri, doğrulanmamış Panasonic varyantları ve diğer bilinmeyen formatları değiştirmeye veya açılıyormuş gibi göstermeye çalışmayın.
 
 ### Enigma2 bouquet dizini (geliştirme kapsamı)
 
 Salt okunur Dreamstar TAR yedeklerinde `enigma_db/bouquets.tv` ve `enigma_db/bouquets.radio` dizinleri bulunuyorsa tanınan standart `userbouquet.*` referansları kontrol edilir. Eksik hedef veya tanınmayan referans içe aktarma işlemini durdurur. Dizinin bulunmaması favorilerin eksik olabileceği uyarısını üretir; bu, cihaza geri yükleme veya tüm Enigma2 biçimlerinin desteklendiği anlamına **gelmez**.
+
+### Panasonic SVL (Aşama 18)
+
+İki sabitlenmiş gerçek örnekle doğrulanan DVB-S/C alt kümesi salt okunur açılır; ayrıntı ve sınırlar için [Panasonic SVL rehberi](docs/PANASONIC-SVL.md).

@@ -105,3 +105,9 @@ Run the optional Qt preview using `Başlat.bat` on Windows. Recovery stores
 unsaved channels and bounded undo/redo history separately from legacy Tk data.
 Exporting over the active source file is refused. See [stage 17 notes (Turkish)](QT-Gecis-Asama17.md).
 The default packaged build remains Tk until Windows Qt acceptance testing is complete.
+
+### Stage 18 — Panasonic SVL and device inspection
+
+Read-only support for two verified Panasonic DVB-S/C SVL exports.
+The Qt Device Formats page now includes file compatibility inspection with an
+optional channel-name preview. See [format scope and checks](docs/PANASONIC-SVL.md).

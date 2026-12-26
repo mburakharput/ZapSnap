@@ -23,6 +23,9 @@ def schema_evidence(prefix: bytes) -> dict:
     if version is not None:
         return {'family': 'Enigma2', 'version': 'lamedb v' + version,
                 'verified_reader': version == '4'}  # v5 requires per-record satellite validation
+    from src.devices.panasonic_svl import MAGIC
+    if prefix.startswith(MAGIC):
+        return {'family': 'Panasonic', 'version': 'SVL CRC zarfı', 'verified_reader': False}
     if prefix.startswith(b'SQLite format 3\x00'):
         return {'family': 'SQLite', 'version': 'SQLite 3', 'verified_reader': False}
     if prefix.startswith(b'PK\x03\x04'):

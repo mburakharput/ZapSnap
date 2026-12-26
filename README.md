@@ -119,3 +119,9 @@ Qt önizlemesi, düzenlenmiş kanal listesini ve boyut sınırına sığan geri/
 alma adımlarını ayrı bir yerel kurtarma kaydında korur. Eski Tk kaydı değiştirilmez.
 Dışa aktarımda etkin özgün dosyanın üzerine yazma engellenir.
 [Değişiklikler ve test kapsamı](QT-Gecis-Asama17.md).
+
+### Aşama 18 — Panasonic SVL ve dosya uyumluluğu
+
+İki gerçek Panasonic DVB-S/C SVL örneği doğrulandı. Qt Cihaz Formatları
+sayfasında dosya içeriğinin salt okunur ön incelemesi bulunur; kanal adı önizlemesi
+isteğe bağlıdır. [Biçim desteği ve sınırlar](docs/PANASONIC-SVL.md).
