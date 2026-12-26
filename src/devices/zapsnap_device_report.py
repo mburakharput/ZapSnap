@@ -87,6 +87,9 @@ def inspect_channel_source(path, *, include_preview=False):
         elif family == 'Sony Bravia MediaTek XML (DVB-C)':
             result['schema_version'] = 'MediaTek DVB-C XML'
             result['warnings'].append('Serileştirilmiş RF/favori bölümü okunmadı; yalnızca açık servis alanları kullanıldı.')
+        elif family == 'Philips ChannelMap 30 binary':
+            result['schema_version'] = 'ChannelMap 30 binary ' + ', '.join(sorted(sources))
+            result['warnings'].append('Yalnız dijital ikili kayıtlar; eşlik eden veritabanları ve favoriler okunmadı.')
         elif family == 'Toshiba settingsDB SQLite':
             result['schema_version'] = 'settingsDB DVB-S/analog'
         elif family == 'Grundig CONFIG XML':

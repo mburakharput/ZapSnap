@@ -1,0 +1,38 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source",
+  "samples": [
+    {
+      "path": "channellib/CableDb.bin",
+      "size": 70056,
+      "sha256": "d4b87b318878b88e8621e7e52f7bb2f463a97d410f223d067dcde9873a8cd2c9",
+      "status": "read_only_verified",
+      "channels": 449,
+      "radio_channels": 135,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-C": 449
+      }
+    },
+    {
+      "path": "s2channellib/SatelliteDb.bin",
+      "size": 168976,
+      "sha256": "888eab3105da1c76718d74fa1e9d71f77c08a9c82a8b9af9bad0da4803deebc7",
+      "status": "read_only_verified",
+      "channels": 797,
+      "radio_channels": 89,
+      "favorite_channels": 0,
+      "source_list_counts": {
+        "DVB-S": 797
+      }
+    },
+    {
+      "path": "channellib/TerrestrialDb.bin",
+      "size": 12,
+      "sha256": "6d73bb341d0ba53299dcfa167e61fccc1897088a9a2464d552066eb563d0f8c6",
+      "status": "unsupported_or_companion",
+      "channels": 0,
+      "radio_channels": 0,
+      "favorite_channels": 0
+    }
+  ]
+}

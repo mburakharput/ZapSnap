@@ -13,7 +13,7 @@ import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
 from src.devices.zapsnap_device_readers import Reader, run_reader
-from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new
+from src.devices import samsung_scm, lg_binary_tll, satcodx, grundig_config, lg_satellite_tll, cmdb_analog, chmax, philips_channelmap, toshiba_chmgt, toshiba_settings, sony_new, philips_binary
 from src.devices.hisense_servicelist import matches as matches_servicelist, read_servicelist, FAMILY as SERVICELIST_FAMILY
 from src.devices.panasonic_svl import MAGIC as PANASONIC_MAGIC, FAMILY as PANASONIC_FAMILY, read_svl
 from src.devices.zapsnap_philips_readers import matches_mtk, read_mtk, matches_android_tv, read_android_tv, attach_mtk_favorites, attach_android_favorites
@@ -410,6 +410,8 @@ def load_device_file(path):
         )
         rows, family = run_reader(sqlite_readers, names, blob)
         result = finish(rows, family)
+    elif philips_binary.matches(p.name):
+        result=finish(philips_binary.read_binary(blob,p.name),philips_binary.FAMILY)
     elif satcodx.text_matches(blob):
         result=finish(satcodx.read_text(blob),satcodx.TEXT_FAMILY)
     elif chmax.matches(blob):

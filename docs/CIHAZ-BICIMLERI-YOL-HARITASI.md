@@ -9,7 +9,7 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 | 1 | Vestel / Regal / SEG | Özgün BIN/DBM, diğer SDX biçimleri ve doğrudan Vestel örneği; SATCODX103/105 şeması eklendi |
 | 1 | Arçelik / Beko / Grundig | İkili ve DB biçimleri, diğer XML; Grundig CONFIG DVB-S/C ve analog C ile Grundig/ChangHong analog CMDB eklendi |
 | 2 | Hisense / Loewe | ServiceList'in diğer yayın türleri ve firmware varyantları; HIS_DVB.BIN, SVL/TSL ikili |
-| 2 | Philips | ChannelMap 125/30 ve eski Setup/Broadcast XML dışında kalan sürümler ve ikili aileler |
+| 2 | Philips | ChannelMap 125/30, eski Setup/Broadcast XML ve 30 binary DVB-C/S dışında kalan sürümler ve ikili aileler |
 | 2 | Panasonic | PSDB ve diğer SVL firmware, DVB-T, analog, IP, Freesat |
 | 2 | Sony | KDL 1.2.0 ve Bravia MediaTek DVB-C XML eklendi; diğer sürümler, MediaTek RF/favori ve DVB-S/T |
 | 2 | Enigma2 | lamedb v5 DVB-C/T, doğrulanmamış bouquet referansları |
@@ -52,3 +52,7 @@ CHMAX v1, Philips eski Setup/Broadcast XML (DVB-S/C/T) ve Toshiba SL863G chmgt Z
 ## Aşama 25
 
 Sony KDL FormatVer 1.2.0 (CRC), Bravia MediaTek DVB-C açık XML ve Toshiba CLONE settingsDB SQLite DVB-S/analog eklendi. [Aşama 25](../QT-Gecis-Asama25.md).
+
+## Aşama 26
+
+Philips ChannelMap 30 ikili DVB-C/S okuyucusu; analog, karasal dolu örneği, favori ve çoklu dosya tutarlılığı bekliyor. [Ayrıntılar](../QT-Gecis-Asama26.md).

@@ -160,3 +160,7 @@ CHMAX v1, Philips Setup/Broadcast XML ve Toshiba chmgt ZIP okuyucuları: 6 gerç
 ### Aşama 25 — Sony KDL, Bravia ve Toshiba settingsDB
 
 KDL CRC, MediaTek Sony/Philips ayrımı ve Toshiba salt okunur settingsDB; 4 yeni gerçek örnek. [Ayrıntılar](QT-Gecis-Asama25.md).
+
+### Aşama 26 — Philips ChannelMap 30 ikili
+
+CableDb.bin (DVB-C) ve SatelliteDb.bin (DVB-S): 1.246 gerçek kayıt, 3 örnek regresyonu (biri boş karasal). [Ayrıntılar](QT-Gecis-Asama26.md).
