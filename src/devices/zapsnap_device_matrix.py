@@ -13,7 +13,7 @@ class Capability:
 
 CAPABILITIES = (
     Capability('Samsung', 'Tizen DVB SQLite/ZIP ve SCM 1201 (64/320/168 bayt)', True, False, 'SCM 1001/1101, diğer harita türleri ve IP doğrulanmadı'),
-    Capability('LG', 'GlobalClone XML/JSON; ikili ACT ve LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT', True, False, 'Diğer ikili firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı'),
+    Capability('LG', 'GlobalClone XML/JSON; ikili ACT ve LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT; LK450/LT380H/LW4500/LX9500/PN6500/PT353 ACT', True, False, 'Diğer ikili firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı'),
     Capability('TCL/Thomson', 'DtvData SQLite veya TAR', True, False, 'Üreticiye özgü başka şemalar doğrulanmadı'),
     Capability('Hisense', 'svl_* channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2', True, False, 'Diğer ServiceList yayın türleri ve ikili BIN doğrulanmadı'),
     Capability('Sony', 'SdbXml FormateVer 1.1.0, KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML', True, False, 'Bravia RF/favori verisi okunmaz; KDL polarizasyon ham kod; başka varyantlar doğrulanmadı'),

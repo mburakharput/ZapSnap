@@ -1,4 +1,4 @@
-"""Read-only pre-GlobalClone LG TLL: five verified non-satellite layouts.
+"""Read-only pre-GlobalClone LG TLL: verified non-satellite layouts.
 
 Layout reference: public ChanSort LG configuration (pinned 8f9bb206); this
 independent parser deliberately refuses unverified firmware blocks and DVB-S.
@@ -13,6 +13,12 @@ SCHEMAS = {
     (b'', 11008, 4, b'UEIF'): (164, 113, 115, 'DM'),
     (b'ZZZZ', 23096, 8, b'UED\0'): (176, 122, 126, 'LD'),
     (b'ZZZZ', 23096, 8, b'SUR\0'): (176, 122, 126, 'LE'),
+    (b'ZZZZ', 23088, 8, b'UED\0'): (176, 122, 126, 'LK450'),
+    (b'ZZZZ', 15960, 8, b'UED\0'): (176, 122, 126, 'LW4500'),
+    (b'ZZZZ', 23144, 8, b'UED\0'): (176, 122, 126, 'LX9500'),
+    (b'ZZZZ', 16232, 8, b'UED\0'): (212, 154, 158, 'LT380H'),
+    (b'ZZZZ', 17240, 8, b'LOP\0'): (212, 150, 154, 'PN6500'),
+    (b'ZZZZ', 15936, 8, b'EZC\0'): (180, 126, 130, 'PT353'),
 }
 
 
@@ -33,10 +39,8 @@ def blocks(blob):
             raise ValueError('TLL blok uzunluğu geçersiz.')
         result.append(blob[offset:offset+size])
         offset+=size
-    if offset!=len(blob) or len(result) not in (3,4):
+    if offset!=len(blob) or len(result) not in (3,4,5):
         raise ValueError('TLL bilinmeyen blok düzeni.')
-    if len(result)==4 and result[3] != b'\0':
-        raise ValueError('TLL doğrulanmamış ek blok.')
     return magic,result
 
 
@@ -47,7 +51,23 @@ def schema(blob):
                 if m==magic and len(fw)==length and fw[offset:offset+len(sig)]==sig]
     if len(candidates)!=1:
         raise ValueError('TLL doğrulanmamış firmware/şema.')
-    return parts,candidates[0]
+    profile=candidates[0]
+    variant=profile[3]
+    if variant=='LT380H':
+        if len(parts)!=5 or parts[-1]!=b'\0':
+            raise ValueError('TLL LT otel TV blok düzeni geçersiz.')
+        hotel=parts[2]
+        if len(hotel)<4 or uint(hotel,0)>50000 or len(hotel)!=4+uint(hotel,0)*72:
+            raise ValueError('TLL LT otel TV ek blok boyutu geçersiz.')
+        # The 72-byte hospitality entries are opaque, not channel records.
+        parts=[parts[0],parts[1],parts[3],parts[4]]
+    elif variant in ('LK450','LW4500','LX9500','PN6500','PT353'):
+        footer=b'\x01' if variant in ('LK450','PT353') else b'\0'
+        if len(parts)!=4 or parts[-1]!=footer:
+            raise ValueError('TLL doğrulanmamış model ek blok düzeni.')
+    elif len(parts) not in (3,4) or (len(parts)==4 and parts[3]!=b'\0'):
+        raise ValueError('TLL doğrulanmamış ek blok.')
+    return parts,profile
 
 
 def matches(blob):
@@ -75,7 +95,8 @@ def read_tll(blob):
             pos=nr&0x3fff
             if not pos or r[flag]&0x42:
                 continue
-            no, length=(28,68) if size==164 else (30,70)
+            no, length = {'LT380H':(32,72),'PN6500':(44,84)}.get(
+                variant,(28,68) if size==164 else (30,70))
             n=r[length]
             if n>40:
                 raise ValueError('TLL etkin kanal adı uzunluğu geçersiz.')
@@ -101,17 +122,25 @@ def read_tll(blob):
                        delivery_system=delivery,
                        favorites=[f'FAV{j+1}' for j in range(4) if r[flag]&(4<<j)],
                        favorite_state='known')
+            if variant in ('LK450','LW4500','LX9500','LT380H','PN6500','PT353'):
+                attrs.update(locked=bool(r[flag+1]&1),skipped=bool(r[flag+1]&2),
+                             hidden=bool(r[flag+1]&4))
             if not name:
                 attrs['name_missing']=True
                 name=f'(Adsız servis #{pos})'
             if index==2:
+                sid,onid,tsid,frequency,video={
+                    'LT380H':(74,114,116,108,26),
+                    'PN6500':(86,118,120,112,None),
+                    'PT353':(72,98,100,92,26),
+                }.get(variant,(70,86,88,96,24) if size==164 else (72,94,96,88,26))
                 attrs.update(service_type=2 if nr&0x4000 else r[typ],
-                             service_id=uint(r,70 if size==164 else 72,2),
-                             original_network_id=uint(r,86 if size==164 else 94,2),
-                             transport_stream_id=uint(r,88 if size==164 else 96,2),
-                             video_pid=uint(r,24 if size==164 else 26,2),
+                             service_id=uint(r,sid,2),
+                             original_network_id=uint(r,onid,2),
+                             transport_stream_id=uint(r,tsid,2),
                              channel_or_transponder=r[9 if size==164 else 10])
-                freq=uint(r,96 if size==164 else 88)
+                if video is not None:attrs['video_pid']=uint(r,video,2)
+                freq=uint(r,frequency)
                 if 30_000<=freq<=1_000_000:
                     attrs['frequency_mhz']=freq/1000
             if len(rows)>=50_000:

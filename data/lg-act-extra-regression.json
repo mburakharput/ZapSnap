@@ -1,0 +1,112 @@
+{
+  "upstream": "https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source/Test.Loader.LG/Binary",
+  "samples": [
+    {
+      "path": "xxLK450-ZB00001.TLL.in",
+      "size": 106189,
+      "sha256": "6822f87382b264f0b22363a5fa7c9a2b409f8b6f62750401a51bcbb7b7ac0e94",
+      "status": "read_only_verified",
+      "channels": 472,
+      "favorite_channels": 200,
+      "radio_channels": 128,
+      "source_list_counts": {
+        "LK450:DVB-C": 438,
+        "LK450:analog-cable": 34
+      },
+      "lg_act_oracle": {
+        "path": "xxLK450-ZB00001.csv.in",
+        "size": 21036,
+        "sha256": "0f0f50eee9d2ffbb0fbccec9065e720aee799aea81be17f7ef1b8a3b983890b9"
+      }
+    },
+    {
+      "path": "xxLT380H-ZA00001.TLL.in",
+      "size": 94713,
+      "sha256": "b9585805c51c595e9d510c8ebf335505aa26821623482610eb9b969af2331188",
+      "status": "read_only_verified",
+      "channels": 369,
+      "favorite_channels": 0,
+      "radio_channels": 104,
+      "source_list_counts": {
+        "LT380H:DVB-C": 339,
+        "LT380H:analog-cable": 30
+      },
+      "lg_act_oracle": {
+        "path": "xxLT380H-ZA00001.csv.in",
+        "size": 16355,
+        "sha256": "87a63fb18a0cd5888764a2bc84c5d4b66c0c5ff75419ca885b19fedfad301950"
+      }
+    },
+    {
+      "path": "xxLW4500-ZB00001.TLL.in",
+      "size": 97477,
+      "sha256": "8000751aa262477a8df6004619d4f45bb79d1cba0de74e29821de2c767a50772",
+      "status": "read_only_verified",
+      "channels": 463,
+      "favorite_channels": 0,
+      "radio_channels": 94,
+      "source_list_counts": {
+        "LW4500:DVB-C": 432,
+        "LW4500:analog-cable": 31
+      },
+      "lg_act_oracle": {
+        "path": "xxLW4500-ZB00001.csv.in",
+        "size": 19360,
+        "sha256": "950d07e3a80d113edd8336b4d12660373b87135151afe2bdf9dbffc86e2598df"
+      }
+    },
+    {
+      "path": "xxLX9500-ZA00001.TLL.in",
+      "size": 119797,
+      "sha256": "035b0fc82a06724f8e5085bf44700ad821fe25dbff559a6f8594107bc753f781",
+      "status": "read_only_verified",
+      "channels": 549,
+      "favorite_channels": 0,
+      "radio_channels": 151,
+      "source_list_counts": {
+        "LX9500:DVB-C": 512,
+        "LX9500:analog-cable": 37
+      },
+      "lg_act_oracle": {
+        "path": "xxLX9500-ZA00001.csv.in",
+        "size": 24325,
+        "sha256": "d4b661181c3c832353d316706753532b2dde96c0f2d4c9cb4f53610a65c862b4"
+      }
+    },
+    {
+      "path": "xxPN6500-ZB00001.TLL.in",
+      "size": 64545,
+      "sha256": "aeb7723bd9e78ddadf0f97e68e141c487733aee19a22a5af7616cd6aaa938c2e",
+      "status": "read_only_verified",
+      "channels": 223,
+      "favorite_channels": 0,
+      "radio_channels": 19,
+      "source_list_counts": {
+        "PN6500:DVB-C": 223
+      },
+      "lg_act_oracle": {
+        "path": "xxPN6500-ZB00001.csv.in",
+        "size": 9553,
+        "sha256": "5850e39c079c42f1126620458618ca800987ae04dd55ad0332e368c3c08534fb"
+      }
+    },
+    {
+      "path": "xxPT353-ZA00001.TLL.in",
+      "size": 49445,
+      "sha256": "5d05cbe808fc08d831cc9165eb63e9e90b0aaca7013d0749d7e5c81790189f95",
+      "status": "read_only_verified",
+      "channels": 186,
+      "favorite_channels": 38,
+      "radio_channels": 13,
+      "source_list_counts": {
+        "PT353:DVB-C": 136,
+        "PT353:analog-cable": 50
+      },
+      "lg_act_oracle": {
+        "path": "xxPT353-ZA00001.csv.in",
+        "size": 7034,
+        "sha256": "468ddb11d41d832365fc0fedf47fa3569125a706a057f024315aa07b895cebb4"
+      }
+    }
+  ]
+}

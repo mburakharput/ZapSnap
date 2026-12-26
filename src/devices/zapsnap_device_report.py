@@ -71,7 +71,12 @@ def inspect_channel_source(path, *, include_preview=False):
         if family == 'Samsung SCM 1201':
             result['schema_version'] = 'SCM 1201'
         elif family == 'LG binary TLL (ACT)':
-            result['schema_version'] = 'ACT ' + ', '.join(sorted({name.split(':', 1)[0] for name in sources}))
+            variants={name.split(':',1)[0] for name in sources}
+            result['schema_version'] = 'ACT ' + ', '.join(sorted(variants))
+            if variants & {'LK450','LT380H','LW4500','LX9500','PN6500','PT353'}:
+                result['warnings'].append('Bu ACT profillerinde firmware CRC, favori sırası ve şifreleme doğrulanmadı.')
+            if 'LT380H' in variants:
+                result['warnings'].append('Otel TV ek bloğu yapısal olarak doğrulandı, kanal olarak okunmadı.')
         elif family in ('LG binary TLL (ACT/DVB-S)', 'CMDB analog cable'):
             result['schema_version'] = ', '.join(sorted(sources))
         elif family == 'SatcoDX 103/105':

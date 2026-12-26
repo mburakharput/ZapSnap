@@ -172,3 +172,7 @@ Repair/ChannelList ikili yedeklerinde DVB-S/C, CRC kontrolleri, uydu favori zinc
 ### Aşama 28 — Philips ChannelMap 30 bütün yedek
 
 1.246 aktif servis ve 26 favori, ikili/Android/kablo haritası tutarlılık kontrolü. [Ayrıntılar](QT-Gecis-Asama28.md).
+
+### Aşama 29 — LG eski ACT TLL
+
+Altı eski LG modelinde 2.262 gerçek kanal; bağımsız CSV kimlik, sıra, favori ve durum referansları. [Ayrıntılar](QT-Gecis-Asama29.md).

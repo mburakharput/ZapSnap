@@ -5,7 +5,7 @@ Bu sürüm yalnızca içe aktarır. Marka/modelin tamamı için uyumluluk taahh�
 | Aile | Açılabilen yapı | Test örneği | Sınır |
 |---|---|---:|---|
 | Samsung | Tizen SQLite/ZIP; SCM 1201 (analog, DVB-C/T/S) | 2 ZIP + 7 SCM | SCM 1001/1101 ve diğer map/IP türleri kapsam dışı |
-| LG | GlobalClone XML/JSON; ikili ACT TLL; LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT | 4 XML/JSON + 10 ikili TLL | Diğer firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı; JSON favori eşlemesi henüz yok |
+| LG | GlobalClone XML/JSON; ikili ACT TLL; LM340/611, LM620, LN5406 DVB-S TLL; LA691 ACT; LK450/LT380H/LW4500/LX9500/PN6500/PT353 ACT | 4 XML/JSON + 16 ikili TLL | Diğer firmware, LA691 dolu DVB-S ve polarizasyon doğrulanmadı; JSON favori eşlemesi henüz yok |
 | TCL / Thomson | PrograminfoTbl/MuxInfoTbl/AtrributeTbl içeren DtvData.db; bu dosyayı içeren TAR | 1 TAR | Firmware başına şema değişebilir; cihaz CRC geri yazımı yok |
 | Hisense / Loewe | svl_1..6 channel.db; ServiceList 2017 DVB-S ve 2021 DVB-T/T2 SQLite | 3 DB | Diğer ServiceList şemaları, HIS_DVB.BIN ve ikili SVL/TSL doğrulanmadı |
 | Sony | FormateVer 1.1.0, CRC doğrulamalı KDL FormatVer 1.2.0 ve Bravia MediaTek DVB-C XML | 6 XML | MediaTek iç RF/favori verisi ve diğer sürümler kapsam dışı; KDL polarizasyon ham kod |

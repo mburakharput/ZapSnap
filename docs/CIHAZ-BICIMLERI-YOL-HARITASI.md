@@ -64,3 +64,7 @@ Philips ChannelMap 1.1 ikili yedekleri, CRC16/CRC32, kablo preset ve uydu favori
 ## Aşama 28
 
 Philips ChannelMap 30 bütün yedek DVB-S/C ve favori eşlemesi, CRC ve dosyalar arası tutarlılık raporu. 2.x/11/25/45 için doğrulanmış dolu örnek bekleniyor. [Ayrıntılar](../QT-Gecis-Asama28.md).
+
+## Aşama 29
+
+LG LK450, LT380H, LW4500, LX9500, PN6500 ve PT353 analog/kablo ACT TLL okuyucuları eklendi; bağımsız CSV referanslarıyla doğrulama. [Ayrıntılar](../QT-Gecis-Asama29.md).

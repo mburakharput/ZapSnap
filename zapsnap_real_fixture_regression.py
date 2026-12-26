@@ -4,6 +4,7 @@ Never publishes samples, prints channels, modifies the input or assumes write su
 Run: python -m zapsnap_real_fixture_regression --root PATH/format-research
 """
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -11,6 +12,50 @@ from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / 'data' / 'real-device-regression.json'
+
+
+
+def lg_act_oracle(root, item, rows=None):
+    """Compare a pinned independent CSV oracle without logging station data."""
+    name=item['path']
+    relative=PurePosixPath(name)
+    if relative.is_absolute() or '..' in relative.parts or '\\' in name or ':' in name:
+        return False
+    path=root.joinpath(*relative.parts)
+    if any(p.is_symlink() for p in (path,*path.parents)) or not path.is_file():
+        return False
+    if path.stat().st_size!=item['size'] or item['size']>64*1024*1024:
+        return False
+    data=path.read_bytes()
+    if hashlib.sha256(data).hexdigest()!=item['sha256']:
+        return False
+    if rows is None:
+        return True
+
+    def actual_key(row):
+        a=row['attrs']
+        system=a['delivery_system']
+        if system not in ('DVB-C','analog-cable'):
+            raise ValueError('Unexpected LG ACT delivery system.')
+        kind='ACT0' if system=='analog-cable' else 'DCR0' if a.get('service_type')==2 else 'DCT0'
+        ids=() if kind=='ACT0' else tuple(a[k] for k in ('original_network_id','transport_stream_id','service_id'))
+        return (kind,a['device_program_number'],ids,tuple(sorted(f[-1] for f in a['favorites'])),
+                a['locked'],a['skipped'],a['hidden'])
+
+    def expected_key(row):
+        kind=row[5]
+        if kind not in ('ACT0','DCT0','DCR0'):
+            raise ValueError('Unexpected LG oracle delivery system.')
+        ids=() if kind=='ACT0' else tuple(map(int,row[3].split('-')[1:4]))
+        flags=row[6]
+        return (kind,int(row[1]),ids,tuple(sorted(c for c in flags if c in '1234')),
+                'L' in flags,'S' in flags,'H' in flags)
+
+    try:
+        reference=csv.reader(data.decode('utf-8-sig',errors='replace').splitlines())
+        return Counter(map(actual_key,rows))==Counter(map(expected_key,reference))
+    except (ValueError,KeyError,TypeError,IndexError):
+        return False
 
 
 def check(root, manifest=None, loader=None, *, expected_count=21):
@@ -63,6 +108,8 @@ def check(root, manifest=None, loader=None, *, expected_count=21):
                           and ('radio_channels' not in item or radio_count==item['radio_channels'])
                           and ('source_list' not in item or source_lists=={item['source_list']})
                           and ('source_list_counts' not in item or list_counts==item['source_list_counts'])) else 'parser_regression'
+        if status=='pass' and 'lg_act_oracle' in item and not lg_act_oracle(root,item['lg_act_oracle'],rows):
+            status='oracle_regression'
         results.append({'path':name,'status':status,'channels':count})
     # Verify all passed sources again after the entire run, including companion
     # files that may have been read by a later import.
@@ -76,6 +123,8 @@ def check(root, manifest=None, loader=None, *, expected_count=21):
         with target.open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != item['sha256']:
                 result['status'] = 'source_changed'
+        if 'lg_act_oracle' in item and not lg_act_oracle(root,item['lg_act_oracle']):
+            result['status']='source_changed'
     return results
 
 
@@ -91,10 +140,13 @@ def main():
     parser.add_argument('--philips-binary',action='store_true',help='Three pinned Philips binary exports')
     parser.add_argument('--philips-legacy',action='store_true',help='Two pinned Philips ChannelMap 1.1 backup subsets')
     parser.add_argument('--philips-map30-bundle',action='store_true',help='Pinned complete Philips ChannelMap 30 backup subset')
+    parser.add_argument('--lg-act-extra',action='store_true',help='Six pinned LG ACT files and CSV references')
     args=parser.parse_args()
-    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device,args.sony_toshiba,args.philips_binary,args.philips_legacy,args.philips_map30_bundle))>1:
+    if sum((args.extended,args.binary,args.sdx_config,args.lg_sat_cmdb,args.legacy_device,args.sony_toshiba,args.philips_binary,args.philips_legacy,args.philips_map30_bundle,args.lg_act_extra))>1:
         parser.error('Select one fixture set.')
-    if args.philips_map30_bundle:
+    if args.lg_act_extra:
+        results=check(args.root,json.loads((ROOT / 'data' / 'lg-act-extra-regression.json').read_text(encoding='utf-8')),expected_count=6)
+    elif args.philips_map30_bundle:
         results=check(args.root,json.loads((ROOT / 'data' / 'philips-map30-bundle-regression.json').read_text(encoding='utf-8')),expected_count=1)
     elif args.philips_legacy:
         results=check(args.root,json.loads((ROOT / 'data' / 'philips-legacy-regression.json').read_text(encoding='utf-8')),expected_count=2)
