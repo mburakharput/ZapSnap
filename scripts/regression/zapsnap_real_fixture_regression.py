@@ -1,7 +1,7 @@
 """Strict, read-only regression against locally held and byte-pinned device samples.
 
 Never publishes samples, prints channels, modifies the input or assumes write support.
-Run: python -m zapsnap_real_fixture_regression --root PATH/format-research
+Run: python -m scripts.regression.zapsnap_real_fixture_regression --root PATH/format-research
 """
 import argparse
 import csv
@@ -10,7 +10,7 @@ import json
 from pathlib import Path, PurePosixPath
 from collections import Counter
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'data' / 'real-device-regression.json'
 
 

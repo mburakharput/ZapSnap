@@ -61,12 +61,12 @@ def main(argv=None):
         entry = ROOT / 'zapsnap_qt.py'
         ui_args = ('--collect-submodules', 'src')
     else:
-        entry = ROOT / 'zapsnap_app.py'
+        entry = ROOT / 'legacy/zapsnap_app.py'
         ui_args = ('--collect-all', 'tkinterdnd2')
     run(sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
         '--contents-directory', '.', '--windowed', '--name', APP,
         '--distpath', dist, '--workpath', ROOT / 'build' / 'pyinstaller',
-        '--specpath', ROOT / 'build' / 'pyinstaller-spec',
+        '--specpath', ROOT / 'build' / 'pyinstaller-spec', '--paths', ROOT,
         '--version-file', resource, '--icon', ROOT / 'assets' / 'zapsnap.ico',
         '--add-data', str(ROOT / 'assets') + os.pathsep + 'assets',
         *ui_args, entry)

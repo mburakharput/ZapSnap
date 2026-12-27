@@ -1,7 +1,7 @@
 """Conservative country and review matching; all tests use in-memory channels."""
 from copy import deepcopy
 import unittest
-import zapsnap_app as app
+from legacy import zapsnap_app as app
 
 
 class CountryAndReviewTests(unittest.TestCase):

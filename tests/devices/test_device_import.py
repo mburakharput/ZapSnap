@@ -100,7 +100,7 @@ class DeviceImportTests(unittest.TestCase):
             with self.assertRaises(Exception):conn.execute('CREATE TABLE changed(x)')
 
     def test_extension_independent_and_roundtrip(self):
-        from zapsnap_app import load_file, save_file, asdict
+        from legacy.zapsnap_app import load_file, save_file, asdict
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
             path=Path(folder)/'Türkçe boşluk liste.unknown'
             path.write_bytes(self.fixture('Channel_list_T-KTMDEUC-1132.6.zip').read_bytes())

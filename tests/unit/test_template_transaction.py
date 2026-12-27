@@ -93,7 +93,7 @@ class TemplateTransactionTests(unittest.TestCase):
         self.assertEqual(self.read(), self.second)
 
     def test_source_integration_uses_unified_timeline(self):
-        text=(Path(__file__).resolve().parents[2]/'zapsnap_app.py').read_text(encoding='utf-8')
+        text=(Path(__file__).resolve().parents[2]/'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         self.assertIn("'template': CONFIG_PATH", text)
         self.assertIn("self._commit_preferences({'template': list(cats)})", text)
         self.assertIn("self.categories = list(preferences['template'])", text)

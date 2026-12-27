@@ -34,7 +34,7 @@ jobs:
       - name: Obtain pinned Philips and Panasonic research samples
         run: python packaging/fixture_candidates.py --download
       - name: Verify all 21 public samples against reader behavior (read-only)
-        run: python -m zapsnap_real_fixture_regression --root format-research
+        run: python -m scripts.regression.zapsnap_real_fixture_regression --root format-research
       - name: Application regression tests
         run: python -m unittest discover -s tests -v
       - name: Build Windows application payload (no installer)

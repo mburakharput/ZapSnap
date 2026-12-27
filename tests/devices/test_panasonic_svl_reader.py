@@ -135,7 +135,7 @@ class PanasonicReaderTests(unittest.TestCase):
 import sys
 class DenyTk:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.startswith(('tkinter','tkinterdnd2','zapsnap_app')):
+        if fullname.startswith(('tkinter','tkinterdnd2','zapsnap_app','legacy')):
             raise AssertionError(fullname)
 sys.meta_path.insert(0,DenyTk())
 from src.devices.zapsnap_device_report import inspect_channel_source

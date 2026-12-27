@@ -37,7 +37,7 @@ class ThemeFocusTests(unittest.TestCase):
         self.assertEqual(panel_index(None, panels), -1)
 
     def test_theme_and_focus_wired(self):
-        source = (Path(__file__).resolve().parents[2] / 'zapsnap_app.py').read_text(encoding='utf-8')
+        source = (Path(__file__).resolve().parents[2] / 'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         for fragment in (
             'def refresh_system_theme(self):',
             'def show_keyboard_help(self, event=None):',

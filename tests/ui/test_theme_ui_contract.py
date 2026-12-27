@@ -1,7 +1,7 @@
 """Headless integration contracts; actual Windows rendering remains untested."""
 import unittest
 from pathlib import Path
-SRC=(Path(__file__).resolve().parents[2]/'zapsnap_app.py').read_text(encoding='utf-8')
+SRC=(Path(__file__).resolve().parents[2]/'legacy/zapsnap_app.py').read_text(encoding='utf-8')
 class ThemeContract(unittest.TestCase):
     def test_theme_menu_and_widgets(self):
         for feature in ('def _apply_theme(self):','def set_theme(self, name):',

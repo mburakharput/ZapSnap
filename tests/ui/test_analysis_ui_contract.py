@@ -49,7 +49,7 @@ class AnalysisUiContract(unittest.TestCase):
         self.assertFalse(templates.can_redo)
 
     def test_ui_has_both_reports_and_unified_template_history(self):
-        source = (ROOT / 'zapsnap_app.py').read_text(encoding='utf-8')
+        source = (ROOT / 'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         ast.parse(source)
         for name in ('show_change_report', 'show_duplicate_report',
                      'undo_category_template', 'redo_category_template'):

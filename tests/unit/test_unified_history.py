@@ -51,7 +51,7 @@ if __name__ == '__main__':
 class UnifiedIntegrationContract(unittest.TestCase):
     """Headless source contracts; native Tk acceptance remains a Windows task."""
     def test_shortcuts_route_to_single_timeline(self):
-        text = (Path(__file__).resolve().parents[2] / 'zapsnap_app.py').read_text(encoding='utf-8')
+        text = (Path(__file__).resolve().parents[2] / 'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         self.assertIn("self.bind_all('<Control-z>', self.undo_unified_edit)", text)
         self.assertIn("self.bind_all('<Control-y>', self.redo_unified_edit)", text)
         self.assertIn('self.unified_history.accept(backward)', text)

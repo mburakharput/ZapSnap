@@ -1,6 +1,7 @@
 from src.ui import zapsnap_theme
 """TV Kanal Düzenleyici v0.4.6 — güvenli kanal düzenleme prototipi."""
 import csv
+import sys
 import json
 import os
 import re
@@ -983,7 +984,7 @@ class App(TkinterDnD.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_TITLE)
-        self.brand_icon = tk.PhotoImage(master=self, file=str(Path(__file__).parent / 'assets' / 'zapsnap-48.png'))
+        self.brand_icon = tk.PhotoImage(master=self, file=str(Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1])) / 'assets' / 'zapsnap-48.png'))
         self.iconphoto(True, self.brand_icon)
         window=initial_geometry(self.winfo_screenwidth(),self.winfo_screenheight())
         self.geometry(f'{window[0]}x{window[1]}+{window[2]}+{window[3]}')

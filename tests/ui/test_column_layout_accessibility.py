@@ -68,7 +68,7 @@ class LayoutSizingTests(unittest.TestCase):
 
 class UiWiringTests(unittest.TestCase):
     def test_keyboard_and_sizing_wired(self):
-        source=(Path(__file__).resolve().parents[2]/'zapsnap_app.py').read_text(encoding='utf-8')
+        source=(Path(__file__).resolve().parents[2]/'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         for item in ("self.bind_all('<F6>',self._cycle_panel_focus)",
                      "self.bind_all('<Escape>',self._escape_search)",
                      "self.tree.bind('<Home>',self._focus_first_channel)",

@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-SOURCE=(ROOT/'zapsnap_app.py').read_text(encoding='utf-8')
+SOURCE=(ROOT/'legacy/zapsnap_app.py').read_text(encoding='utf-8')
 
 class WorkspaceUiContract(unittest.TestCase):
     def test_named_list_available_in_sidebar(self):

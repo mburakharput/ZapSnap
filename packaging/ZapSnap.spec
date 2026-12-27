@@ -1,7 +1,10 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
+from pathlib import Path
 
-datas = [('assets', 'assets')]
+ROOT = Path(SPECPATH).resolve().parent
+
+datas = [(str(ROOT / 'assets'), 'assets')]
 binaries = []
 hiddenimports = ['src.ui.zapsnap_theme', 'src.ui.zapsnap_layout', 'src.ui.zapsnap_columns',
     'src.ui.zapsnap_workspace', 'src.ui.zapsnap_ui_settings',
@@ -24,14 +27,14 @@ hiddenimports = ['src.ui.zapsnap_theme', 'src.ui.zapsnap_layout', 'src.ui.zapsna
     'src.recovery.zapsnap_recovery', 'src.recovery.zapsnap_history', 'src.recovery.zapsnap_unified_history',
     'src.updates.release_updater', 'src.updates.update_config', 'src.updates.update_signature',
     'src.updates.update_ui',
-    'zapsnap_real_fixture_regression', 'zapsnap_world_catalog_regression']
+    'scripts.regression.zapsnap_real_fixture_regression', 'scripts.regression.zapsnap_world_catalog_regression']
 tmp_ret = collect_all('tkinterdnd2')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['zapsnap_app.py'],
-    pathex=[],
+    [str(ROOT / 'legacy/zapsnap_app.py')],
+    pathex=[str(ROOT)],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
@@ -60,7 +63,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['assets/zapsnap.ico'],
+    icon=[str(ROOT / 'assets/zapsnap.ico')],
 )
 coll = COLLECT(
     exe,

@@ -51,7 +51,7 @@ class ReaderRegistryTests(unittest.TestCase):
             self.assertNotIn('preview_names', report)
 
     def test_ui_link(self):
-        src = (Path(__file__).resolve().parents[2] / 'zapsnap_app.py').read_text(encoding='utf-8')
+        src = (Path(__file__).resolve().parents[2] / 'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         self.assertIn('Dosya Kanal Önizlemesi…', src)
         self.assertIn('def preview_device_channels(self):', src)
 

@@ -30,7 +30,7 @@ Her marka birden fazla, uyumsuz dışa aktarım ailesi kullanabilir. Burada bir 
 Hisense / Loewe ServiceList 2017 (DVB-S: 2.946 kanal, 455 radyo) ve 2021 (DVB-T/T2 alt kümesi: 33 kanal, 9 radyo, 33 favori) salt okunur okuyucusu. İki gerçek, sabitlenmiş test örneği: `data/extended-device-regression.json`; test verileri bu depoya eklenmez.
 
 ```text
-python -m zapsnap_real_fixture_regression --root /yerel/ornekler --extended
+python -m scripts.regression.zapsnap_real_fixture_regression --root /yerel/ornekler --extended
 ```
 
 ## Aşama 20

@@ -13,7 +13,7 @@ try:
     import tkinterdnd2
 except ImportError:
     sys.modules['tkinterdnd2'] = types.SimpleNamespace(DND_FILES='DND_Files', COPY='copy', REFUSE_DROP='refuse_drop', TkinterDnD=types.SimpleNamespace(Tk=tk.Tk))
-from zapsnap_app import Channel, save_file, load_file
+from legacy.zapsnap_app import Channel, save_file, load_file
 from src.favorites.zapsnap_favorites import (KEY, validate_name, groups_for, available_groups,
                                edit_membership, rename_group)
 from src.favorites.zapsnap_merge import plan_merge, resolve_merge

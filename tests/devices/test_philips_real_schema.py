@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from src.devices.device_import import load_device_file
-from zapsnap_real_fixture_regression import check
+from scripts.regression.zapsnap_real_fixture_regression import check
 
 
 class PhilipsReaderTests(unittest.TestCase):

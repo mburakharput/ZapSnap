@@ -1,6 +1,6 @@
 """Regression tests for non-destructive, conservative classification priorities."""
 import unittest
-import zapsnap_app as app
+from legacy import zapsnap_app as app
 
 
 class ClassificationPriorityTests(unittest.TestCase):

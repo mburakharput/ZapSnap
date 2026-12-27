@@ -18,7 +18,7 @@ def app_module():
     stub.REFUSE_DROP = 'refuse_drop'
     stub.TkinterDnD = types.SimpleNamespace(Tk=tk.Tk)
     with patch.dict(sys.modules, {'tkinterdnd2': stub}):
-        spec = importlib.util.spec_from_file_location('zapsnap_export_only', ROOT / 'zapsnap_app.py')
+        spec = importlib.util.spec_from_file_location('zapsnap_export_only', ROOT / 'legacy/zapsnap_app.py')
         result = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(result)
         return result

@@ -17,5 +17,5 @@ class CatalogUXContracts(unittest.TestCase):
             self.assertIn(fragment, source)
 
     def test_launcher_and_no_tk_import(self):
-        self.assertTrue((ROOT/'Başlat.bat').is_file())
+        self.assertTrue((ROOT/'Baslat.bat').is_file())
         self.assertNotIn('from zapsnap_app import', (ROOT/'src/ui/qt_app.py').read_text())

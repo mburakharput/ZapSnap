@@ -23,7 +23,7 @@
 
 ## Key Features
 
-- **Channel List Editing & Drag-and-Drop:** Fast sorting, filtering, bulk selection, and editing on working copies (`tkinterdnd2`).
+- **Channel List Editing & Drag-and-Drop:** Fast sorting, filtering, bulk selection, and editing on working copies (Qt / PySide6).
 - **Automatic Channel Classification:** Türksat 42°E records and priority rules for channel categorization and country review ([CLASSIFICATION.md](CLASSIFICATION.md)).
 - **Multi-Device Format Import:** Reads Dreamstar and other supported TV/satellite receiver channel list formats ([DESTEKLENEN-BICIMLER.md](DESTEKLENEN-BICIMLER.md)).
 - **Device Safety:** Works only on working copies; never modifies original device backups.
@@ -36,8 +36,8 @@
 ```powershell
 git clone https://github.com/mburakharput/ZapSnap.git
 cd ZapSnap
-python -m pip install -r requirements.txt
-python zapsnap_app.py
+python -m pip install -r requirements-qt.txt
+python zapsnap_qt.py
 ```
 
 ### Building the Windows Application
@@ -62,25 +62,27 @@ Tests live under `tests/` (`unit`, `devices`, `ui`, `security`, `packaging`). Wh
 
 ```text
 ZapSnap/
-|-- zapsnap_app.py                        # Application entry point (stays at root)
-|-- zapsnap_legacy_v04.py                 # Legacy v04 editor (backward compatibility)
-|-- zapsnap_real_fixture_regression.py    # Real-device regression runner
+|-- zapsnap_qt.py
 |-- src/
-|   |-- channels/                         # Channel analysis and tools
-|   |-- devices/                          # Device import and format readers
-|   |-- favorites/                        # Favorite merging and synthesis
-|   |-- storage/                          # Preferences, data migration, and locks
-|   |-- recovery/                         # Recovery and history records
-|   |-- updates/                          # Signed updater and configuration
-|   |-- ui/                               # Theme, layout, columns, and workspace
+|   |-- channels/
+|   |-- devices/
+|   |-- favorites/
+|   |-- recovery/
+|   |-- satellites/
+|   |-- storage/
+|   |-- ui/
+|   |-- updates/
+|-- legacy/
+|-- scripts/regression/
 |-- tests/
-|   |-- unit/  devices/  ui/  security/  packaging/
-|-- data/                                 # Pinned test and regression fixtures
-|-- packaging/                            # Build, installer, and test tools
-|-- assets/                               # Logos, icons, and source graphics
-|-- build-windows.ps1                     # Windows build and test script
-|-- ZapSnap.spec                          # PyInstaller definition
-|-- requirements.txt / requirements-build.txt
+|-- data/
+|-- packaging/
+|-- assets/
+|-- docs/
+|-- Baslat.bat
+|-- build-windows.ps1
+|-- windows-build.json
+|-- requirements.txt / requirements-qt.txt / requirements-build.txt
 ```
 
 ---
@@ -96,14 +98,14 @@ Ready Windows builds are published in the [Software Releases](https://github.com
 This project is licensed under the [MIT License](LICENSE).
 ### PySide6 preview — rebased on latest source
 
-The optional Qt preview is integrated with the uploaded latest ZapSnap sources and now includes field-aware search, category/favorite filters, confirmed bulk edits and sorting, and a read-only local satellite frequency table. The default Windows build still uses Tk. See [migration details (Turkish)](docs/QT-GECIS-ASAMA-1.md).
+The optional Qt preview is integrated with the uploaded latest ZapSnap sources and now includes field-aware search, category/favorite filters, confirmed bulk edits and sorting, and a read-only local satellite frequency table. The default Windows build now uses Qt; the legacy Tk application remains available via `python -m legacy.zapsnap_app`. See [migration details (Turkish)](DURUM.md).
 
 ### Stage 17 — Safe session recovery
 
-Run the optional Qt preview using `Başlat.bat` on Windows. Recovery stores
+Run the default Qt interface using `Baslat.bat` on Windows. Recovery stores
 unsaved channels and bounded undo/redo history separately from legacy Tk data.
-Exporting over the active source file is refused. See [stage 17 notes (Turkish)](QT-Gecis-Asama17.md).
-The default packaged build remains Tk until Windows Qt acceptance testing is complete.
+Exporting over the active source file is refused. See [stage 17 notes (Turkish)](DURUM.md).
+Qt is the default; visual acceptance and feature-parity limitations are tracked in the status notes.
 
 ### Stage 18 — Panasonic SVL and device inspection
 

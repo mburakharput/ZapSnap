@@ -1,6 +1,6 @@
 """Run with tkinterdnd2 installed, on a Windows desktop session."""
 import unittest
-from zapsnap_app import App, Channel
+from legacy.zapsnap_app import App, Channel
 
 class LayoutRegression(unittest.TestCase):
     def test_panels_survive_size_changes(self):

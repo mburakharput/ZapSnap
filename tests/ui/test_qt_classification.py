@@ -3,7 +3,7 @@ import csv
 import io
 import unittest
 try:
-    from zapsnap_app import Channel
+    from legacy.zapsnap_app import Channel
     from src.ui.qt_classification import build_classification_report, classification_csv
     READY = True
 except ImportError:

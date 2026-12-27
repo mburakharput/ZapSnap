@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from src.devices.device_import import load_device_file
 from src.devices.lg_binary_tll import read_tll
-from zapsnap_real_fixture_regression import lg_act_oracle
+from scripts.regression.zapsnap_real_fixture_regression import lg_act_oracle
 
 
 PROFILES={

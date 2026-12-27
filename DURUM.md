@@ -3,7 +3,7 @@
 Bu dosya, önceki tüm aşama/durum raporlarının yerini alan tek güncel özettir.
 
 ## Özet
-- **Varsayılan arayüz ve paketleme:** `Başlat.bat` ve `packaging/build_windows.py` varsayılan olarak **PySide6 (Qt)** arayüzünü (`zapsnap_qt.py`) kullanır. Eski Tkinter arayüzü (`zapsnap_app.py`) `--ui tk` seçeneğiyle korunur.
+- **Varsayılan arayüz ve paketleme:** `Baslat.bat` ve `packaging/build_windows.py` varsayılan olarak **PySide6 (Qt)** arayüzünü (`zapsnap_qt.py`) kullanır. Eski Tkinter arayüzü (`legacy/zapsnap_app.py`) `--ui tk` seçeneğiyle korunur.
 - **Cihaz içe aktarma:** 22 marka/şema ailesi [docs/CIHAZ-DESTEK-TABLOSU.md](docs/CIHAZ-DESTEK-TABLOSU.md) ve `src/devices/zapsnap_device_matrix.py` içinde senkronize tutulur. **Tüm biçimler salt okunurdur; cihaza geri yazma tüm ailelerde kapalıdır.**
 - **Son eklenen okuyucular ve düzeltmeler:**
   - `src/devices/dvbviewer_ini.py`: DVBViewer `Channel0..N` INI okuyucusu (iki gerçek DVB-T örneğinde doğrulandı: 100 + 94 kanal).
@@ -25,7 +25,7 @@ Bu dosya, önceki tüm aşama/durum raporlarının yerini alan tek güncel özet
   - `QListWidget:not(#mainNavigation)` (Qt QSS tarafından desteklenmeyen `:not()`) kaldırılarak stil dosyasının tamamının (`QTableView`, `QPushButton[role="primary"]`, `QComboBox`, `QTabBar`, `QScrollBar` vb.) eksiksiz uygulanması sağlandı ve offscreen ekran görüntüleriyle doğrulandı.
   - Koyu temada `QTableView` alternating row renginin beyaz görünmesi hatası `QPalette` (`AlternateBase` vb.) ve `::item:alternate` ile düzeltildi.
   - `src/ui/qt_app.py`: PySide6 6.9+ `invalidateFilter()` deprecation uyarıları `_refresh_filter()` (`beginFilterChange()` / `endFilterChange()`) ile giderildi.
-  - `ZapSnap.spec`: tüm güncel `src.devices.*`, `src.satellites.*`, `src.channels.*` ve regresyon modülleri `hiddenimports` listesine eklendi.
+  - `packaging/ZapSnap.spec`: tüm güncel `src.devices.*`, `src.satellites.*`, `src.channels.*` ve regresyon modülleri `hiddenimports` listesine eklendi.
   - `requirements-build.txt`: varsayılan `--ui qt` derlemesi için `PySide6>=6.8,<7` eklendi.
 
 ## Doğrulama

@@ -107,7 +107,7 @@ class Sorting(unittest.TestCase):
 
 class GUIContract(unittest.TestCase):
     def test_tools_wired_to_existing_unified_history(self):
-        source=(ROOT/'zapsnap_app.py').read_text(encoding='utf-8')
+        source=(ROOT/'legacy/zapsnap_app.py').read_text(encoding='utf-8')
         self.assertIn("('Toplu Düzenle…',self.bulk_edit)",source)
         self.assertIn("('Akıllı Sıralama…',self.smart_sort)",source)
         self.assertIn('self._record_channel_edit()',source)

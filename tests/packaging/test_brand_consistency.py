@@ -20,8 +20,8 @@ class BrandConsistency(unittest.TestCase):
                     self.assertFalse(any(x.casefold() in content.casefold() for x in LEGACY_PRODUCT_NAMES))
 
     def test_entry_points_and_release_identity(self):
-        self.assertTrue((ROOT / 'zapsnap_app.py').is_file())
-        self.assertTrue((ROOT / 'zapsnap_legacy_v04.py').is_file())
+        self.assertTrue((ROOT / 'legacy/zapsnap_app.py').is_file())
+        self.assertTrue((ROOT / 'legacy/zapsnap_legacy_v04.py').is_file())
         config = json.loads((ROOT / 'release-config.json').read_text(encoding='utf-8'))
         self.assertEqual(config['asset_prefix'], 'ZapSnap')
         self.assertEqual(config['tag_prefix'], 'ZapSnap-v')

@@ -7,7 +7,7 @@ from pathlib import Path
 from src.satellites.transponders import parse_transponders, read_file, satellite_options
 from src.satellites.rf_audit import rf_orbit,rf_band,STREAM_FIELDS
 
-MANIFEST = Path(__file__).resolve().parent/'data'/'world-transponder-regression.json'
+MANIFEST = Path(__file__).resolve().parents[2]/'data'/'world-transponder-regression.json'
 
 
 def check(path):

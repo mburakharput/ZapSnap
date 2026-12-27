@@ -33,7 +33,7 @@ class ModernDesignContractTests(unittest.TestCase):
     def test_no_automatic_device_write_or_silent_install(self):
         text = (ROOT/'src/ui/qt_app.py').read_text(encoding='utf-8')
         self.assertIn("'M3U (*.m3u);;CSV (*.csv);;JSON (*.json)'", text)
-        launcher = (ROOT/'Başlat.bat').read_text(encoding='ascii')
+        launcher = (ROOT/'Baslat.bat').read_text(encoding='ascii')
         self.assertIn('choice /C YN', launcher)
 
 

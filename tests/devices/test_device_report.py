@@ -66,7 +66,7 @@ class DeviceReportTests(unittest.TestCase):
         with self.assertRaises(ValueError): parse_lamedb(b' ' * (MAX_LAMEDB+1))
 
     def test_ui_integration(self):
-        source = (Path(__file__).resolve().parents[2] / 'zapsnap_app.py').read_text(encoding='utf8')
+        source = (Path(__file__).resolve().parents[2] / 'legacy/zapsnap_app.py').read_text(encoding='utf8')
         self.assertIn('Dosya Uyumluluğunu İncele…',source)
         self.assertIn('def inspect_device_compatibility(',source)
         self.assertIn('format_report(report)',source)
@@ -101,5 +101,5 @@ class CapabilityMatrixTests(unittest.TestCase):
             self.assertEqual(path.read_text(), content)
 
     def test_matrix_ui_link(self):
-        source = (Path(__file__).resolve().parents[2] / 'zapsnap_app.py').read_text(encoding='utf8')
+        source = (Path(__file__).resolve().parents[2] / 'legacy/zapsnap_app.py').read_text(encoding='utf8')
         self.assertIn("('Cihaz Uyumluluk Matrisi',self.show_device_matrix)", source)

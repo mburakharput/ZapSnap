@@ -1,5 +1,5 @@
 import unittest
-from zapsnap_app import App,Channel,MultiSelection
+from legacy.zapsnap_app import App,Channel,MultiSelection
 
 class SelectionFilterTests(unittest.TestCase):
     def setUp(self):

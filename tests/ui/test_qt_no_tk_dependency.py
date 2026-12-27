@@ -9,7 +9,7 @@ class QtImportBoundaryTests(unittest.TestCase):
 import sys
 class DenyTk: 
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.startswith(('tkinter','tkinterdnd2','zapsnap_app')):
+        if fullname.startswith(('tkinter','tkinterdnd2','zapsnap_app','legacy')):
             raise AssertionError('Qt imported legacy GUI: ' + fullname)
 sys.meta_path.insert(0, DenyTk())
 from src.channels.zapsnap_legacy_core import Channel, load_file, save_file, classification_state, DEFAULT_CATEGORIES

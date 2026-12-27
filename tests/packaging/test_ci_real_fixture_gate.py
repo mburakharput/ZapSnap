@@ -10,7 +10,7 @@ class WindowsFixtureGateTests(unittest.TestCase):
         text = (ROOT / '.github/workflows/windows.yml').read_text(encoding='utf-8')
         fetch = text.index('run: python packaging/test_fixtures.py')
         candidate = text.index('run: python packaging/fixture_candidates.py --download')
-        regression = text.index('run: python -m zapsnap_real_fixture_regression --root format-research')
+        regression = text.index('run: python -m scripts.regression.zapsnap_real_fixture_regression --root format-research')
         build = text.index('run: .\\build-windows.ps1')
         self.assertLess(fetch, regression)
         self.assertLess(candidate, regression)

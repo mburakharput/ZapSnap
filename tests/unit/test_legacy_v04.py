@@ -1,6 +1,6 @@
 import unittest,tempfile,json
 from pathlib import Path
-import zapsnap_legacy_v04 as m
+from legacy import zapsnap_legacy_v04 as m
 DATA=Path(__file__).resolve().parents[2]/'data'/'Turksat_42E_Tum_Kayitlar_v03.json'
 class Tests(unittest.TestCase):
  def test_dataset(self):

@@ -22,4 +22,4 @@ Her dosyada 100 boş analog anten yer tutucusu vardır; bunlar kanal listesine a
 
 Kullanıcının yerel format-research arşivindeki iki dosyanın SHA-256 değerleri mevcut sabit manifestle eşleşti. Referans olarak sabitlenmiş [ChanSort Panasonic format açıklaması ve testleri](https://github.com/PredatH0r/ChanSort/tree/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source/ChanSort.Loader.Panasonic) ve [örnek kanal sayısı testleri](https://github.com/PredatH0r/ChanSort/blob/8f9bb2069b3a08f9f3ee09c3d09421fe22b8e987/source/Test.Loader.Panasonic/PanasonicSvlTest.cs) kullanıldı. ZapSnap okuyucusu Python ve mevcut RAM SQLite altyapısıyla bağımsız uygulanmıştır. Üçüncü taraf örnek veya kaynak kodu depoya eklenmez.
 
-`python -m zapsnap_real_fixture_regression --root format-research` komutu sabit sayım, radyo sayısı ve favori sayısı beklentilerini; girişlerin işlem öncesi ve sonrasındaki SHA-256 değerlerini kontrol eder.
+`python -m scripts.regression.zapsnap_real_fixture_regression --root format-research` komutu sabit sayım, radyo sayısı ve favori sayısı beklentilerini; girişlerin işlem öncesi ve sonrasındaki SHA-256 değerlerini kontrol eder.
