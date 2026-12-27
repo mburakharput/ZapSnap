@@ -53,4 +53,4 @@ Salt okunur Dreamstar TAR yedeklerinde `enigma_db/bouquets.tv` ve `enigma_db/bou
 ### Aşama 30 — Dünya uydu RF denetimi ve destek matrisi
 
 - Güncel marka/şema kapsamı ve açık maddeler: [docs/CIHAZ-DESTEK-TABLOSU.md](docs/CIHAZ-DESTEK-TABLOSU.md) (`src/devices/zapsnap_device_matrix.py` ile senkronize).
-- Açık kanal listesi, OpenPLi `satellites.xml` kataloğuna karşı salt okunur RF karşılaştırması ve CSV raporu üretilebilir; ayrıntılar: [QT-Gecis-Asama30.md](QT-Gecis-Asama30.md).
+- Açık kanal listesi, OpenPLi `satellites.xml` kataloğuna karşı salt okunur RF karşılaştırması ve CSV raporu üretilebilir; ayrıntılar: [DURUM.md](DURUM.md).
