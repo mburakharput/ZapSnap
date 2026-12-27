@@ -75,8 +75,12 @@ def download_fixture(item, commit, base=BASE, opener=None):
             output.flush()
             os.fsync(output.fileno())
         checked_fixture(item, commit, base)
-        # Atomic no-clobber publication. os.replace would silently destroy a fixture.
-        os.link(temp, target, follow_symlinks=False)
+        # Windows rename fails on collision; on POSIX rename could overwrite.
+        # Both branches publish the complete, verified file atomically.
+        if os.name == "nt":
+            os.rename(temp, target)
+        else:
+            os.link(temp, target, follow_symlinks=False)
     finally:
         if os.path.exists(temp):
             os.unlink(temp)

@@ -79,7 +79,7 @@ def _safe_target(root, name):
 
 
 def _publish_verified(item, payload, root):
-    """Publish with atomic no-clobber link; do not expose partial files."""
+    """Publish atomically without overwriting existing files."""
     digest = verify_payload(item, payload)
     target = _safe_target(root, item['path'])
     if target.exists():
@@ -93,8 +93,12 @@ def _publish_verified(item, payload, root):
             output.flush()
             os.fsync(output.fileno())
         _safe_target(root, item['path'])
-        # The link operation is atomic and fails on collision (unlike os.replace).
-        os.link(temp, target, follow_symlinks=False)
+        # Windows rename fails on collision; on POSIX rename could overwrite.
+        # Both branches publish the complete, verified file atomically.
+        if os.name == "nt":
+            os.rename(temp, target)
+        else:
+            os.link(temp, target, follow_symlinks=False)
     finally:
         if os.path.exists(temp):
             os.unlink(temp)

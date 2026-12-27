@@ -18,7 +18,13 @@ def normalize_recent(paths, candidate=None, limit=MAX_RECENT_FILES):
         if not isinstance(raw, (str, Path)) or not str(raw).strip():
             continue
         try:
-            path = Path(raw).expanduser().resolve(strict=True)
+            path = Path(raw).expanduser()
+            try:
+                path = path.resolve(strict=True)
+            except PermissionError:
+                # Windows can deny final-path resolution even for readable files.
+                # Keep the best-effort path only if the regular-file check passes.
+                path = path.resolve(strict=False)
             if not path.is_file():
                 continue
             key = str(path).casefold()

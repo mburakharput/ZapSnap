@@ -46,6 +46,24 @@ class FixtureProvenanceTests(unittest.TestCase):
             self.assertEqual(fixtures.download_fixture(item(), COMMIT, root, opener), 'verified')
             self.assertEqual(len(calls), 1)
 
+    def test_atomic_download_preserves_racing_target(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'fixtures'
+            target, _, _ = fixtures.checked_fixture(item(), COMMIT, root)
+            operation = 'rename' if os.name == 'nt' else 'link'
+            publish = getattr(os, operation)
+
+            def race(source, destination, **kwargs):
+                Path(destination).write_bytes(b'concurrent fixture')
+                return publish(source, destination, **kwargs)
+
+            with patch.object(os, operation, side_effect=race):
+                with self.assertRaises(FileExistsError):
+                    fixtures.download_fixture(item(), COMMIT, root,
+                                              lambda url, timeout: MockResponse(DATA))
+            self.assertEqual(target.read_bytes(), b'concurrent fixture')
+            self.assertEqual(list(target.parent.glob('.fixture-*')), [])
+
     def test_wrong_digest_does_not_write_or_replace(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / 'fixtures'

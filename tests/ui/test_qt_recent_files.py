@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from src.ui.qt_recent_files import normalize_recent, recent_label, MAX_RECENT_FILES
 
@@ -22,6 +23,22 @@ class RecentFilesTests(unittest.TestCase):
                 p.touch()
             self.assertEqual(len(normalize_recent(files)), MAX_RECENT_FILES)
             self.assertEqual(normalize_recent(['', None, {}, str(Path(tmp) / 'missing')]), [])
+
+    def test_strict_resolution_denied_still_checks_real_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            valid = Path(tmp) / 'readable.csv'
+            valid.touch()
+            missing = Path(tmp) / 'missing.csv'
+            resolve = Path.resolve
+
+            def restricted(path, strict=False):
+                if strict:
+                    raise PermissionError('final-path resolution denied')
+                return resolve(path, strict=False)
+
+            with patch.object(Path, 'resolve', restricted):
+                self.assertEqual(normalize_recent([valid, missing, tmp, valid]),
+                                 [str(valid.resolve())])
 
     def test_directories_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:

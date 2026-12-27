@@ -85,11 +85,29 @@ class OfflineCandidates(unittest.TestCase):
         item, cat = sample()
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)/'group/fixture.db'
-            with mock.patch.object(mod.os, 'link', side_effect=OSError('synthetic failure')):
+            operation = 'rename' if mod.os.name == 'nt' else 'link'
+            with mock.patch.object(mod.os, operation, side_effect=OSError('synthetic failure')):
                 with self.assertRaises(OSError):
                     mod._publish_verified(item, b'test fixture - not a real device', tmp)
             self.assertFalse(target.exists())
             self.assertEqual(list(target.parent.glob('.candidate-*')), [])
+    def test_atomic_publish_preserves_racing_target(self):
+        item, cat = sample()
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)/'group/fixture.db'
+            operation = 'rename' if mod.os.name == 'nt' else 'link'
+            publish = getattr(mod.os, operation)
+
+            def race(source, destination, **kwargs):
+                Path(destination).write_bytes(b'concurrent fixture')
+                return publish(source, destination, **kwargs)
+
+            with mock.patch.object(mod.os, operation, side_effect=race):
+                with self.assertRaises(FileExistsError):
+                    mod._publish_verified(item, b'test fixture - not a real device', tmp)
+            self.assertEqual(target.read_bytes(), b'concurrent fixture')
+            self.assertEqual(list(target.parent.glob('.candidate-*')), [])
+
 
 if __name__ == '__main__':
     unittest.main()
