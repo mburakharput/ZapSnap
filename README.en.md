@@ -50,6 +50,8 @@ All runtime and Windows build dependencies are installed from a single `requirem
 
 `build-windows.ps1` runs the tests, then builds with PyInstaller and updates the version metadata. `-Version` must be in `X.Y.Z` or `X.Y.Z.W` form.
 
+[Windows packaging and release security guide (Turkish)](docs/PROJE-REHBERI.md#yayin-ve-paketleme).
+
 ### Tests
 
 ```powershell

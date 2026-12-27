@@ -37,10 +37,10 @@ class SourceLayoutTests(unittest.TestCase):
     def test_project_guide_consolidates_documentation(self):
         guide_path = ROOT / 'docs/PROJE-REHBERI.md'
         guide = guide_path.read_text(encoding='utf-8')
-        for old in ('CLASSIFICATION.md', 'DESTEKLENEN-BICIMLER.md', 'DURUM.md'):
+        for old in ('CLASSIFICATION.md', 'DESTEKLENEN-BICIMLER.md', 'DURUM.md', 'RELEASE.md'):
             self.assertFalse((ROOT / old).exists(), old)
         anchors = set(re.findall(r'<a name="([^"]+)"></a>', guide))
-        self.assertEqual(anchors, {'guncel-durum', 'cihaz-bicimleri', 'kanal-siniflandirma'})
+        self.assertEqual(anchors, {'guncel-durum', 'cihaz-bicimleri', 'kanal-siniflandirma', 'yayin-ve-paketleme'})
         for path in (ROOT / 'README.md', ROOT / 'README.en.md', guide_path):
             content = path.read_text(encoding='utf-8')
             for target in re.findall(r'\]\(([^)]+)\)', content):

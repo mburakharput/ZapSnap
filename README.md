@@ -50,6 +50,8 @@ Tüm çalışma ve Windows derleme bağımlılıkları tek `requirements.txt` do
 
 `build-windows.ps1` testleri çalıştırır, ardından PyInstaller ile derlemeyi yapar ve sürüm metainfosunu günceller. `-Version` değeri `X.Y.Z` veya `X.Y.Z.W` biçiminde olmalıdır.
 
+[Windows paketleme ve yayın güvenliği](docs/PROJE-REHBERI.md#yayin-ve-paketleme).
+
 ### Testler
 
 ```powershell
