@@ -31,7 +31,7 @@ def read_config(root):
 
     def common(s,source):
         pos=integer(s,'num',1,65535)
-        name=s.get('name','').strip()
+        name=(s.get('name') or '').strip()
         attrs=dict(device_program_number=pos,source_list=source,delivery_system=source,
                    favorites=[{'list':f'FAV{i}','position':p} for i in range(1,5) if (p:=integer(s,f'f{i}'))>0],
                    favorite_state='known',locked=bool(integer(s,'lck',0,1)),skipped=bool(integer(s,'skp',0,1)))

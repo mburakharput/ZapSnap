@@ -47,6 +47,19 @@ class QtWindowSmokeTests(unittest.TestCase):
         finally:
             ZapSnapWindow.offer_recovery = old
 
+    def test_qt_cli_smoke_test_contract(self):
+        import json, tempfile
+        from pathlib import Path
+        from src.ui.qt_app import main as qt_main
+        from src.updates.update_config import CONFIG
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / 'result.json'
+            self.assertEqual(qt_main(['zapsnap_qt.py', '--smoke-test', str(report)]), 0)
+            data = json.loads(report.read_text(encoding='utf-8'))
+            self.assertEqual(data['version'], CONFIG['version'])
+            self.assertEqual(data['channels'], 0)
+            self.assertTrue(data['updater'])
+
 
 if __name__ == '__main__':
     unittest.main()

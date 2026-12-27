@@ -9,6 +9,8 @@ Bu dosya, önceki tüm aşama/durum raporlarının yerini alan tek güncel özet
   - `src/devices/dvbviewer_ini.py`: DVBViewer `Channel0..N` INI okuyucusu (iki gerçek DVB-T örneğinde doğrulandı: 100 + 94 kanal).
   - `src/devices/philips_repair_xml.py`: Philips Repair XML (`<ChannelMap>` / `<ECSM><ChannelMap>`) okuyucusu (iki gerçek örnekte doğrulandı: 1.023 DVB-S + 483 DVB-C/analog).
   - `src/devices/device_import.py`: `sharp_csv()` içinde eksik sütunlu satırlarda oluşan `NoneType` çökmesi düzeltildi.
+  - `src/devices/grundig_config.py`: `name` alanında `None` değerine karşı güvenli boşluk temizleme eklendi.
+  - `src/ui/qt_app.py` / `zapsnap_qt.py`: Windows CI `packaging/smoke_windows.py` uyumluluğu için `--smoke-test <çıktı.json>` desteği eklendi.
   - `src/devices/zapsnap_schema_probe.py`: `SatcoDX 103/105`, `Philips ChannelMap 30 ikili manifest`, `LG GlobalClone XML`, `Sony SdbXml` ve `Philips ChannelMap XML` başlık imzaları eklendi (`verified_reader=False`).
 - **Dünya uydu transponder kataloğu:**
   - İki doğrulanmış açık kaynak `satellites.xml` akışı desteklenir (`src/satellites/transponders.py`):

@@ -2059,9 +2059,30 @@ class ZapSnapWindow(QMainWindow):
             event.ignore()
 
 
-def main():
-    app = QApplication(sys.argv)
+def main(argv=None):
+    args = list(sys.argv if argv is None else argv)
+    app = QApplication.instance() or QApplication(args)
     app.setApplicationName('ZapSnap')
+    if '--smoke-test' in args:
+        idx = args.index('--smoke-test')
+        if idx + 1 >= len(args):
+            raise SystemExit('--smoke-test için çıktı dosyası yolu gerekli.')
+        report = Path(args[idx + 1])
+        old_offer = ZapSnapWindow.offer_recovery
+        ZapSnapWindow.offer_recovery = lambda self: None
+        try:
+            window = ZapSnapWindow()
+            payload = {
+                'version': CONFIG['version'],
+                'channels': len(window.state.channels),
+                'updater': hasattr(window, 'install_update_button'),
+            }
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text(json.dumps(payload), encoding='utf-8')
+            window.close()
+        finally:
+            ZapSnapWindow.offer_recovery = old_offer
+        return 0
     window = ZapSnapWindow()
     window.show()
     return app.exec()
