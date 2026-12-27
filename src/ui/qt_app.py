@@ -636,6 +636,10 @@ class ZapSnapWindow(QMainWindow):
         self.device_export = QPushButton('Görünenleri CSV dışa aktar')
         self.device_export.clicked.connect(self.export_device_report)
         capability_controls.addWidget(self.device_export)
+        self.device_lamedb_export = QPushButton('Deneysel lamedb v4 aktar')
+        self.device_lamedb_export.setToolTip('Yalnız açık Enigma2/Dreamstar lamedb v4 listesini yeni bir dosyaya aktarır; özgün yedeğe dokunmaz.')
+        self.device_lamedb_export.clicked.connect(self.export_lamedb_v4_experimental)
+        capability_controls.addWidget(self.device_lamedb_export)
         dl.addLayout(capability_controls)
         self.device_summary = QLabel('')
         self.device_summary.setObjectName('sectionHint')
@@ -873,6 +877,36 @@ class ZapSnapWindow(QMainWindow):
             QMessageBox.critical(self, 'Kaydedilemedi', str(exc))
             return
         self.statusBar().showMessage(f'{len(rows)} şema CSV raporuna aktarıldı.', 6000)
+
+    def export_lamedb_v4_experimental(self):
+        rows = [ch for ch in self.state.channels
+                if (ch.attrs or {}).get('source_format') == 'dreamstar-lamedb-v4']
+        if not rows:
+            QMessageBox.information(
+                self, 'Deneysel lamedb v4',
+                'Açık listede dışa aktarılabilecek Enigma2/Dreamstar lamedb v4 kaydı bulunmuyor.')
+            return
+        reply = QMessageBox.warning(
+            self, 'Deneysel dışa aktarma uyarısı',
+            f'{len(rows)} lamedb v4 kaydı yalnızca YENİ bir dosyaya yazılacak.\n'
+            'Özgün yedeğiniz değiştirilmez; bouquet dosyaları üretilmez ve gerçek cihazda '
+            'kullanmadan önce mutlaka yedek almalısınız.\n\nDevam edilsin mi?',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel)
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        target, _ = QFileDialog.getSaveFileName(self, 'Yeni lamedb v4 dosyası', 'lamedb', 'Tüm Dosyalar (*)')
+        if not target:
+            return
+        path = Path(target)
+        try:
+            ensure_distinct_export_target(path, self.source_path)
+            from src.devices.dreamstar_import import write_lamedb_v4
+            write_lamedb_v4(path, rows)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self, 'Dışa aktarılamadı', str(exc))
+            return
+        self.statusBar().showMessage(f'{len(rows)} kayıt yeni lamedb v4 dosyasına aktarıldı.', 6000)
 
     def current_catalog(self):
         try:

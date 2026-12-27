@@ -42,7 +42,7 @@ class QtExportGuardTests(unittest.TestCase):
 
     def test_all_five_export_paths_use_guard(self):
         source = (Path(__file__).resolve().parents[2] / 'src/ui/qt_app.py').read_text(encoding='utf-8')
-        for method in ('export_device_report', 'export_catalog', 'export_visible_channels',
+        for method in ('export_device_report', 'export_lamedb_v4_experimental', 'export_catalog', 'export_visible_channels',
                        'save_as', 'export_classification'):
             section = source.split('    def ' + method + '(', 1)[1].split('\n    def ', 1)[0]
             self.assertIn('ensure_distinct_export_target', section)

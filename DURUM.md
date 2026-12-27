@@ -11,7 +11,7 @@ Bu dosya, önceki tüm aşama/durum raporlarının yerini alan tek güncel özet
   - `src/devices/device_import.py`: `sharp_csv()` içinde eksik sütunlu satırlarda oluşan `NoneType` çökmesi düzeltildi.
   - `src/devices/grundig_config.py`: `name` alanında `None` değerine karşı güvenli boşluk temizleme eklendi.
   - `src/channels/reference_ordering.py`: ChanSort uyumlu metin/JSON/CSV/M3U referans listelerinden benzersiz `ONID:TSID:SID` veya kanal adı eşleştirme ile geri alınabilir sıralama motoru (belirsiz eşleşmeler atlanır).
-  - `src/devices/dreamstar_import.py`: deneysel `export_lamedb_v4()` / `write_lamedb_v4()` (yalnız yeni dosya yoluna `'x'` modu ile yazar; round-trip testli, `CAPABILITIES` matrisindeki `write_supported=False` korunur).
+  - `src/devices/dreamstar_import.py`: deneysel `export_lamedb_v4()` / `write_lamedb_v4()` (yalnız yeni dosya yoluna `'x'` modu ile yazar; round-trip testli, Qt `Cihaz Formatları` sayfasında `Deneysel lamedb v4 aktar` butonuyla açık uyarı ve `ensure_distinct_export_target` korumasına bağlı; `CAPABILITIES` matrisindeki `write_supported=False` korunur).
   - `src/ui/qt_app.py` / `zapsnap_qt.py`: Windows CI `packaging/smoke_windows.py` uyumluluğu için `--smoke-test <çıktı.json>` desteği eklendi.
   - `src/devices/zapsnap_schema_probe.py`: `SatcoDX 103/105`, `Philips ChannelMap 30 ikili manifest`, `LG GlobalClone XML`, `Sony SdbXml` ve `Philips ChannelMap XML` başlık imzaları eklendi (`verified_reader=False`).
 - **Dünya uydu transponder kataloğu:**
