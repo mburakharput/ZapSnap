@@ -20,7 +20,7 @@ Push-Location $root
 try {
     $python = Join-Path $root '.venv\Scripts\python.exe'
     if (-not (Test-Path $python)) { $python = 'python' }
-    & $python -m pip install -r (Join-Path $root 'requirements-build.txt')
+    & $python -m pip install -r (Join-Path $root 'requirements.txt')
     if ($LASTEXITCODE -ne 0) { throw 'Derleme bağımlılıkları hazırlanamadı.' }
     & $python (Join-Path $root 'packaging\build_windows.py') --version $Version
     if ($LASTEXITCODE -ne 0) { throw "Uygulama derlemesi veya testleri başarısız. Çıkış kodu: $LASTEXITCODE" }

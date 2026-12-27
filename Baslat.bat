@@ -25,13 +25,13 @@ echo Python 3 was not found. Install Python 3 and try again.
 goto :failed
 
 :python_found
-%PY% -c "import PySide6" >nul 2>nul
+%PY% -c "import PySide6; import nacl" >nul 2>nul
 if errorlevel 1 (
-  echo PySide6 is not installed.
+  echo One or more Qt runtime dependencies are missing.
   echo.
-  choice /C YN /N /M "Install requirements-qt.txt now? [Y/N]: "
+  choice /C YN /N /M "Install requirements.txt now? [Y/N]: "
   if errorlevel 2 goto :failed
-  %PY% -m pip install -r "%~dp0requirements-qt.txt"
+  %PY% -m pip install -r "%~dp0requirements.txt"
   if errorlevel 1 goto :failed
 )
 %PY% "%~dp0zapsnap_qt.py"

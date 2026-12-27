@@ -577,7 +577,7 @@ DOMESTIC_CHANNELS = [
     'TRT FM', 'TRT RADYO 1', 'TRT RADYO 3', 'TRT NAĞME', 'TRT TÜRKÜ',
     'TRT RADYO HABER', 'TRT HABER RADYO', 'TRT RADYO KURDİ',
     'TRT MEMLEKETİM', 'TRT MEMLEKETİM FM', 'TRT WORLD RADIO', 'TRT WORLD RD',
-    # Broadcaster lists and contacts: see CLASSIFICATION.md.
+    # Broadcaster lists and contacts: see docs/PROJE-REHBERI.md#kanal-siniflandirma.
     'ATV', 'ATV AVRUPA', 'A HABER', 'A SPOR', 'A2', 'A NEWS', 'A PARA',
     'MİNİKA GO', 'MİNİKA ÇOCUK', 'VAV TV',
     'KANAL D', 'CNN TÜRK', 'TEVE2', 'DREAM TV',

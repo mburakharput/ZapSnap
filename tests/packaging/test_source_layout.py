@@ -1,6 +1,7 @@
 """Canonical Qt entry point, optional legacy UI and separate regression tools."""
 import ast
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -32,6 +33,26 @@ class SourceLayoutTests(unittest.TestCase):
         self.assertEqual(world.MANIFEST, ROOT / 'data' / 'world-transponder-regression.json')
         self.assertTrue(device.MANIFEST.is_file())
         self.assertTrue(world.MANIFEST.is_file())
+
+    def test_project_guide_consolidates_documentation(self):
+        guide_path = ROOT / 'docs/PROJE-REHBERI.md'
+        guide = guide_path.read_text(encoding='utf-8')
+        for old in ('CLASSIFICATION.md', 'DESTEKLENEN-BICIMLER.md', 'DURUM.md'):
+            self.assertFalse((ROOT / old).exists(), old)
+        anchors = set(re.findall(r'<a name="([^"]+)"></a>', guide))
+        self.assertEqual(anchors, {'guncel-durum', 'cihaz-bicimleri', 'kanal-siniflandirma'})
+        for path in (ROOT / 'README.md', ROOT / 'README.en.md', guide_path):
+            content = path.read_text(encoding='utf-8')
+            for target in re.findall(r'\]\(([^)]+)\)', content):
+                if target.startswith('#') and path == guide_path:
+                    self.assertIn(target[1:], anchors)
+                elif target.startswith('docs/PROJE-REHBERI.md#'):
+                    self.assertIn(target.split('#', 1)[1], anchors)
+                elif path == guide_path and not target.startswith(('https://', 'http://', '#')):
+                    self.assertTrue((guide_path.parent / target.split('#', 1)[0]).is_file(), target)
+            if path != guide_path:
+                for anchor in anchors:
+                    self.assertIn('docs/PROJE-REHBERI.md#' + anchor, content)
 
     def test_default_qt_build_does_not_collect_legacy_package(self):
         builder = (ROOT / 'packaging/build_windows.py').read_text(encoding='utf-8')
