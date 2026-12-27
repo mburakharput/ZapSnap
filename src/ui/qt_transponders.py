@@ -8,8 +8,9 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel, QLineE
                                QPushButton, QTableView, QFileDialog, QHeaderView,
                                QComboBox, QCheckBox, QMessageBox, QAbstractItemView)
 from src.satellites.transponders import (load_transponders, read_file, install_transponders,
-                                        download_transponders, satellite_options, matching_rows,
-                                        export_transponders_csv, check_due, SOURCE_LABELS)
+                                        parse_transponders_ini, download_transponders,
+                                        satellite_options, matching_rows, export_transponders_csv,
+                                        check_due, SOURCE_LABELS)
 
 
 class TransponderModel(QAbstractTableModel):
@@ -94,7 +95,7 @@ class TransponderDialog(QDialog):
             self.settings.value('world_catalog_source', 'openpli', type=str))))
         self.source_picker.currentIndexChanged.connect(
             lambda _: self.settings.setValue('world_catalog_source', self.source_picker.currentData()))
-        self.import_button = QPushButton('XML içe aktar')
+        self.import_button = QPushButton('XML / INI içe aktar')
         self.import_button.clicked.connect(self.import_xml)
         self.download = QPushButton('Çevrimiçi güncelle')
         self.download.setProperty('role', 'primary')
@@ -245,10 +246,14 @@ class TransponderDialog(QDialog):
             RfAuditDialog(self.channels,self.catalog,self).exec()
 
     def import_xml(self):
-        path, _ = QFileDialog.getOpenFileName(self, 'Enigma2 uydu kataloğu', '', 'XML (*.xml)')
+        path, _ = QFileDialog.getOpenFileName(self, 'Uydu transponder kataloğu', '', 'XML veya INI (*.xml *.ini);;XML (*.xml);;INI (*.ini)')
         if path:
             try:
-                self.show_result(install_transponders(read_file(path)), '')
+                raw = read_file(path)
+                if Path(path).suffix.lower() == '.ini':
+                    self.show_result(parse_transponders_ini(raw), '')
+                else:
+                    self.show_result(install_transponders(raw), '')
             except Exception as exc:
                 self.show_result(None, str(exc))
 

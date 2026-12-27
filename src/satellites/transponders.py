@@ -59,6 +59,77 @@ def declared_date(xml):
     return ''
 
 
+def parse_transponders_ini(raw: bytes) -> TransponderCatalog:
+    """Read a locally supplied KingOfSat/DVB transponder .ini file (no network)."""
+    if len(raw) > MAX_BYTES:
+        raise CatalogError('INI katalog çok büyük.')
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeError:
+        try:
+            text = raw.decode('cp1252')
+        except UnicodeError as exc:
+            raise CatalogError('INI kodlaması okunamadı.') from exc
+    section = ''
+    sat_code = ''
+    sat_name = ''
+    rows = []
+    pol_map = {'H': 'H', 'V': 'V', 'L': 'L', 'R': 'R'}
+    fec_map = {'12': '1', '23': '2', '34': '3', '56': '4', '78': '5', '89': '6',
+               '35': '7', '45': '8', '910': '9', '67': '10', 'AUTO': '0'}
+    mod_map = {'AUTO': '0', 'QPSK': '1', '8PSK': '2', 'QAM16': '3', '16APSK': '4', '32APSK': '5'}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith((';', '#')):
+            continue
+        if stripped.startswith('[') and stripped.endswith(']'):
+            section = stripped[1:-1].strip().upper()
+            continue
+        if '=' not in stripped:
+            continue
+        key, value = stripped.split('=', 1)
+        key, value = key.strip(), value.strip()
+        if section == 'SATTYPE':
+            if key == '1':
+                sat_code = value
+            elif key == '2':
+                sat_name = value
+        elif section == 'DVB' and key != '0':
+            parts = [p.strip() for p in value.split(',')]
+            if len(parts) < 3:
+                raise CatalogError('Geçersiz INI transponder satırı.')
+            try:
+                freq_mhz = float(parts[0])
+                rate_ksym = float(parts[2])
+            except ValueError as exc:
+                raise CatalogError('Geçersiz INI frekans veya sembol hızı.') from exc
+            freq_khz = int(round(freq_mhz * 1000))
+            rate = int(round(rate_ksym * 1000))
+            pol = pol_map.get(parts[1].upper())
+            if pol is None or not 100_000 <= freq_khz <= 100_000_000 or not 1 <= rate <= 200_000_000:
+                raise CatalogError('Geçersiz INI transponder parametresi.')
+            fec_raw = parts[3].upper() if len(parts) > 3 else ''
+            sys_raw = parts[4].upper() if len(parts) > 4 else 'DVB-S'
+            mod_raw = parts[5].upper() if len(parts) > 5 else ''
+            system = 'DVB-S2X' if 'S2X' in sys_raw else 'DVB-S2' if 'S2' in sys_raw or 'S2' in fec_raw else 'DVB-S'
+            fec_code = fec_map.get(fec_raw, '')
+            mod_code = mod_map.get(mod_raw, '')
+            pos = 0
+            if re.fullmatch(r'[0-9]{4}', sat_code):
+                raw_pos = int(sat_code)
+                pos = raw_pos if raw_pos <= 1800 else raw_pos - 3600
+            name = sat_name or (f'{abs(pos)/10:.1f}' + ('W' if pos < 0 else 'E'))
+            attrs = (('frequency', str(freq_khz)), ('symbol_rate', str(rate)),
+                     ('polarization', str(('H', 'V', 'L', 'R').index(pol))),
+                     ('source_format', 'ini'))
+            rows.append(Transponder(name, pos, freq_khz, rate, pol, system, fec_code, mod_code, attrs))
+            if len(rows) > MAX_ROWS:
+                raise CatalogError('Transponder kayıt sınırı aşıldı.')
+    if not rows:
+        raise CatalogError('INI dosyasında transponder kaydı bulunamadı.')
+    return TransponderCatalog(tuple(rows), hashlib.sha256(raw).hexdigest(), source='local')
+
+
 def parse_transponders(raw: bytes) -> TransponderCatalog:
     if len(raw) > MAX_BYTES:
         raise CatalogError('XML katalog çok büyük.')

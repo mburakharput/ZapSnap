@@ -14,13 +14,15 @@ Bu dosya, önceki tüm aşama/durum raporlarının yerini alan tek güncel özet
   - İki doğrulanmış açık kaynak `satellites.xml` akışı desteklenir (`src/satellites/transponders.py`):
     - `openpli`: `OpenPLi/tuxbox-xml` — 209 uydu/bant, 3.293 transponder
     - `oe-alliance`: `oe-alliance/oe-alliance-tuxbox-common` — 209 uydu/bant, 3.325 transponder
-  - Qt **Dünya Uydu Transponderleri** diyalogunda kaynak seçici, uydu/bant/sistem/polarizasyon filtreleri, RF denetimi ve CSV dışa aktarımı bulunur.
+  - Qt **Dünya Uydu Transponderleri** diyalogunda kaynak seçici, **yerel `.ini` transponder dosyası içe aktarma** (`parse_transponders_ini`, ağ bağlantısı yok), uydu/bant/sistem/polarizasyon filtreleri, RF denetimi ve CSV dışa aktarımı bulunur.
   - Bu kaynaklar yalnızca RF/transponder verisidir; TV/radyo kanal adları ve şifreleme bilgileri içermez.
 - **Qt arayüzü ve tema:**
   - `src/ui/qt_design.py`: koyu ve açık temada menü çubuğu, açılır menü (`QMenu`), `QComboBox`, `QTabWidget`, `QCheckBox`, `QRadioButton`, `QProgressBar`, `QToolTip`, `QTableView`, scrollbar ve buton rolleri eksiksiz tanımlıdır.
+  - `QListWidget:not(#mainNavigation)` (Qt QSS tarafından desteklenmeyen `:not()`) kaldırılarak stil dosyasının tamamının (`QTableView`, `QPushButton[role="primary"]`, `QComboBox`, `QTabBar`, `QScrollBar` vb.) eksiksiz uygulanması sağlandı ve offscreen ekran görüntüleriyle doğrulandı.
   - Koyu temada `QTableView` alternating row renginin beyaz görünmesi hatası `QPalette` (`AlternateBase` vb.) ve `::item:alternate` ile düzeltildi.
   - `src/ui/qt_app.py`: PySide6 6.9+ `invalidateFilter()` deprecation uyarıları `_refresh_filter()` (`beginFilterChange()` / `endFilterChange()`) ile giderildi.
   - `ZapSnap.spec`: tüm güncel `src.devices.*`, `src.satellites.*`, `src.channels.*` ve regresyon modülleri `hiddenimports` listesine eklendi.
+  - `requirements-build.txt`: varsayılan `--ui qt` derlemesi için `PySide6>=6.8,<7` eklendi.
 
 ## Doğrulama
 - `tests/devices`: **135/135 OK** (19 fixture'a bağlı atlama).

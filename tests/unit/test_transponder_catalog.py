@@ -122,3 +122,24 @@ class WorldCatalogTests(unittest.TestCase):
             self.assertEqual(load_transponders(dest).source, 'oe-alliance')
             with self.assertRaises(ValueError):
                 download_transponders(dest, source='untrusted', opener=fake_open)
+
+    def test_local_ini_transponder_import(self):
+        from src.satellites.transponders import parse_transponders_ini
+        raw = (
+            "[SATTYPE]\n1=0420\n2=Turksat 4A (42.0E)\n\n"
+            "[DVB]\n0=2\n1=10968,H,7916,56,DVB-S2,8PSK\n2=11747,V,27500,34,DVB-S\n"
+        ).encode('utf-8')
+        cat = parse_transponders_ini(raw)
+        self.assertEqual(len(cat.rows), 2)
+        self.assertEqual(cat.source, 'local')
+        first, second = cat.rows
+        self.assertEqual(first.position, 420)
+        self.assertEqual(first.frequency_khz, 10968000)
+        self.assertEqual(first.symbol_rate, 7916000)
+        self.assertEqual(first.polarization, 'H')
+        self.assertEqual(first.system, 'DVB-S2')
+        self.assertEqual(first.fec_code, '4')
+        self.assertEqual(first.modulation_code, '2')
+        self.assertEqual(second.system, 'DVB-S')
+        with self.assertRaises(CatalogError):
+            parse_transponders_ini(b'[SATTYPE]\n1=0420\n[DVB]\n0=0\n')

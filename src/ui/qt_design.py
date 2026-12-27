@@ -69,10 +69,11 @@ def style_for(theme: str) -> str:
     QMenu::indicator {{ width: 15px; height: 15px; left: 6px; }}
 
     /* Inputs, dropdowns & spinboxes */
-    QListWidget:not(#mainNavigation), QTableView, QTextEdit, QPlainTextEdit,
+    QListWidget, QTableView, QTextEdit, QPlainTextEdit,
     QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox {{ background: {p['input']};
         border: 1px solid {p['border']}; border-radius: 9px; padding: 7px 10px;
         selection-background-color: {p['selection']}; selection-color: {p['text']}; }}
+    QListWidget#mainNavigation {{ background: transparent; border: 0; outline: 0; padding: 0; }}
     QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover,
     QTextEdit:hover, QPlainTextEdit:hover {{ border-color: {p['border_strong']}; }}
     QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{
