@@ -352,3 +352,62 @@ def inspect_backup(path):
 
 def load_dreamstar(path):
     return inspect_backup(path)[0]
+
+
+def export_lamedb_v4(rows) -> bytes:
+    """Serialize parsed lamedb v4 DVB-S/S2 records back to UTF-8 bytes.
+
+    Experimental offline helper: preserves raw header, metadata and transponder
+    fields. Caller must never overwrite an original device backup in-place.
+    """
+    transponders = {}
+    service_blocks = []
+    seen = set()
+    for row in rows:
+        attrs = row.get('attrs') if isinstance(row, dict) else getattr(row, 'attrs', None)
+        if not isinstance(attrs, dict) or attrs.get('source_format') != 'dreamstar-lamedb-v4':
+            raise ValueError('Yalnızca dreamstar-lamedb-v4 kayıtları dışa aktarılabilir.')
+        for req in ('namespace', 'transport_stream_id', 'original_network_id', 'service_id',
+                    'service_header_raw', 'service_metadata_raw', 'transponder_raw'):
+            if req not in attrs:
+                raise ValueError(f'lamedb v4 dışa aktarma için zorunlu alan eksik: {req}')
+        tp_key = (int(attrs['namespace']), int(attrs['transport_stream_id']), int(attrs['original_network_id']))
+        identity = (*tp_key, int(attrs['service_id']))
+        if identity in seen:
+            raise ValueError('Yinelenen lamedb v4 servis kimliği.')
+        seen.add(identity)
+        tp_values = [int(v) for v in attrs['transponder_raw']]
+        if len(tp_values) < 7:
+            raise ValueError('lamedb v4 transponder alanı eksik.')
+        if tp_key in transponders and transponders[tp_key] != tp_values:
+            raise ValueError('Aynı transponder için çelişkili RF parametreleri.')
+        transponders[tp_key] = tp_values
+        name = str(row.get('name') if isinstance(row, dict) else getattr(row, 'name', '')).replace('\r', ' ').replace('\n', ' ')
+        header = str(attrs['service_header_raw']).strip()
+        metadata = str(attrs['service_metadata_raw']).replace('\r', ' ').replace('\n', ' ')
+        service_blocks.append(f'{header}\n{name}\n{metadata}')
+    if not service_blocks:
+        raise ValueError('Dışa aktarılacak lamedb v4 kaydı bulunamadı.')
+    lines = ['eDVB services /4/', 'transponders']
+    for (ns, tsid, onid), values in transponders.items():
+        lines.append(f'{ns:08x}:{tsid:04x}:{onid:04x}')
+        lines.append('\ts ' + ':'.join(str(v) for v in values))
+        lines.append('/')
+    lines.extend(('end', 'services'))
+    lines.extend(service_blocks)
+    lines.extend(('end', ''))
+    payload = '\n'.join(lines).encode('utf-8')
+    if len(payload) > MAX_LAMEDB:
+        raise ValueError('Üretilen lamedb boyut sınırını aşıyor.')
+    return payload
+
+
+def write_lamedb_v4(destination, rows) -> bytes:
+    """Write lamedb v4 strictly to a *new* file path (refuses existing files)."""
+    target = Path(destination)
+    if target.is_symlink() or target.exists():
+        raise ValueError('Mevcut dosyanın üzerine yazılmaz; yeni bir hedef dosya seçin.')
+    payload = export_lamedb_v4(rows)
+    with target.open('xb') as out:
+        out.write(payload)
+    return payload

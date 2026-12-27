@@ -5,7 +5,8 @@ datas = [('assets', 'assets')]
 binaries = []
 hiddenimports = ['src.ui.zapsnap_theme', 'src.ui.zapsnap_layout', 'src.ui.zapsnap_columns',
     'src.ui.zapsnap_workspace', 'src.ui.zapsnap_ui_settings',
-    'src.channels.channel_view_export', 'src.channels.zapsnap_analysis',
+    'src.channels.channel_view_export', 'src.channels.reference_ordering',
+    'src.channels.zapsnap_analysis',
     'src.channels.zapsnap_channel_tools', 'src.channels.zapsnap_legacy_core',
     'src.devices.capability_report', 'src.devices.chmax', 'src.devices.cmdb_analog',
     'src.devices.device_import', 'src.devices.dreamstar_import', 'src.devices.dvbviewer_ini', 'src.devices.grundig_config',
