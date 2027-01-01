@@ -63,3 +63,13 @@ class RfAuditTests(unittest.TestCase):
         self.assertEqual(len(tuple(matching_rows(self.catalog,search='is_id=5'))),1)
         report=list(csv.DictReader(io.StringIO(export_audit_csv(audit_channels([channel()],self.catalog)))))
         self.assertEqual((report[0]['channel'],report[0]['frequency_khz'],report[0]['status']),("'=Test",'12000000','exact'))
+
+    def test_suggest_rf_updates_only_unique_near_matches(self):
+        from src.satellites.rf_audit import suggest_rf_updates
+        rows = audit_channels([channel(frequency_mhz='12000'), channel(frequency_mhz='12001')], self.catalog)
+        suggestions = suggest_rf_updates(rows)
+        self.assertEqual(len(suggestions), 1)
+        s = suggestions[0]
+        self.assertEqual(s.old_frequency_khz, 12001000)
+        self.assertEqual(s.new_frequency_khz, 12000000)
+        self.assertEqual(s.system, 'DVB-S2')

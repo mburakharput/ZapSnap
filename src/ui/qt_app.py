@@ -464,6 +464,7 @@ class ZapSnapWindow(QMainWindow):
         top.addWidget(title)
         top.addStretch()
         for label, fn in [('Aç', self.open_dialog), ('Farklı Kaydet', self.save_as),
+                          ('Referans Sırala', self.apply_reference_ordering_dialog),
                           ('Geri Al', self.undo), ('İleri Al', self.redo),
                           ('Seçilenleri Sil', self.remove_selected)]:
             button = QPushButton(label)
@@ -1351,6 +1352,41 @@ class ZapSnapWindow(QMainWindow):
             QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
             self.state.remove(rows)
             self.model.refresh()
+
+    def apply_reference_ordering_dialog(self):
+        if not self.state.channels:
+            QMessageBox.information(self, 'Referans sıralama', 'Önce bir kanal listesi açın.')
+            return
+        target, _ = QFileDialog.getOpenFileName(
+            self, 'Referans kanal listesi', '',
+            'Referans Listesi (*.txt *.json *.csv *.m3u *.m3u8);;Tüm Dosyalar (*)')
+        if not target:
+            return
+        try:
+            from src.channels.reference_ordering import apply_reference_order, load_reference_list
+            reference = load_reference_list(target)
+            result = apply_reference_order(self.state.channels, reference)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, 'Referans listesi okunamadı', str(exc))
+            return
+        if not result.matched_count:
+            QMessageBox.information(
+                self, 'Referans sıralama',
+                f'Eşleşen kanal bulunamadı (belirsiz: {result.ambiguous_count}). Liste değiştirilmedi.')
+            return
+        reply = QMessageBox.question(
+            self, 'Referans sıralama onayı',
+            f'Referans: {result.reference_count} kayıt\n'
+            f'Eşleşen: {result.matched_count}\n'
+            f'Eşleşmeyen (sona bırakılacak): {result.unmatched_count}\n'
+            f'Belirsiz (atlanan): {result.ambiguous_count}\n\n'
+            'Geri alınabilir olarak uygulansın mı?',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        if reply == QMessageBox.StandardButton.Yes:
+            self.state.apply_proposal(list(result.ordered), label='Referans sıralama')
+            self.model.refresh()
+            self.statusBar().showMessage(f'Referans sıralama uygulandı ({result.matched_count} eşleşen).', 6000)
 
     def _page(self, title, subtitle):
         # Scrolling belongs to the page viewport, not the entire application.

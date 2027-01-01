@@ -164,3 +164,45 @@ def export_audit_csv(rows):
         writer.writerow((r.index,csv_value(r.name),orbit_label(r.orbit),r.frequency_khz,r.symbol_rate,r.polarization,
                          r.status,len(r.candidates),csv_value(candidates)))
     return out.getvalue()
+
+
+@dataclass(frozen=True)
+class RfSuggestion:
+    """Read-only proposed RF correction for a unique near-match carrier."""
+    index: int
+    channel: str
+    old_frequency_khz: int
+    new_frequency_khz: int
+    old_symbol_rate: int
+    new_symbol_rate: int
+    polarization: str
+    satellite: str
+    system: str
+
+
+def suggest_rf_updates(audit_rows) -> tuple[RfSuggestion, ...]:
+    """Return conservative RF adjustment suggestions without mutating any channel.
+
+    Only unambiguous single-candidate 'near' results are emitted.
+    """
+    suggestions = []
+    for row in audit_rows:
+        if row.status != 'near' or len(row.candidates) != 1:
+            continue
+        if row.frequency_khz is None or row.symbol_rate is None:
+            continue
+        cand = row.candidates[0]
+        if (cand.frequency_khz, cand.symbol_rate) == (row.frequency_khz, row.symbol_rate):
+            continue
+        suggestions.append(RfSuggestion(
+            index=row.index,
+            channel=row.name,
+            old_frequency_khz=row.frequency_khz,
+            new_frequency_khz=cand.frequency_khz,
+            old_symbol_rate=row.symbol_rate,
+            new_symbol_rate=cand.symbol_rate,
+            polarization=row.polarization,
+            satellite=cand.satellite,
+            system=cand.system,
+        ))
+    return tuple(suggestions)

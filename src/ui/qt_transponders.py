@@ -106,10 +106,13 @@ class TransponderDialog(QDialog):
         self.audit=QPushButton('Açık listeyi RF ile karşılaştır')
         self.audit.setEnabled(False)
         self.audit.clicked.connect(self.open_audit)
+        self.compare_button = QPushButton('Dosya ile karşılaştır')
+        self.compare_button.setEnabled(False)
+        self.compare_button.clicked.connect(self.compare_with_file)
         self.auto = QCheckBox('Bu pencere açıkken 24 saatte bir kontrol et')
         self.auto.setChecked(self.settings.value('world_catalog_auto', False, type=bool))
         self.auto.toggled.connect(self.change_auto)
-        for control in (self.source_picker, self.download, self.import_button, self.export, self.audit):
+        for control in (self.source_picker, self.download, self.import_button, self.compare_button, self.export, self.audit):
             bar.addWidget(control)
         bar.addStretch()
         layout.addLayout(bar)
@@ -200,6 +203,7 @@ class TransponderDialog(QDialog):
                            search=self.search.text()))
         self.count.setText(f'{len(self.model.rows):,} / {len(self.catalog.rows):,} transponder'.replace(',','.'))
         self.export.setEnabled(bool(self.model.rows) and not self.busy)
+        self.compare_button.setEnabled(self.catalog is not None and not self.busy)
         self.audit.setEnabled(bool(self.channels) and not self.busy and self.catalog is not None)
 
     def reset_filters(self):
@@ -221,7 +225,13 @@ class TransponderDialog(QDialog):
             self.export.setEnabled(bool(self.model.rows))
             self.audit.setEnabled(bool(self.channels) and self.catalog is not None)
             return
+        previous_catalog = self.catalog
         self.catalog = data
+        diff_note = ''
+        if previous_catalog is not None and previous_catalog.checksum != data.checksum:
+            from src.satellites.diff import diff_transponders
+            delta = diff_transponders(previous_catalog, data)
+            diff_note = f' • Değişiklik: +{len(delta.added)} / -{len(delta.removed)} / ~{len(delta.changed)}'
         current = self.satellite.currentData()
         self.satellite.blockSignals(True)
         self.satellite.clear()
@@ -235,10 +245,53 @@ class TransponderDialog(QDialog):
         orbit_count=len({rf_orbit(r) for r in data.rows if rf_orbit(r) is not None})
         source_date = data.declared_date.replace('T',' ') if data.declared_date else 'Belirtilmemiş'
         checked = data.checked_at.replace('T',' ') if data.checked_at else 'Bilinmiyor'
-        self.status.setText(f'{count} uydu/bant • {orbit_count} tanımlı yörünge • {len(data.rows)} transponder • {SOURCE_LABELS[data.source]}\n'
+        self.status.setText(f'{count} uydu/bant • {orbit_count} tanımlı yörünge • {len(data.rows)} transponder • {SOURCE_LABELS[data.source]}{diff_note}\n'
                             f'XML üretim tarihi (kaynak beyanı, saat dilimi belirtilmemiş): {source_date} • '
                             f'Yerel son kayıt/kontrol: {checked} • SHA-256: {data.checksum[:16]}…')
         self.refresh_filters()
+
+    def compare_with_file(self):
+        if self.catalog is None or self.busy:
+            return
+        path, _ = QFileDialog.getOpenFileName(
+            self, 'Karşılaştırılacak uydu kataloğu', '', 'XML veya INI (*.xml *.ini);;XML (*.xml);;INI (*.ini)')
+        if not path:
+            return
+        try:
+            raw = read_file(path)
+            if Path(path).suffix.lower() == '.ini':
+                other = parse_transponders_ini(raw)
+            else:
+                from src.satellites.transponders import parse_transponders
+                other = parse_transponders(raw)
+            from src.satellites.diff import compare_sources, export_diff_csv
+            diff = compare_sources(self.catalog, other)
+        except Exception as exc:
+            QMessageBox.warning(self, 'Karşılaştırılamadı', str(exc))
+            return
+        summary = (f'Eklenen: {len(diff.added)}\nKaldırılan: {len(diff.removed)}\n'
+                   f'Değişen: {len(diff.changed)}\nDeğişmeyen: {diff.unchanged_count}')
+        if not diff.has_changes:
+            QMessageBox.information(self, 'Kaynak karşılaştırması', summary + '\n\nİki katalog birebir aynı.')
+            return
+        reply = QMessageBox.question(
+            self, 'Kaynak karşılaştırması',
+            summary + '\n\nFark raporu CSV olarak kaydedilsin mi?',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        if reply == QMessageBox.StandardButton.Yes:
+            name, _ = QFileDialog.getSaveFileName(self, 'Fark raporu CSV', 'transponder-fark.csv', 'CSV (*.csv)')
+            if not name:
+                return
+            out_path = Path(name)
+            if out_path.suffix.lower() != '.csv':
+                out_path = out_path.with_suffix('.csv')
+            try:
+                with out_path.open('x', encoding='utf-8-sig', newline='') as f:
+                    f.write(export_diff_csv(diff))
+                QMessageBox.information(self, 'CSV kaydedildi', 'Transponder fark raporu kaydedildi.')
+            except OSError as exc:
+                QMessageBox.warning(self, 'CSV kaydedilemedi', str(exc))
 
     def open_audit(self):
         if self.catalog is not None and self.channels and not self.busy:
