@@ -22,7 +22,7 @@ hiddenimports = ['src.ui.zapsnap_theme', 'src.ui.zapsnap_layout', 'src.ui.zapsna
     'src.devices.zapsnap_device_matrix', 'src.devices.zapsnap_device_report',
     'src.devices.zapsnap_schema_probe',
     'src.favorites.zapsnap_favorites', 'src.favorites.zapsnap_merge',
-    'src.satellites.catalog', 'src.satellites.rf_audit', 'src.satellites.transponders',
+    'src.satellites.catalog', 'src.satellites.diff', 'src.satellites.rf_audit', 'src.satellites.transponders',
     'src.storage.zapsnap_preferences', 'src.storage.zapsnap_data_migration', 'src.storage.zapsnap_file_lock',
     'src.recovery.zapsnap_recovery', 'src.recovery.zapsnap_history', 'src.recovery.zapsnap_unified_history',
     'src.updates.release_updater', 'src.updates.update_config', 'src.updates.update_signature',
