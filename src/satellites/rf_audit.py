@@ -206,3 +206,20 @@ def suggest_rf_updates(audit_rows) -> tuple[RfSuggestion, ...]:
             system=cand.system,
         ))
     return tuple(suggestions)
+
+
+def export_suggestions_csv(suggestions) -> str:
+    """Export read-only RF update suggestions to a spreadsheet-safe CSV."""
+    out = io.StringIO(newline='')
+    writer = csv.writer(out)
+    writer.writerow((
+        'index', 'channel', 'old_frequency_khz', 'new_frequency_khz', 'delta_khz',
+        'old_symbol_rate', 'new_symbol_rate', 'polarization', 'satellite', 'system',
+    ))
+    for s in suggestions:
+        writer.writerow((
+            s.index, csv_value(s.channel), s.old_frequency_khz, s.new_frequency_khz,
+            s.new_frequency_khz - s.old_frequency_khz, s.old_symbol_rate, s.new_symbol_rate,
+            s.polarization, csv_value(s.satellite), s.system,
+        ))
+    return out.getvalue()
